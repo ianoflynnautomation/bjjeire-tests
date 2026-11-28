@@ -1377,7 +1377,7 @@ Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-
 #### client should be refused changing a directory section with a competitor token when requesting <route>
 
 - Covers: `#5037`
-- Oracle: the app spec (`#5037`, `WriteAuthorizationIT`): a competitor token is refused on writes to gyms, events, competitions and stores, as a 403 forbidden problem document. Competition and store have no write routes: their rows prove the catch-all write rule for read-only sections.
+- Oracle: the app spec (`#5037`, `WriteAuthorizationIT`): a competitor token is refused on writes to gyms, events, competitions and stores, as a 403 forbidden problem document. The competition and store rows prove the catch-all write rule for those collections.
 - Steps:
   1. Given the environment has BJJ Éire competitions switched on
   2. And a competitor has signed in with a new email

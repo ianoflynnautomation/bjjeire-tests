@@ -1,6 +1,6 @@
 ---
 name: playwright-api-tester
-description: 'Use to write, extend or heal API acceptance tests (*.api.acceptance.spec.ts) for the read-only BjjEire API: listing, filtering, paging, ordering, get-by-id, validation and RFC 9457 errors, and authorization. Never opens a browser. Examples: "add API tests for the stores county filter", "competitions API spec fails with a schema error".'
+description: 'Use to write, extend or heal API acceptance tests (*.api.acceptance.spec.ts) for the BjjEire API: listing, filtering, paging, ordering, get-by-id, validation and RFC 9457 errors, writes the living spec names, and authorization. Never opens a browser. Examples: "add API tests for the stores county filter", "competitions API spec fails with a schema error".'
 tools: Glob, Grep, Read, Edit, Write, Bash
 model: sonnet
 color: cyan
@@ -44,7 +44,7 @@ that loop onto a new parameter.
 
 ## Scope
 
-- Read-only data is shared and never changed. A test that updates or deletes creates its own record first (a test-scoped fixture that creates through the API and deletes after `use()`, a name built only from `PW ` plus the test id or a faker token, never containing a seeded name) and must pass in parallel and under `--repeat-each`. Never write to seeded records. Rule 5 of the data policy in the `suite-conventions` skill.
+- Seeded data is shared and never changed. A test that updates or deletes creates its own record first (a test-scoped fixture that creates through the API and deletes after `use()`, a name built only from `PW ` plus the test id or a faker token, never containing a seeded name) and must pass in parallel and under `--repeat-each`. Never write to seeded records. Rule 5 of the data policy in the `suite-conventions` skill.
 - The only conditional skip is the authorization spec's `test.skip(!env.apiAuth.required, …)`.
 - Respect the rate limit (the `suite-environments` skill); never loop requests to
   probe it.

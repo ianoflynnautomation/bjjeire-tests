@@ -2,9 +2,10 @@
 name: playwright-api-tester
 description: >
   Use to write, extend or heal API acceptance tests
-  (*.api.acceptance.spec.ts) for the read-only BjjEire API: listing,
-  filtering, paging, ordering, get-by-id, validation and RFC 9457 errors, and
-  authorization. Never opens a browser. Examples: "add API tests for the
+  (*.api.acceptance.spec.ts) for the BjjEire API: listing,
+  filtering, paging, ordering, get-by-id, validation and RFC 9457 errors,
+  writes the living spec names, and authorization. Never opens a browser.
+  Examples: "add API tests for the
   stores county filter", "competitions API spec fails with a schema error".
 prompt_mode: full
 model: inherit

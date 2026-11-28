@@ -6,7 +6,7 @@ author: Ian O Flynn
 
 # API Testing
 
-Acceptance specs for the directory API (gyms, events, competitions, stores: read-only) and the BJJ Éire competitions, competitor and registration API (whose write routes follow rule 5 of the data policy in `suite-conventions`: a test creates and deletes its own record). Phases stay in this order. The call path is Playwright's `request` fixture passed into a feature client.
+Acceptance specs for the directory API (gyms, events, competitions, stores) and the BJJ Éire competitions, competitor, registration, and merch APIs. A write follows rule 5 of the data policy in `suite-conventions`: the test creates and deletes its own record. Phases stay in this order. The call path is Playwright's `request` fixture passed into a feature client.
 
 ## Critical
 
@@ -19,7 +19,7 @@ Acceptance specs for the directory API (gyms, events, competitions, stores: read
 - A malformed id is `400` and `ProblemType.Validation` (`INVALID_FORMAT` on `Id`). `404` is only `UNPUBLISHED_OBJECT_ID`.
 - **ALWAYS** call the API from the spec, through the feature client or `request.get`. Assertion helpers take values the spec already fetched. Promote a shared helper only when a second feature would copy it.
 
-This suite does not acceptance-test POST, PUT, or DELETE. Do not add write-method tests from this skill.
+A write belongs in this suite when the living spec names it. The test creates the record it acts on and deletes it afterwards, and it leaves seeded rows unchanged (rule 5 of the data policy in `suite-conventions`).
 
 ## Instructions
 
@@ -277,7 +277,7 @@ Promote when a second feature would copy the same code:
 
 `listing-assertions.ts` is the promotion that already happened. Every list spec needed the same pagination checks, and the helpers still do not call `get()`.
 
-The seeder in the app repo owns the read-only rows, and `seeded.ts` names the ones a spec asserts. A test that updates or deletes never touches them: a test-scoped fixture creates the record it acts on through the API and deletes it after `use()` (rule 5 of the data policy in `suite-conventions`).
+The seeder in the app repo owns the seeded rows, and `seeded.ts` names the ones a spec asserts. A test that updates or deletes never touches them: a test-scoped fixture creates the record it acts on through the API and deletes it after `use()` (rule 5 of the data policy in `suite-conventions`).
 
 ## API Architecture
 

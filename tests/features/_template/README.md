@@ -24,8 +24,9 @@ Layout:
   the generated OpenAPI schema (`npm run gen:api-schemas`). The service takes that
   schema and the typed query, runs `expectSchema`, and returns
   `PaginatedResponse<Dto>`. The spec passes the schema, then asserts the business
-  outcome. Route mocks use the same schema. The app is read-only, so there
-  are no entity builders: `tests/features/<feature>/seeded.ts` is the data.
+  outcome. Route mocks use the same schema. Shared rows live in
+  `tests/features/<feature>/seeded.ts`. A test that writes builds its own record
+  in a fixture and deletes it afterwards (rule 5 in `suite-conventions`).
 - `tests/features/<feature>/seeded.ts` for DTO-typed seeded fixtures and
   `SEEDED_*_PARTIAL_NAME` search terms (guarded by `partialNameOf`)
 - `tests/features/<feature>/*.json` for UI route interception only — bodies are validated

@@ -13,7 +13,7 @@ import { bjjEireCompetitionsSwitchedOnGiven } from './switched-on';
 test.use({ requestAuth: 'none' });
 
 // Gym and event have write handlers (a new entry with an empty body would be a 400, a missing id a 404). Competition and
-// store have none: their rows guard only the catch-all write rule for read-only sections, and without it they would be 405.
+// store have none: their rows guard the catch-all write rule for those collections, and without it they would be 405.
 const DIRECTORY_SECTIONS = [
   { section: 'gym', collection: API_ROUTES.gyms },
   { section: 'event', collection: API_ROUTES.bjjEvents },

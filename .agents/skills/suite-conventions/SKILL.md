@@ -78,7 +78,7 @@ See `tests/features/_template/README.md`; scaffold with `/add-feature`.
    the feature's Zod page schema (`parseMockBody`) — drifted mocks fail loudly.
 4. Partial search terms live next to their DTOs (`SEEDED_*_PARTIAL_NAME`, guarded by
    `partialNameOf`); never derive them with `name.slice(...)` in specs.
-5. **A test that writes owns its data.** Read-only seeded data (gyms, events, stores,
+5. **A test that writes owns its data.** Seeded data (gyms, events, stores,
    competitions, the seeded BJJ Éire competitions) is shared: assert it, never change it. A test
    that updates or deletes something (an organiser editing or deleting a BJJ Éire competition, a
    competitor saving or deleting a profile) first creates the record it acts on, and

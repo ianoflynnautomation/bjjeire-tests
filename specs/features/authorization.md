@@ -21,8 +21,8 @@ is the one place a conditional `test.skip` is allowed.
 - `test.use({ requestAuth: 'none' })` withholds the bearer; Cloudflare Access headers
   still apply (they clear the edge, not the API).
 - Skipped with `test.skip(!env.apiAuth.required, …)` where auth is not enforced.
-- Writes (POST/PUT/DELETE) are not tested here: the API is read-only for this suite and
-  the app repo owns write authorization (`#1006`, `#2006`).
+- Writes (POST/PUT/DELETE) are not in this file. The feature that owns a write covers
+  it. The app repo owns write authorization (`#1006`, `#2006`).
 
 ## Planned
 

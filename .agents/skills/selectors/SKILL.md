@@ -14,7 +14,7 @@ author: Ian O Flynn
 - Do not use an unscoped `getByRole('navigation')`. On `/gyms` the header `<nav data-testid="navigation">` and the pagination `<nav aria-label="Pagination navigation">` are both navigation landmarks.
 - No XPath. No CSS class or id as the strategy. The Entra page in `src/ui/pages/microsoft/microsoft.login.page.ts` is the exception: role and label first, then `input[name]` or an id, because that page does not keep a stable accessible name.
 - Repeated visible strings come from the feature constants (`NO_DATA_COPY`, `NO_SEARCH_RESULTS_COPY`, `HEADER_NAV_LINKS`, `EMPTY_LINE2`). See the `enums` skill. A string used once stays inline.
-- This directory has no create, update, or delete forms. List pages already assert the empty state and the error alert. Do not add success-toast locators for writes the suite does not perform.
+- List pages already assert the empty state and the error alert. A write screen gets locators when the living spec names that screen. Do not add a success toast for a write the spec does not perform.
 - If the app cannot be reached, stop and tell the human. Do not ship a guessed locator.
 
 ## Instructions
@@ -48,7 +48,7 @@ The support dialog title is `Support BJJ Eire`. The close button's accessible na
 
 ### Phase 3: Plan test coverage
 
-Coverage is the acceptance specs under `tests/features/<feature>/` and `tests/layout/`, specified in `specs/features/`. The paths are open a list, search, filter, the empty state, the error alert, header, footer, the mobile menu, and the support dialog. There is no write-method UI flow.
+Coverage is the acceptance specs under `tests/features/<feature>/` and `tests/layout/`, specified in `specs/features/`. That includes open a list, search, filter, the empty state, the error alert, header, footer, the mobile menu, the support dialog, and a write the living spec names. A test that writes creates the record it acts on and deletes it afterwards (rule 5 of the data policy in `suite-conventions`).
 
 ### Phase 4: Generate selectors
 

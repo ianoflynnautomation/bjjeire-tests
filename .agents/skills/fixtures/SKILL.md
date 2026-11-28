@@ -234,7 +234,7 @@ Current fixtures pass `use` a page object, a function, or nothing, and they have
 
 Add teardown after `use` only for a resource the page close does not own: a file the fixture created, a process it started, or a listener registered outside the page. Do not add an empty cleanup to `pageFixture`.
 
-Do not seed or delete directory rows in a fixture, `beforeAll`, or `afterAll`. The app seeder owns the data. `tests/features/<feature>/seeded.ts` names the rows a spec asserts.
+Do not create or delete seeded rows in a fixture, `beforeAll`, or `afterAll`. The app seeder owns that data. `tests/features/<feature>/seeded.ts` names the rows a spec asserts. A writing test's own record is the rule 5 fixture, not a seeded row.
 
 ## Built-in Fixtures
 
@@ -252,11 +252,11 @@ Do not seed or delete directory rows in a fixture, `beforeAll`, or `afterAll`. T
 
 ### `request` vs a helper fixture
 
-API specs take `request` from the test argument and pass it to the feature client. A fixture that hid that call would also hide the schema the spec passes. Phase 8 of the `api-testing` skill is the decision. There is no create/delete fixture: the directory is read-only.
+API specs take `request` from the test argument and pass it to the feature client. A fixture that hid that call would also hide the schema the spec passes. Phase 8 of the `api-testing` skill is the decision. A fixture does not create or delete a seeded row. A writing test's fixture creates the record that test acts on and deletes it after `use()` (rule 5 of the data policy in `suite-conventions`).
 
 ## See Also
 
-- `api-testing` skill, Phase 3 and Phase 8 — `request` goes into the feature client. No fixture performs the call.
+- `api-testing` skill, Phase 3 and Phase 8 — `request` goes into the feature client. No fixture performs the call under test. The rule 5 fixture only creates and deletes the record that test acts on.
 - `selectors` skill — explore the live app before writing the page object this fixture wraps.
 - `.agents/skills/playwright-cli/SKILL.md` — `npx playwright cli` from the repo root.
 - `enums` skill — constants the page object reads.

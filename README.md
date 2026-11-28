@@ -6,7 +6,7 @@
 ![Node](https://img.shields.io/badge/Node-26-339933?logo=nodedotjs&logoColor=white)
 
 Acceptance test suite for **[BjjEire](https://github.com/ianoflynnautomation/BjjEire)** — a
-read-only directory of BJJ gyms, events, competitions, and stores across Ireland.
+directory of BJJ gyms, events, competitions, and stores across Ireland.
 
 Playwright + TypeScript, covering **API**, **UI** (Chromium / Firefox / WebKit), **visual +
 aria snapshots**, **accessibility** (axe, WCAG 2.1 AA), and **mobile** (iPhone 16, Galaxy

@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Playwright + TypeScript acceptance test suite for the BjjEire web application (read-only
-BJJ directory: gyms, events, competitions, stores). Tests run against local (minikube),
+Playwright + TypeScript acceptance test suite for the BjjEire web application: gyms, events,
+competitions, and stores. Tests run against local (minikube),
 Docker, and remote (dev / staging) environments. This suite adds only T6 acceptance, the top of the pyramid in `bjjeire-java/docs/testing-strategy.md`. A rule at T0–T5 is a recommendation for the app repository (`~/Sources/bjjeire-java`, `/workspaces/bjjeire-java` in the dev container), not a test here. The pyramid rule is in the `suite-conventions` skill. Live AKS **dev** (origins, Cloudflare Access, when a Bearer is sent) is in the `suite-environments` skill.
 
 ## Stack
@@ -140,7 +140,7 @@ The detailed rules, with their reasons, are in the `suite-conventions` skill. Re
 - **Pyramid:** add a test only when a visitor or API client would notice the failure on the running app, and one journey proves it. `/cover-feature` reviews the spec first. Anything below T6 is recommended for `bjjeire-java` and is not generated here.
 - **Files:** `<feature>.ui.acceptance.spec.ts`, `.api.`, `.snapshot.`, `.a11y.`. Titles are `<actor> should <outcome> [when <context>]`, with Given/When/Then in top-level `test.step` titles.
 - **Slices:** a feature is exactly `tests/features/<f>/`, `src/ui/pages/<f>/` and `src/api/features/<f>/`. Scaffold with `/add-feature`. A feature never imports another feature.
-- **Data:** assert real seeded data from `seeded.ts`. Environments hold full datasets, so never assert a fixture is on page 1 of an unfiltered list. Mock with `route.fulfill()` only for empty, error, multi-page and snapshot states, parsed with `parseMockBody`. Read-only data is shared; a test that updates or deletes creates its own record in a fixture and deletes it afterwards, so every test is isolated and parallel-safe.
+- **Data:** assert real seeded data from `seeded.ts`. Environments hold full datasets, so never assert a fixture is on page 1 of an unfiltered list. Mock with `route.fulfill()` only for empty, error, multi-page and snapshot states, parsed with `parseMockBody`. Seeded data is shared; a test that updates or deletes creates its own record in a fixture and deletes it afterwards, so every test is isolated and parallel-safe.
 - **Assertions:** web-first only, with no `waitForTimeout()` or polling loops. After `searchFor`, assert `expectResultCount(1)`.
 - **Navigation:** never a bare `page.goto` for an app route. Use `gotoRoute` or `gotoAppShell` from `@ui/support`. Snapshot specs are the exception.
 - **API specs:** call the feature client with the generated schema, then assert business values. Error paths use `expectProblem`. A new parameter gets one representative rejection. The invalid-value loop stays in specs that already have it.
