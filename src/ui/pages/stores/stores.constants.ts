@@ -43,13 +43,25 @@ export const SHOP_ADMIN = {
   createHeading: 'Add a product',
 } as const;
 
+/** A product page's address; `/shop/products/<slug>`. */
+export const productRoute = (slug: string): string => `/shop/products/${slug}`;
+
 /** The merch section above the directory on Shop (`#6001`); it renders nothing when the catalogue cannot be loaded. */
-export const MERCH_SECTION = { testId: 'merch-featured', heading: 'BJJ Éire merch' } as const;
+export const MERCH_SECTION = {
+  testId: 'merch-featured',
+  selector: '[data-testid="merch-featured"]',
+  heading: 'BJJ Éire merch',
+} as const;
+
+/** The mark a sold-out merch card carries. */
+export const MERCH_OUT_OF_STOCK_COPY = 'Out of stock';
 
 export const MERCH_CARD_TEST_IDS = {
   card: 'merch-featured-card',
   image: 'merch-card-image',
   name: 'merch-card-name',
+  kind: 'merch-card-kind',
+  outOfStock: 'merch-card-out-of-stock',
   price: 'merch-card-price',
   link: 'merch-card-link',
 } as const;
@@ -58,6 +70,10 @@ export const PRODUCT_PAGE_TEST_IDS = {
   root: 'product-page',
   photos: 'product-page-photos',
   photo: 'product-page-photo',
+  name: 'product-page-name',
+  kind: 'product-page-kind',
+  price: 'product-page-price',
+  description: 'product-page-description',
   sizes: 'product-page-sizes',
   size: 'product-page-size',
   addToBasket: 'product-add-to-basket',

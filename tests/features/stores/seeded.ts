@@ -19,6 +19,8 @@ export const SEEDED_STORE_CELTIC_GRAPPLING_SUPPLY: StoreDto = {
   name: 'Celtic Grappling Supply',
   description: 'Acceptance-test fixture store.',
   websiteUrl: 'https://celtic-grappling-supply.example.ie/',
+  /** The one seeded logo: the site's own image, which every web image serves. */
+  logoUrl: '/bjjeire.svg',
   isActive: true,
 };
 
@@ -85,6 +87,8 @@ export const SEEDED_PRODUCTS_BY_CATALOGUE_ORDER: readonly SeededProduct[] = [
 /** The seeded rashguard as a visitor reads it: price as displayed (oracle: the seed, 4500 cents) and its four sizes. */
 export const SEEDED_RASHGUARD = {
   name: SEEDED_PRODUCT_HARP_RASHGUARD.name,
+  kind: 'Rashguard',
+  description: 'Long-sleeve competition rashguard with the BJJ Éire harp. IBJJF ranked colours.',
   displayPrice: '€45.00',
   sizes: ['S', 'M', 'L', 'XL'],
   /** A size the seed holds stock for (S, M and L have 10; XL has none). */

@@ -45,8 +45,13 @@ once (`#4002` T4); this suite proves the visitor sees it against real data.
 23. visitor should see a product page fit a phone · `#6002`
 24. visitor should still have their basket after reloading the page · `#6005`
 25. visitor should see an empty basket with a way back to Shop when nothing has been added · `#6005`
+26. visitor should find no accessibility violations on the merch section when opening Shop with merch on · `#6001`
+27. visitor should find no accessibility violations on the seeded rashguard's product page · `#6002`
+28. visitor should see BJJ Éire merch above the store directory when opening Shop · `#6001`
+29. visitor should see a product's photos, description, price and sizes with sold-out sizes marked · `#6002`
+30. visitor should see a store's logo on its card when the store has one · `#4001`
 
-All in `stores.ui.acceptance.spec.ts` except 18 and 19, which are in `stores-seed-cases.ui.acceptance.spec.ts`, and 20 and 21, which are in `stores-merch.ui.acceptance.spec.ts`, and 24 and 25 in the same file, and 22 and 23, which are in `stores-merch-phone.ui.acceptance.spec.ts`; 6–8 are mocked; 12 is data-driven over two old links; 9 runs in its own `describe` at a
+All in `stores.ui.acceptance.spec.ts` except 18, 19 and 30, which are in `stores-seed-cases.ui.acceptance.spec.ts`, and 20, 21, 24, 25, 28 and 29, which are in `stores-merch.ui.acceptance.spec.ts`, and 22 and 23, which are in `stores-merch-phone.ui.acceptance.spec.ts`, and 26 and 27, which are in `stores-merch.a11y.acceptance.spec.ts`; 6–8 are mocked; 12 is data-driven over two old links; 9 runs in its own `describe` at a
 360px viewport on the desktop project; 17 runs in its own `@mobile` describe on the mobile projects only.
 
 ### API
@@ -163,7 +168,7 @@ Test design: API (static file on the app host) · @acceptance · not mocked
 ### Directory seed cases (`#4001`, planned 2026-11-19)
 
 The app's test dataset seeds `Fastnet Grappling Co` (`acce77500000000000000004`, `isActive: false`) and `Burren Mats`
-(`acce77500000000000000005`, no description, no logo) for these blocks; both are in `tests/features/stores/seeded.ts`, with Fastnet outside `SEEDED_STORES_BY_NAME`.
+(`acce77500000000000000005`, no description, no logo) for these blocks, and `Celtic Grappling Supply` (`acce77500000000000000002`) carries the one seeded logo (`/bjjeire.svg`); all are in `tests/features/stores/seeded.ts`, with Fastnet outside `SEEDED_STORES_BY_NAME`.
 
 #### client should not receive an unpublished store in the directory
 
@@ -195,6 +200,21 @@ Test design: API · @acceptance · seeded (`Fastnet Grappling Co`, `Burren Mats`
 - Why: the card is the only place a missing field can render as an empty box or a broken image.
 
 Test design: UI · @acceptance · seeded (`Burren Mats`) · not mocked · default seed. Search by name, then `expectResultCount(1)`. Explored 2026-11-19: the card renders a heading "Burren Mats", a placeholder shopping-bag tile in the logo area (`store-card-logo-fallback`), and one link "Visit Website" (accessible name "Visit Website for Burren Mats") to `https://burren-mats.example.ie/`. No `store-card-description` and no `store-card-logo` image exist. Assert absence of those two and visibility of the fallback and link, rather than asserting on empty text.
+
+#### visitor should see a store's logo on its card when the store has one
+
+- Covers: `#4001`
+- Oracle: the seed file `celtic-grappling-supply.json` (`logoUrl: "/bjjeire.svg"`, seeded 2026-11-28 for mutation gap G5) and the app spec (a card shows the store's logo when it has one). Not a calculation shared with the app.
+- Steps:
+  1. When a visitor opens Shop
+  2. And the visitor searches for the seeded store's name
+- Expected results:
+  - Then one card is shown, named as the seeded store
+  - And it shows the store's logo, loaded from the seeded address
+  - And it shows no logo fallback
+- Why: a logo shown on the wrong store, or swapped for the placeholder, tells the visitor the directory is careless with the shops it lists.
+
+Test design: UI · @acceptance · seeded (`Celtic Grappling Supply`, `acce77500000000000000002`) · not mocked · default seed · in `stores-seed-cases.ui.acceptance.spec.ts`. Add `logoUrl: '/bjjeire.svg'` to `SEEDED_STORE_CELTIC_GRAPPLING_SUPPLY` in `tests/features/stores/seeded.ts`, and an `expectCardLogo(name, logoUrl)` reader in `stores.page.ts` that asserts the `store-card-logo` image's `src` ends with the seeded address, that it loaded (`naturalWidth > 0`, so a broken address cannot pass) and that `store-card-logo-fallback` is absent. Its alt text is `uiContent.shop.card.logoAlt` plus the store name. The logo is the site's own `/bjjeire.svg`, which every web image serves, so the fixture needs no image of its own. It differs in shape from the real stores' `/images/stores/<id>/<id>-lg.webp`, which is fine because the card does not care about the shape. Kills `store:rotate:logoUrl` (another store's logo or a null lands on this card) and `store:mangle:logoUrl`.
 
 #### visitor should see no match when searching for an unpublished store by its exact name
 
@@ -246,7 +266,7 @@ with one photo each: `Harp Rashguard` (`harp-rashguard`, €45.00; S, M, L in st
 (`competition-shorts`, €35.00; M only, 4 in stock) and `Logo T-Shirt` (`logo-t-shirt`, €25.00; S, M, L). No seeded
 product is wholly sold out, so the card's "Out of stock" mark is owned at T4 by the app's
 `shop-page-merch.integration.test.tsx`. Test ids: `merch-featured*`, `merch-card-*`, `product-page-*`
-(`src/constants/merchDataTestIds.ts`). No test claims these blocks yet.
+(`src/constants/merchDataTestIds.ts`). Blocks marked in `Scenarios` are claimed by tests in `tests/features/stores/`; the rest are still unclaimed.
 
 #### visitor should see BJJ Éire merch above the store directory when opening Shop
 
@@ -260,10 +280,10 @@ product is wholly sold out, so the card's "Out of stock" mark is owned at T4 by 
   - And it lists the seeded rashguard, shorts and t-shirt, in that order
   - And the seeded rashguard's card shows its photo, its name, "Rashguard" and "€45.00"
   - And the seeded rashguard's card has no "Out of stock" mark
-  - And a seeded store's card is still listed below
-- Why: the merch is the reason for the feature; placing it at the top of Shop was the owner's request.
+  - And the store directory still lists stores below
+- Why: the merch is the reason for the feature; placing it at the top of Shop was the owner's request, and a wrong price, kind or photo on the card is what a shopper would notice first.
 
-Test design: UI · @acceptance @merch-on · seeded products · not mocked · default seed. Config grep-excludes `@merch-on` unless `MERCH_FLAG=on`; the Given step fails naming `MERCH_FLAG` when the real flag disagrees. The environment may hold more products than the seed: assert the seeded three are present and in kind order relative to each other, never that the section holds exactly three. The photo is checked as loaded (`naturalWidth > 0`), not by its address.
+Test design: UI · @acceptance @merch-on · seeded products · not mocked · default seed. Config grep-excludes `@merch-on` unless `MERCH_FLAG=on`; the Given step fails naming `MERCH_FLAG` when the real flag disagrees. The environment may hold more products than the seed: assert the seeded three are present and in kind order relative to each other, never that the section holds exactly three. The photo is checked as loaded (`naturalWidth > 0`). Planned again 2026-11-28 from the mutation audit `specs/mutation/2026-11-28-stores.md` (G1 to G4): this one desktop journey is the home for all four gaps, so no further merch-card block is added. The page object exposes per-field readers for the card: `expectMerchCardPhotoLoaded`, `expectMerchCardName`, `expectMerchCardKind`, `expectMerchCardPrice` and `expectMerchCardNotOutOfStock`; the spec calls them, one per assertion, and `SEEDED_RASHGUARD` carries `kind: 'Rashguard'`. The no-stock-mark check asserts both the stock mark test id's absence and no "Out of stock" text on the card. "Below" is proved by the first directory card's top being below the merch section's bottom; no named seeded store is assumed on page 1 of the unfiltered directory. "Out of stock" means no size can be bought: `specs/stc/shop/spec.md` § `#6001` and the app spec (`#6001`) say the card shows it "when no size can be bought". The seeded rashguard has XL at `stock: 0` but S, M and L in stock, so its card must show no mark, which also proves a single sold-out size does not mark the card. No seeded product is wholly sold out, so the positive mark stays at T4 (see the note under this section's intro). Photo identity (G4) moved to the product-page block "visitor should see a product's photos, description, price and sizes with sold-out sizes marked", because it needs the visitor to open the product; this block only checks the photo loaded. Keep the phone block for layout, and let it keep its content check.
 
 #### visitor should see a product's photos, description, price and sizes with sold-out sizes marked
 
@@ -278,9 +298,10 @@ Test design: UI · @acceptance @merch-on · seeded products · not mocked · def
   - And it offers the sizes S, M, L and XL, in that order
   - And XL is marked sold out and cannot be chosen
   - And M can be chosen
+  - And the product page's first photo is the photo its card showed on Shop
 - Why: a shopper who picks a size that is gone would only find out at payment.
 
-Test design: UI · @acceptance @merch-on · seeded `harp-rashguard` · not mocked · default seed. Open it from its card, not by address, so the card link is proved too. The sizes are radio buttons; the sold-out one is named "XL, sold out".
+Test design: UI · @acceptance @merch-on · seeded `harp-rashguard` · not mocked · default seed. Open it from its card, not by address, so the card link is proved too. The sizes are radio buttons; the sold-out one is named "XL, sold out". Photo identity (G4, from the mutation audit `specs/mutation/2026-11-28-stores.md`): on Shop, read the rashguard card image's `src` (`/api/v1/product/photo/<hash>`) before opening the product, then assert the product page's first photo has the same `src`; a card showing another product's photo then fails. No hash goes in `seeded.ts`.
 
 #### visitor should see "Product not found" with a way back to Shop when opening a product that is not on sale
 
@@ -973,6 +994,107 @@ Test design: API · @acceptance @merch-on · no data · not mocked · default se
 
 Test design: API · @acceptance @merch-on · seeded `harp-rashguard` (hash taken from `photos[0]` of `GET /api/v1/product/harp-rashguard`, never hard-coded) · not mocked · default seed. Observed: 200, `content-type: image/png`, `cache-control: max-age=31536000, public, immutable`. Assert `content-type` starts `image/` and `cache-control` contains `immutable` and `max-age=31536000`; do not pin the byte length. The not-found photo case is owned by the existing "client should get not found for <resource>" block.
 
+### Merch and the directory switched apart (`#6026`, `#6028`, planned 2026-11-28, US7)
+
+Behaviour: `bjjeire-java/specs/features/shop.md` User Story 9 and `specs/stc/shop/spec.md` § `#6026`, `#6028`.
+Shop and its navigation entry are there while either the `Stores` or the `Merch` switch is on. With only `Merch` on,
+Shop shows the merch section with no directory; this deliberately differs from Competitions (`#3015`). The
+merch-off basket and product blocks above already cover the rest of `#6026`'s visitor half. `#6027` (nothing a
+browsing visitor did changed) gets no block here: the existing gyms, events, competitions, store directory and
+registration suites own it, and run unchanged with `Merch` on or off. No test claims this block yet.
+
+#### visitor should not reach the shop admin while merch is switched off
+
+- Covers: `#6026`
+- Oracle: ADR-0016 and the app's STC overlay `#6026` (every merch address, `/admin/shop` included, lands on the default page).
+- Steps:
+  1. Given the merch shop is switched off
+  2. When a visitor opens the shop admin address directly
+- Expected results:
+  - Then no shop admin screen is shown
+  - And no sign-in is asked for
+- Why: an organiser screen that rendered, or asked for sign-in, before launch would tell anyone that the shop exists and where its back office is.
+
+Test design: UI · @acceptance · the default `Merch` flag (off) · not mocked · creates nothing. Same flag handling as "visitor should see only the store directory on Shop while merch is switched off". Assert the admin tabs are absent and no sign-in prompt appears, not a particular landing page.
+
+#### visitor should see Shop with only BJJ Éire merch while the store directory is switched off
+
+- Covers: `#6028`
+- Oracle: the app's STC overlay `#6028`. Not a calculation shared with the app.
+- Steps:
+  1. Given the store directory is switched off and the merch shop is switched on
+  2. When a visitor chooses Shop in the navigation
+- Expected results:
+  - Then the Shop page shows the "BJJ Éire merch" section with the seeded products
+  - And there is no store directory and no store search
+  - And the address is `/shop`
+- Why: the owner can retire the directory without taking the shop down; a Shop entry that vanished with the directory would hide the merch too.
+
+Test design: UI · @acceptance @merch-on · seeded products · not mocked · default seed. Needs a stack started with `FEATURE_STORES=false` and `FEATURE_MERCH=true`: read `/api/v1/featureflag` first and skip, with the reason, unless it reports `Stores: false` and `Merch: true`. Prove the directory is absent with the store search's test id, and the merch section with a seeded product name as the positive control.
+
+#### visitor should land on Shop from an old Stores link while only merch is switched on
+
+- Covers: `#6028`
+- Oracle: the app's STC overlay `#6028` (an old `/stores` link still reaches Shop).
+- Steps:
+  1. Given the store directory is switched off and the merch shop is switched on
+  2. When a visitor follows an old Stores link
+- Expected results:
+  - Then they land on the Shop page at `/shop`
+  - And it shows the "BJJ Éire merch" section
+- Why: bookmarks and old links to Stores keep working however the switches are set.
+
+Test design: UI · @acceptance @merch-on · seeded products · not mocked · default seed. Same flag handling as the scenario above.
+
+#### visitor should not load the store directory while pointing at Shop with only merch switched on
+
+- Covers: `#6028`
+- Oracle: the app's STC overlay `#6028` (no `GET /api/v1/store` request, even when the Shop entry is hovered or focused).
+- Steps:
+  1. Given the store directory is switched off and the merch shop is switched on
+  2. When a visitor points at, or tabs to, Shop in the navigation, on a wide screen and in the phone menu
+  3. And points at Competitions in the navigation
+  4. And opens Shop
+- Expected results:
+  - Then no request is made for the store directory
+  - And pointing at Competitions still loads the competitions list ahead of the click
+  - And Shop shows the "BJJ Éire merch" section
+- Why: a switched-off directory that still loads in the background costs the visitor data and keeps serving stores the owner took off the site.
+
+Test design: UI · @acceptance @merch-on · seeded products · not mocked · default seed. Same flag handling as the scenario above. Record requests with `page.on('request')` and assert none matches `/api/v1/store`. The Competitions step is the positive control: it must see `GET /api/v1/competition`, so the test cannot pass on a build whose nav prefetches nothing at all. Start each case from a fresh load: a prefetched list is cached for 30 s, so a hover followed by a Tab in one load proves nothing about the Tab. Found by app-repo QA on 2026-11-28 (the nav's hover and focus prefetch requested stores) and confirmed fixed in the browser the same day; the app's `route-prefetch.unit.test.ts` owns the rule.
+
+### Merch accessibility (`#6001`, `#6002`, planned 2026-11-28)
+
+Gap left by the sections above: the merch screens have no axe check (the route sweep in
+`tests/accessibility/routes.a11y.acceptance.spec.ts` loads Shop with `Merch` pinned off). Both blocks below are
+covered by `stores-merch.a11y.acceptance.spec.ts`.
+
+#### visitor should find no accessibility violations on the merch section when opening Shop with merch on
+
+- Covers: `#6001`
+- Oracle: the WCAG 2.1 A and AA rules axe checks, on Shop with the seeded rashguard listed. Not a calculation shared with the app.
+- Steps:
+  1. Given the merch shop is switched on
+  2. When a visitor opens Shop
+- Expected results:
+  - Then the merch section shows no accessibility violations
+- Why: the product grid and photos are new surfaces that the existing Shop sweep, which runs with merch off, never reaches.
+
+Test design: A11y · @acceptance @merch-on · seeded `harp-rashguard` · not mocked · default seed · in `tests/features/stores/stores-merch.a11y.acceptance.spec.ts`. Use the suite's axe helper as `tests/accessibility/routes.a11y.acceptance.spec.ts` does, scanning after the merch card is visible. The scan runs before leaving Shop.
+
+#### visitor should find no accessibility violations on the seeded rashguard's product page
+
+- Covers: `#6002`
+- Oracle: the WCAG 2.1 A and AA rules axe checks, on the seeded rashguard's product page. Not a calculation shared with the app.
+- Steps:
+  1. Given the merch shop is switched on
+  2. When a visitor opens the seeded rashguard's product page
+- Expected results:
+  - Then the product page shows no accessibility violations
+- Why: the photos and size picker are new interactive surfaces that no existing sweep reaches.
+
+Test design: A11y · @acceptance @merch-on · seeded `harp-rashguard` · not mocked · default seed · in `tests/features/stores/stores-merch.a11y.acceptance.spec.ts`. Scan once with the sizes shown. The basket and checkout forms are not added here: one journey each for the sale-critical screens is enough, and the app's integration tests own field-level labelling.
+
 ## Held for a product decision
 
 Basket and guest checkout (slice 3, planned 2026-11-23). These need a payment completed on Stripe's hosted Checkout,
@@ -996,6 +1118,16 @@ tiers own them: the app's `OrderAdminIT`, `OrderRefundWebhookIT` and `admin-shop
 
 - `visitor should see stores ordered by name` · Why not: API scenario 2 owns ordering;
   the UI renders API order.
+
+Recommendations for `bjjeire-java` (not T6; planned 2026-11-28):
+
+- `#6014` publish refused without a photo · T1 `ProductRulesTest` / T2 `ProductAdminIT.shouldRefuseToPublishWithoutAPhoto` / T4 `admin-shop-products.integration.test.tsx` · Why not T6: every assertion is owned below (the rule, the 409 `product-not-publishable` with the anonymous 404, and the explanation shown), and the SPA showing a problem `detail` is shared by every organiser refusal. #6014's real T6 journey is the existing block "organiser should publish a product so visitors see it, and hide it so they no longer do", which has no test yet.
+- `#6015` (price change applies to new checkouts, and an order keeps its price) · T2 `ProductAdminIT`, `OrderIT` · Why not T6: the app's Acceptance Coverage lists it as lower tiers only ("a service rule"); the public read after a price edit is one API call, and the order half needs a paid order the suite cannot create.
+- `#6013` field rules (name up to 80 characters, address name 3 to 60 characters and not `admin` or `photo`, price between €1 and €1,000, description up to 2,000, photos JPEG/PNG/WebP up to 5 MB and six per product) · T1 `ProductRulesTest`, T3 `product-form.unit.test.ts`, T2 `ProductAdminIT`, `ProductPhotoUploadIT` · Why not T6: every boundary and every refused value is a validation rule, not a journey; the T6 block saves one valid draft.
+- `#6016` stock guards (`stock-below-held`, `size-has-holds`, a write from a stale version) · T2 `ProductAdminIT` · Why not T6: they need unpaid holds and concurrent edits; the T6 block proves only that zero stock reads as sold out.
+- `#6009` simultaneous last-item purchases and `#6021` refund failure · T2 `OrderConcurrencyIT`, `StockLedgerIT`, `OrderRefundWebhookIT` · Why not T6: a concurrency rule and a stubbed payment provider; the app's own list marks both lower tiers only.
+- `#6004` "move between its pages" half (paging the directory leaves the merch section as it is) · T4 `shop-page-merch.integration.test.tsx` · Why not T6: the directory pager needs more than 20 stores, and seeding them only to page the UI is data for its own sake (see the paging note under "Directory seed cases"); the search half is already a T6 block.
+- Basket caps of 20 lines and of 10 per line · T3 `basket.unit.test.ts`, T2 `OrderIT` · Why not T6: arithmetic at a boundary; the T6 blocks prove the available-stock cap once and the server refusal once.
 
 ## Findings
 

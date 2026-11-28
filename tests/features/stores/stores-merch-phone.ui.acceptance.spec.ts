@@ -33,7 +33,9 @@ test.describe(
         });
 
         await test.step("Then the seeded rashguard's card is shown with its photo, name and price", async () => {
-          await storesPage.expectMerchCard(SEEDED_RASHGUARD.name, SEEDED_RASHGUARD.displayPrice);
+          await storesPage.expectMerchCardPhotoLoaded(SEEDED_RASHGUARD.name);
+          await storesPage.expectMerchCardName(SEEDED_RASHGUARD.name);
+          await storesPage.expectMerchCardPrice(SEEDED_RASHGUARD.name, SEEDED_RASHGUARD.displayPrice);
         });
 
         await test.step('And the page does not scroll sideways', async () => {

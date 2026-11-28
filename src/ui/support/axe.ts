@@ -19,9 +19,13 @@ function diagnose(node: ViolatingNode): Record<string, unknown> {
   };
 }
 
-/** Scans the page for WCAG 2.1 A/AA violations; a failure diff lists each offending node and why. */
-export async function expectNoWcagViolations(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_2_1_A_AA).analyze();
+/**
+ * Scans the page for WCAG 2.1 A/AA violations; a failure diff lists each offending node and why.
+ * `include` (a CSS selector) limits the scan to that part of the page.
+ */
+export async function expectNoWcagViolations(page: Page, include?: string): Promise<void> {
+  const builder = new AxeBuilder({ page }).withTags(WCAG_2_1_A_AA);
+  const results = await (include ? builder.include(include) : builder).analyze();
 
   // A rule that crashes reports "incomplete", not a violation, and can skip the whole page.
   expect(
