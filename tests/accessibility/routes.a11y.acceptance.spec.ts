@@ -8,7 +8,7 @@ import { squash } from '@squash/annotations';
 const ROUTES = [
   { name: 'Events', path: '/events', readyTestId: 'events-list-item' },
   { name: 'Gyms', path: '/gyms', readyTestId: 'gyms-list-item' },
-  // The flags pin BjjEireCompetitions off here; competitions UI 52 owns the featured BJJ Éire competitions section.
+  // The flags pin BjjEireCompetitions off here; competitions "visitor should see upcoming BJJ Éire competitions featured above the competition list" owns the featured section (and "…find no accessibility violations on the featured BJJ Éire competitions" its a11y scan).
   { name: 'Competitions', path: '/competitions', readyTestId: 'competitions-list-item' },
   { name: 'Shop', path: '/shop', readyTestId: 'stores-list-item' },
   { name: 'About', path: '/about', readyTestId: 'about-page' },

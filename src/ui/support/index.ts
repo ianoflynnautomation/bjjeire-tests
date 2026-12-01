@@ -5,3 +5,4 @@ export * from './layout';
 export * from './list-search';
 export * from './navigation';
 export * from './text';
+export * from './local-session';

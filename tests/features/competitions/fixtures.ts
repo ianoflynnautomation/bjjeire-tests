@@ -5,20 +5,13 @@ import {
   mockCompetitionsPages,
   COMPETITIONS_ROUTE,
 } from './mocks';
-import {
-  withLocalCompetitor,
-  type CompetitorProfileOptions,
-  type LocalCompetitor,
-} from '@api/features/competitions/competitor.service';
+import type { LocalAccount } from '@api/support';
 import { BjjEireCompetitionAdminPage } from '@ui/pages/competitions/bjjeire-competition-admin.page';
 import { BjjEireCompetitionPage } from '@ui/pages/competitions/bjjeire-competition.page';
 import { CompetitionsPage } from '@ui/pages/competitions/competitions.page';
-import { CompetitorProfilePage } from '@ui/pages/competitions/competitor-profile.page';
 import { CompetitorSignInPage } from '@ui/pages/competitions/competitor-sign-in.page';
-import { MySignUpsPage } from '@ui/pages/competitions/my-sign-ups.page';
 import { SignUpPage } from '@ui/pages/competitions/sign-up.page';
-import { SIGN_UP_SUBMIT_ROUTES } from '@ui/pages/competitions/competitions.constants';
-import { test as core, expect } from '@ui/fixtures';
+import { test as core } from '@ui/fixtures';
 import { failureMockFixtures, type FailureMocks } from '@ui/fixtures/failure.fixture';
 import { ALL_FEATURES_ENABLED } from '@ui/fixtures/feature-flags.fixture';
 import { mockFixture } from '@ui/fixtures/mock-fixture';
@@ -29,45 +22,25 @@ export type CompetitionsUiFixtures = FailureMocks & {
   bjjEireCompetitionAdminPage: BjjEireCompetitionAdminPage;
   competitionsPage: CompetitionsPage;
   competitorSignInPage: CompetitorSignInPage;
-  competitorProfilePage: CompetitorProfilePage;
   signUpPage: SignUpPage;
-  mySignUpsPage: MySignUpsPage;
   mockBjjEireCompetitions: (body: unknown) => Promise<void>;
   mockBjjEireCompetitionsServerError: () => Promise<void>;
   mockCompetitions: (body: unknown) => Promise<void>;
   mockCompetitionsPages: (bodiesByPage: Readonly<Record<number, unknown>>) => Promise<void>;
-  /** A competitor the test owns, for `@local-sign-in` specs: signed in, optionally with a profile, deleted afterwards. */
-  competitor: LocalCompetitor;
+  /**
+   * Thin alias of the shared `account` fixture (`@ui/fixtures`), so the competitions specs keep their wording: the
+   * competitor is the account the test owns, signed in, with `accountProfile` saved, deleted afterwards.
+   */
+  competitor: LocalAccount;
 };
 
-export type CompetitionsUiOptions = {
-  /** Save this profile for the fixture's competitor; `undefined` signs in without a profile. */
-  competitorProfile: CompetitorProfileOptions | undefined;
-};
-
-export const test = core.extend<CompetitionsUiFixtures & CompetitionsUiOptions>({
-  competitorProfile: [undefined, { option: true }],
-  // Guard: a sign-up takes a seeded place that cannot be given back (data policy rule 5), so every test that holds a
-  // competitor has POSTs to the sign-up and checkout routes aborted, and fails if the page tried to send one.
-  competitor: async ({ page, playwright, competitorProfile }, use) => {
-    const blocked: string[] = [];
-    await page.route(SIGN_UP_SUBMIT_ROUTES, async route => {
-      if (route.request().method() !== 'POST') return route.fallback();
-      blocked.push(route.request().url());
-      return route.abort();
-    });
-    await withLocalCompetitor(playwright, competitorProfile, async competitor => {
-      await use(competitor);
-      expect(blocked, 'a UI test must never submit a sign-up: it takes a seeded place for good').toEqual([]);
-    });
-  },
+export const test = core.extend<CompetitionsUiFixtures>({
+  competitor: ({ account }, use) => use(account),
   bjjEireCompetitionPage: pageFixture(BjjEireCompetitionPage),
   bjjEireCompetitionAdminPage: pageFixture(BjjEireCompetitionAdminPage),
   competitionsPage: pageFixture(CompetitionsPage),
   competitorSignInPage: pageFixture(CompetitorSignInPage),
-  competitorProfilePage: pageFixture(CompetitorProfilePage),
   signUpPage: pageFixture(SignUpPage),
-  mySignUpsPage: pageFixture(MySignUpsPage),
   mockBjjEireCompetitions: mockFixture(mockBjjEireCompetitions),
   mockBjjEireCompetitionsServerError: mockFixture(mockBjjEireCompetitionsServerError),
   mockCompetitions: mockFixture(mockCompetitions),

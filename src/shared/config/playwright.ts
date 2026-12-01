@@ -65,12 +65,31 @@ export function merchFlagExclusions(flag: FlagState | undefined = env.merchFlag)
   return [MERCH_ON_TAG];
 }
 
+// Specs for the admin area need the environment's API to serve BJJ Éire competitions or merch (either `BjjEireCompetitions`
+// or `Merch` on) carry this tag. They are excluded only where both flags are off or unknown.
+export const COMPETITIONS_OR_MERCH_ON_TAG = /@competitions-or-merch-on/;
+
+/** `@competitions-or-merch-on` unless at least one of the two environment flags is known to be on. The runner says why. */
+export function competitionsOrMerchFlagExclusions(
+  competitions: FlagState | undefined = env.bjjEireCompetitionsFlag,
+  merch: FlagState | undefined = env.merchFlag,
+): RegExp[] {
+  if (competitions === 'on' || merch === 'on') return [];
+  // Workers load this config too; only the runner explains.
+  if (process.env['TEST_WORKER_INDEX'] === undefined)
+    process.stderr.write(
+      `BJJEIRE_COMPETITIONS_FLAG is ${competitions ?? `not set and APP_ENV=${env.profile} has no default`} and MERCH_FLAG is ${merch ?? `not set and APP_ENV=${env.profile} has no default`}: skipping @competitions-or-merch-on specs. Set BJJEIRE_COMPETITIONS_FLAG=on or MERCH_FLAG=on when the environment runs with FEATURE_BJJEIRE_COMPETITIONS=true or FEATURE_MERCH=true.\n`,
+    );
+  return [COMPETITIONS_OR_MERCH_ON_TAG];
+}
+
 /** Every exclusion that applies to every project. A project's own `grepInvert` replaces the config's, so it restates this. */
 export const COMMON_GREP_INVERT: RegExp[] = [
   QUARANTINE_TAG,
   ...bjjEireCompetitionsFlagExclusions(),
   ...localSignInExclusions(),
   ...merchFlagExclusions(),
+  ...competitionsOrMerchFlagExclusions(),
 ];
 
 function resolveWorkers(): number | string {

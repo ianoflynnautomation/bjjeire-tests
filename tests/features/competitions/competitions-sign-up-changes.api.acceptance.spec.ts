@@ -1,16 +1,22 @@
 // spec: specs/features/competitions.md
 import { test, expect } from './fixtures.api';
-import { requestOwnCompetitor } from '@api/features/competitions/competitor.service';
+import {
+  requestOwnAccount,
+  API_ROUTES,
+  expectProblem,
+  ProblemType,
+  resourcePath,
+  ValidationErrorCode,
+  featureSwitchedOnGiven,
+} from '@api/support';
 import {
   getBjjEireCompetitionBySlug,
   requestAsCompetitor,
   requestAsCompetitorWithBody,
 } from '@api/features/competitions/bjjeire-competitions.service';
 import { bjjEireCompetitionSchema } from '@api/features/competitions/bjjeire-competitions.schemas';
-import { API_ROUTES, expectProblem, ProblemType, resourcePath, ValidationErrorCode } from '@api/support';
 import { squash } from '@squash/annotations';
 import { INVALID_OBJECT_ID_VALUES, UNPUBLISHED_OBJECT_ID } from '../common/testdata/invalid-values';
-import { bjjEireCompetitionsSwitchedOnGiven } from './switched-on';
 import { SEEDED_BJJEIRE_CLOSED } from './seeded';
 
 // Cancelling and moving a sign-up. Every request names an id that exists nowhere or is malformed, so nothing is
@@ -82,7 +88,7 @@ test.describe(
   'BJJ Éire competitions sign-up changes API acceptance (switched on)',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@api', '@squash'] },
   () => {
-    const givenSwitchedOn = bjjEireCompetitionsSwitchedOnGiven();
+    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
 
     for (const { kind, id, status, problem, errors } of CANCEL_IDS) {
       test(
@@ -92,7 +98,7 @@ test.describe(
           await test.step('Given the environment has BJJ Éire competitions switched on', givenSwitchedOn);
 
           await test.step('And a competitor has signed in with a new email', async () => {
-            expect((await requestOwnCompetitor(request, competitor.token)).status()).toBe(200);
+            expect((await requestOwnAccount(request, competitor.token)).status()).toBe(200);
           });
 
           const response = await test.step(`When the competitor cancels a sign-up that is ${kind}`, () =>
@@ -127,7 +133,7 @@ test.describe(
             });
 
           await test.step('And a competitor has signed in with a new email', async () => {
-            expect((await requestOwnCompetitor(request, competitor.token)).status()).toBe(200);
+            expect((await requestOwnAccount(request, competitor.token)).status()).toBe(200);
           });
 
           const response =

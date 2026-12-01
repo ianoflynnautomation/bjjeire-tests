@@ -255,7 +255,7 @@ block yet.
   - And it is not a 401: the route is absent, not protected
 - Why: a switched-off shop that answered 401 instead would tell anyone probing the API that order and product routes exist, and a 200 would mean guest checkout is open before launch.
 
-Test design: API · @acceptance · data-driven over `the catalogue` (`GET /api/v1/product`), `the delivery fee` (`GET /api/v1/order/delivery`), `checkout` (`POST /api/v1/order`), `the organiser's orders` (`GET /api/v1/order/admin`) and `the shop webhook` (`POST /api/v1/order/stripe-webhook`) · not mocked · no data. Read `/api/v1/featureflag` first and skip, with the reason, when it reports `Merch: true`, as `tests/features/competitions/switched-on-ui.ts` does for its flag. A stack with every flag on skips it by design; run it against one started with `FEATURE_MERCH=false` (or the default). With `Merch` on, the catalogue answers 200 (app slice 2) and the order routes still answer 404 only because no controller exists yet, so a 404 there proves nothing about the switch. Assert with `expectProblem` (status and `type`), never on the `detail` wording.
+Test design: API · @acceptance · data-driven over `the catalogue` (`GET /api/v1/product`), `the delivery fee` (`GET /api/v1/order/delivery`), `checkout` (`POST /api/v1/order`), `the organiser's orders` (`GET /api/v1/order/admin`) and `the shop webhook` (`POST /api/v1/order/stripe-webhook`) · not mocked · no data. Read `/api/v1/featureflag` first and skip, with the reason, when it reports `Merch: true`, the way the shared `featureSwitchedOnGiven` in `src/api/support/feature-switched-on.ts` reads it. That helper asserts the flag is on and fails, naming `MERCH_FLAG`, when it is off, so it serves the Merch-on blocks; this block needs the opposite read (the flag off), so its describe reads the flag itself. The stores slice's own copies, `tests/features/stores/merch-switched-on.ts` and `merch-switched-on-ui.ts`, also assert on, and are not used here. A stack with every flag on skips it by design; run it against one started with `FEATURE_MERCH=false` (or the default). With `Merch` on, the catalogue answers 200 (app slice 2) and the order routes still answer 404 only because no controller exists yet, so a 404 there proves nothing about the switch. Assert with `expectProblem` (status and `type`), never on the `detail` wording.
 
 ### BJJ Éire merch on Shop (`#6001`–`#6004`, `#6026`, planned 2026-11-19, slice 2)
 
@@ -771,19 +771,9 @@ Test design: UI · @acceptance @merch-on @local-sign-in @stripe-test · creates 
 
 Test design: UI · @acceptance @merch-on @local-sign-in · creates its own product, hides it at the end · not mocked · local and docker only. Same caching note as the organiser blocks above. The checkout-time half (`basket-changed` listing each line) is owned by the app's integration tests (`#6010` T2, T4).
 
-#### visitor should see "Order not found" when opening an order link with a wrong key
-
-- Covers: `#6011`
-- Oracle: the app's STC overlay `#6011` (a wrong, missing or other order's key reads like an unknown order).
-- Steps:
-  1. Given the merch shop is switched on
-  2. When a visitor opens an order address whose link key is wrong
-- Expected results:
-  - Then the page says "Order not found"
-  - And no order detail is shown
-- Why: FR-015, nobody but the holder of the link can see an order.
-
-Test design: UI · @acceptance @merch-on · an order id that exists nowhere and a made-up key · not mocked · creates nothing. The API half (404 for a wrong, missing or other order's key) is owned by `OrderAccessIT` in the app repo.
+_Withdrawn 2026-11-29 (`#6011`): the order link and its key were removed by the app's ADR-0019. An order is read
+only in the account it is linked to; the replacing scenarios are in [accounts.md](accounts.md) (`#7008`–`#7011`). The
+block above it is kept as this note so no planner proposes it again._
 
 #### visitor should see no basket while merch is switched off
 
@@ -1099,12 +1089,12 @@ Test design: A11y · @acceptance @merch-on · seeded `harp-rashguard` · not moc
 
 Basket and guest checkout (slice 3, planned 2026-11-23). These need a payment completed on Stripe's hosted Checkout,
 which the suite cannot drive (`competitions.md` F26). Lower tiers own them: the app's `OrderWebhookIT`,
-`OrderAccessIT` and `order-page.integration.test.tsx`, with the recording Stripe fake. Unblock with a way to complete a
+`AccountOrderIT` and `checkout-complete-page.integration.test.tsx`, with the recording Stripe fake. Unblock with a way to complete a
 test-mode payment from the suite (Stripe's test helpers, or a signed test event sent to the shop webhook).
 
-- **shopper should get a confirmed order and a receipt after paying** (`#6007`): stock of each size goes down by the quantity bought, and one mail lists the items, the amount paid, the delivery address and the order link.
+- **shopper should get a confirmed order and a receipt after paying** (`#6007`): stock of each size goes down by the quantity bought, and one mail lists the items, the amount paid, the delivery address and "View your order", which leads to the order in the account.
 - **shopper should be charged nothing and see the stock back on sale after leaving the payment page** (`#6008`): the order shows "Not paid" with "Back to basket" once Stripe expires the session; until then "Return to payment" reopens the same page.
-- **shopper should see their order's items, amount paid, delivery details and status from the link in their receipt** (`#6011`): needs a confirmed order and its emailed key.
+- _Withdrawn 2026-11-29_: **shopper should see their order's items, amount paid, delivery details and status from the link in their receipt** (`#6011`). Replaced by the account's orders ([accounts.md](accounts.md), `#7009`), which the seeded paid order covers without a Stripe payment.
 
 Organiser fulfils orders (slice 4, planned 2026-11-28). These need a paid order, so the same blocker applies. Lower
 tiers own them: the app's `OrderAdminIT`, `OrderRefundWebhookIT` and `admin-shop-orders.integration.test.tsx`.

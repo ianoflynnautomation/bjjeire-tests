@@ -6,6 +6,12 @@ import { FooterSection } from '@ui/pages/sections/footer.section';
 import { HeaderSection } from '@ui/pages/sections/header.section';
 import { SupportModal } from '@ui/pages/support/bitcoin-support.modal';
 import { ALL_FEATURES_ENABLED, stubFeatureFlags, type FeatureFlagOverrides } from './feature-flags.fixture';
+import {
+  useLocalAccount,
+  useLocalOrganiser,
+  type LocalSignInUiFixtures,
+  type LocalSignInUiOptions,
+} from './local-sign-in.fixture';
 import { pageFixture } from './page-fixture';
 
 /**
@@ -14,26 +20,27 @@ import { pageFixture } from './page-fixture';
  * `tests/features/<feature>/fixtures.ts`, which extends this module. Adding or
  * removing a feature leaves this file untouched.
  */
-export type CoreUiFixtures = {
-  /**
-   * Which feature flags the app boots with. An *option*, not a plain fixture, so
-   * a spec can narrow it for its own file:
-   *   test.use({ featureFlagOverrides: { ...ALL_FEATURES_ENABLED, Stores: false } });
-   * Everything else keeps the pinned-on default.
-   */
-  featureFlagOverrides: FeatureFlagOverrides;
-  featureFlags: void;
-  /**
-   * Mutation-audit hook (`scripts/mutation-audit.mjs`): a `PW_MUTANT` spec such as
-   * `bjjevent:rotate:county`, or `observe`. Unset in every normal run, which makes
-   * `responseMutation` a no-op.
-   */
-  responseMutant: string | undefined;
-  responseMutation: void;
-  headerSection: HeaderSection;
-  footerSection: FooterSection;
-  supportModal: SupportModal;
-};
+export type CoreUiFixtures = LocalSignInUiFixtures &
+  LocalSignInUiOptions & {
+    /**
+     * Which feature flags the app boots with. An *option*, not a plain fixture, so
+     * a spec can narrow it for its own file:
+     *   test.use({ featureFlagOverrides: { ...ALL_FEATURES_ENABLED, Stores: false } });
+     * Everything else keeps the pinned-on default.
+     */
+    featureFlagOverrides: FeatureFlagOverrides;
+    featureFlags: void;
+    /**
+     * Mutation-audit hook (`scripts/mutation-audit.mjs`): a `PW_MUTANT` spec such as
+     * `bjjevent:rotate:county`, or `observe`. Unset in every normal run, which makes
+     * `responseMutation` a no-op.
+     */
+    responseMutant: string | undefined;
+    responseMutation: void;
+    headerSection: HeaderSection;
+    footerSection: FooterSection;
+    supportModal: SupportModal;
+  };
 
 export const test = base.extend<CoreUiFixtures>({
   // Layers the per-test traceparent onto whatever `use` already declared, rather
@@ -74,6 +81,10 @@ export const test = base.extend<CoreUiFixtures>({
     },
     { auto: true },
   ],
+
+  accountProfile: [undefined, { option: true }],
+  account: ({ page, playwright, accountProfile }, use) => useLocalAccount(page, playwright, accountProfile, use),
+  organiser: ({ page, playwright }, use) => useLocalOrganiser(page, playwright, use),
 
   headerSection: pageFixture(HeaderSection),
   footerSection: pageFixture(FooterSection),

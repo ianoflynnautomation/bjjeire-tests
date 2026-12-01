@@ -4,7 +4,6 @@ import {
   BJJEIRE_COMPETITION_COPY,
   BJJEIRE_COMPETITION_TEST_IDS as IDS,
   DEFAULT_PAGE_HEADER_TEST_ID,
-  OWN_SIGN_UPS_API_ROUTE,
   REGISTRATION_WINDOW_PATTERN,
   bjjEireCompetitionPath,
   bjjEireCompetitionSignUpPath,
@@ -139,18 +138,6 @@ export class BjjEireCompetitionPage {
   /** Chooses "Sign up". Only navigates: the sign-up itself is made on the next page, which no test submits. */
   async chooseSignUp(): Promise<void> {
     await this.signUpLink.click();
-  }
-
-  /** Chooses "My sign-ups" beside the sign-up link: the visitor's route to their own list (the nav icon leads to the profile). */
-  async chooseMySignUps(): Promise<void> {
-    // Wait for the list to load (200), so what the page shows next is the competitor's real list, not the
-    // state before it arrives or after a failed fetch.
-    const loaded = this.page.waitForResponse(
-      response => response.request().method() === 'GET' && OWN_SIGN_UPS_API_ROUTE.test(response.url()),
-    );
-    await this.page.getByTestId(IDS.registrationStatus).getByTestId(IDS.mySignUpsLink).click();
-    const response = await loaded;
-    expect(response.status(), `${response.url()} must load the competitor's sign-ups`).toBe(200);
   }
 
   /** One division's podium on the Results section, found by its heading. */

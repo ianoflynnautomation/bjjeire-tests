@@ -1,6 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
   ACCOUNT_ENTRY_PATTERN,
+  ADMIN_NAV_LINK,
+  ALWAYS_NAV_LINK,
   HEADER_BUTTON_NAMES,
   HEADER_TEST_IDS,
   RETIRED_NAME_ENTRY_PATTERN,
@@ -19,6 +21,19 @@ export class HeaderSection {
     await this.navigation.getByRole('link', { name, exact: true }).click();
   }
 
+  /** Opens the account from the header's account entry (shown while BJJ Éire competitions or merch is on). */
+  async openAccount(): Promise<void> {
+    await this.page.getByTestId(HEADER_TEST_IDS.accountLink).click();
+  }
+
+  /** Exactly one link or button in the navigation is named like an account control, and it is the account entry. */
+  async expectOneAccountEntry(): Promise<void> {
+    await expect(this.navigation).toBeVisible();
+    await expect(this.navigation.getByRole('link', { name: ACCOUNT_ENTRY_PATTERN })).toHaveCount(1);
+    await expect(this.navigation.getByRole('button', { name: ACCOUNT_ENTRY_PATTERN })).toHaveCount(0);
+    await expect(this.page.getByTestId(HEADER_TEST_IDS.accountLink)).toHaveCount(1);
+  }
+
   /** The desktop navigation offers a link named `name` that goes to `path`. */
   async expectPageLink(name: string, path: string): Promise<void> {
     await expect(this.navigation.getByRole('link', { name, exact: true })).toHaveAttribute('href', path);
@@ -27,6 +42,27 @@ export class HeaderSection {
   async expectNoPageLink(name: string): Promise<void> {
     await expect(this.navigation).toBeVisible();
     await expect(this.navigation.getByRole('link', { name, exact: true })).toHaveCount(0);
+  }
+
+  /**
+   * Whether the shown navigation offers the Admin link, read once for a later assertion. Asserts nothing: it waits
+   * for the About link, which is always there, so an absent Admin link means the header has rendered without it, not
+   * that it has not rendered yet.
+   */
+  async hasAdminLink(): Promise<boolean> {
+    await this.navigation.getByRole('link', { name: ALWAYS_NAV_LINK.name, exact: true }).waitFor();
+    return (await this.navigation.getByRole('link', { name: ADMIN_NAV_LINK.name, exact: true }).count()) > 0;
+  }
+
+  /** The navigation shows no Admin link. Waits for the About link first, so a header that has not rendered cannot pass. */
+  async expectNoAdminLink(): Promise<void> {
+    await expect(this.navigation.getByRole('link', { name: ALWAYS_NAV_LINK.name, exact: true })).toBeVisible();
+    await expect(this.navigation.getByRole('link', { name: ADMIN_NAV_LINK.name, exact: true })).toHaveCount(0);
+  }
+
+  /** The navigation shows the Admin link, leading to `/admin`. */
+  async expectAdminLink(): Promise<void> {
+    await this.expectPageLink(ADMIN_NAV_LINK.name, ADMIN_NAV_LINK.path);
   }
 
   async expectVisible(): Promise<void> {
@@ -56,10 +92,39 @@ export class HeaderSection {
     await expect(this.navigation.getByRole('button', { name: HEADER_BUTTON_NAMES.support })).toHaveCount(1);
   }
 
+  /** Whether the logo ends before the leftmost header control (link or button, not the open menu's) begins, right now. */
+  private async logoIsClearOfControls(): Promise<boolean> {
+    const logo = this.page.getByTestId(HEADER_TEST_IDS.logoLink);
+    const logoBox = await logo.boundingBox();
+    const controls = this.navigation.getByRole('link').or(this.navigation.getByRole('button'));
+    const controlLefts = await controls.evaluateAll(
+      (elements, [logoTestId, panelTestId]) =>
+        elements.flatMap(element => {
+          const { x, width } = element.getBoundingClientRect();
+          const inPanel = element.closest(`[data-testid="${panelTestId}"]`) !== null;
+          return width > 0 && !inPanel && element.getAttribute('data-testid') !== logoTestId ? [x] : [];
+        }),
+      [HEADER_TEST_IDS.logoLink, HEADER_TEST_IDS.mobilePanel],
+    );
+    return logoBox !== null && controlLefts.length > 0 && controlLefts.every(x => logoBox.x + logoBox.width <= x);
+  }
+
+  /** Polls until the logo is clear of the controls, so a header still laying out is not read too early. */
   async expectLogoClearOfControls(): Promise<void> {
-    const logo = await this.page.getByTestId(HEADER_TEST_IDS.logoLink).boundingBox();
-    const firstControl = await this.navigation.getByRole('button').first().boundingBox();
-    expect(logo && firstControl && logo.x + logo.width <= firstControl.x).toBe(true);
+    await expect.poll(() => this.logoIsClearOfControls()).toBe(true);
+  }
+
+  /** Opens the menu the navigation collapses into below desktop width. */
+  async openMobileMenu(): Promise<void> {
+    await this.page.getByTestId(HEADER_TEST_IDS.mobileToggle).click();
+    await this.page.getByTestId(HEADER_TEST_IDS.mobilePanel).waitFor();
+  }
+
+  /** The open menu shows a link named `name` that goes to `path`. */
+  async expectMenuLink(name: string, path: string): Promise<void> {
+    const link = this.page.getByTestId(HEADER_TEST_IDS.mobilePanel).getByRole('link', { name, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', path);
   }
 
   /** Clicks the theme toggle; it only offers the next theme in the cycle. */

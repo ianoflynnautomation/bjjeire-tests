@@ -2,10 +2,14 @@
 import type { APIRequestContext } from '@playwright/test';
 import { test, expect } from './fixtures.api';
 import {
-  requestOwnCompetitor,
-  type CompetitorProfileOptions,
-  type LocalCompetitor,
-} from '@api/features/competitions/competitor.service';
+  requestOwnAccount,
+  type AccountProfileOptions,
+  type LocalAccount,
+  expectProblem,
+  ProblemType,
+  ValidationErrorCode,
+  featureSwitchedOnGiven,
+} from '@api/support';
 import {
   getBjjEireCompetitionBySlug,
   requestEligibleDivisions,
@@ -15,23 +19,21 @@ import {
   requestSignUpRaw,
 } from '@api/features/competitions/bjjeire-competitions.service';
 import { bjjEireCompetitionSchema } from '@api/features/competitions/bjjeire-competitions.schemas';
-import { expectProblem, ProblemType, ValidationErrorCode } from '@api/support';
 import { squash } from '@squash/annotations';
 import { INVALID_OBJECT_ID_VALUES, UNPUBLISHED_OBJECT_ID } from '../common/testdata/invalid-values';
-import { bjjEireCompetitionsSwitchedOnGiven } from './switched-on';
 import { SEEDED_BJJEIRE_CLOSED, SEEDED_BJJEIRE_OPENS_LATER } from './seeded';
 
 // Scenarios that sign in a competitor through the stack's local sign-in (@local-sign-in). Every request is one the
 // API must refuse before it takes a place, because a sign-up on a seeded competition can never be given back.
 // A complete profile that no division of the seeded competitions accepts (no black belt is seeded), so a sign-up that
 // slipped past a regressed window check still ends in not-eligible before any place is taken.
-const NO_DIVISION_PROFILE: CompetitorProfileOptions = { gender: 'FEMALE', belt: 'BLACK', dateOfBirth: '1990-01-01' };
+const NO_DIVISION_PROFILE: AccountProfileOptions = { gender: 'FEMALE', belt: 'BLACK', dateOfBirth: '1990-01-01' };
 
-test.use({ requestAuth: 'none', competitorProfile: NO_DIVISION_PROFILE });
+test.use({ requestAuth: 'none', accountProfile: NO_DIVISION_PROFILE });
 
 /** The fixture's competitor is signed in: its own profile answers. */
-async function expectSignedIn(request: APIRequestContext, competitor: LocalCompetitor): Promise<void> {
-  const response = await requestOwnCompetitor(request, competitor.token);
+async function expectSignedIn(request: APIRequestContext, competitor: LocalAccount): Promise<void> {
+  const response = await requestOwnAccount(request, competitor.token);
   expect(response.status()).toBe(200);
   expect(await response.json()).toMatchObject({ email: competitor.email });
 }
@@ -39,16 +41,14 @@ async function expectSignedIn(request: APIRequestContext, competitor: LocalCompe
 /** The fixture's competitor is signed in and the profile was saved as asked. */
 async function expectProfileSaved(
   request: APIRequestContext,
-  competitor: LocalCompetitor,
-  profile: CompetitorProfileOptions,
+  competitor: LocalAccount,
+  profile: AccountProfileOptions,
 ): Promise<void> {
-  const response = await requestOwnCompetitor(request, competitor.token);
+  const response = await requestOwnAccount(request, competitor.token);
   expect(response.status()).toBe(200);
   expect(await response.json()).toMatchObject({
     email: competitor.email,
-    gender: profile.gender,
-    belt: profile.belt,
-    dateOfBirth: profile.dateOfBirth,
+    competitorDetails: { gender: profile.gender, belt: profile.belt, dateOfBirth: profile.dateOfBirth },
     profileComplete: true,
   });
 }
@@ -126,7 +126,7 @@ test.describe(
   'BJJ Éire competitions sign-up API acceptance (switched on)',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@api', '@squash'] },
   () => {
-    const givenSwitchedOn = bjjEireCompetitionsSwitchedOnGiven();
+    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
 
     for (const { slug, state } of CLOSED_WINDOW_COMPETITIONS) {
       test(
@@ -224,7 +224,7 @@ test.describe(
 
     // No profile: the refusal comes from the body, before the competitor or the competition is looked at.
     test.describe('without a profile', () => {
-      test.use({ competitorProfile: undefined });
+      test.use({ accountProfile: undefined });
 
       for (const { label, consent, problem, errorCode } of CONSENT_VALUES) {
         test(

@@ -4,8 +4,8 @@ import { test, competitionsTestConfig } from './fixtures';
 import { SEEDED_BJJEIRE_OPEN, SEEDED_BJJEIRE_OPEN_DIVISION_GROUPS, SEEDED_FEATURED_COMPETITIONS } from './seeded';
 import { dublinDateTime } from './dublin-time';
 import { readRegistrationWindow } from './seed-facts';
-import { bjjEireCompetitionsSwitchedOnGiven } from './switched-on-ui';
 import { squash } from '@squash/annotations';
+import { featureSwitchedOnGiven } from '@api/support';
 
 test.use(competitionsTestConfig);
 
@@ -16,7 +16,7 @@ test.describe(
   'BJJ Éire competition details UI acceptance',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@ui', '@desktop', '@squash'] },
   () => {
-    const givenSwitchedOn = bjjEireCompetitionsSwitchedOnGiven();
+    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
 
     test(
       "visitor should see a BJJ Éire competition's details, fee, registration window and divisions",

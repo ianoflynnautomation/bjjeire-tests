@@ -171,8 +171,17 @@ Engine is Claude Code (`engine: claude`); the jobs need repository secret
   unless the value is `on`. Each tagged spec calls `merchSwitchedOnGiven` (`tests/features/stores/merch-switched-on.ts`
   for API, `merch-switched-on-ui.ts` for UI) in its Given step, so a wrong setting fails naming `MERCH_FLAG`. In the
   browser `ALL_FEATURES_ENABLED` pins `Merch: false`; `merchTestConfig` pins it on.
-- **Local competitor sign-in.** Specs that need a competitor token carry `@local-sign-in`. The API's
-  `POST /api/v1/local-sign-in/competitor` (`LocalSignInController`, local profile only, hidden from the OpenAPI document)
+  Competitions and accounts specs, API and UI, use one shared helper instead: `featureSwitchedOnGiven(...flags)`, each
+  `'BjjEireCompetitions'` or `'Merch'`, from `@api/support` (`src/api/support/feature-switched-on.ts`). Call it in the
+  describe whose tests need those flags (its `beforeAll` reads `/api/v1/featureflag`), and call the returned function in the Given step; it fails
+  naming `BJJEIRE_COMPETITIONS_FLAG` or `MERCH_FLAG` for each flag the endpoint reports off.
+- **Either flag (admin).** The admin area exists while `BjjEireCompetitions` or `Merch` is on, so its specs carry
+  `@competitions-or-merch-on` instead of both flag tags. `competitionsOrMerchFlagExclusions` (`COMMON_GREP_INVERT`) excludes
+  the tag only when `BJJEIRE_COMPETITIONS_FLAG` and `MERCH_FLAG` are both not `on`, and the runner prints both values. The Given
+  step is `featureSwitchedOnGiven.any('BjjEireCompetitions', 'Merch')` (`@api/support`): it passes when the flag endpoint
+  reports at least one on, and fails naming both environment variables and each flag's state otherwise.
+- **Local account sign-in.** Specs that need an account token carry `@local-sign-in`. The API's
+  `POST /api/v1/local-sign-in/account` (`LocalSignInController`, local profile only, hidden from the OpenAPI document)
   issues one for any email. `LOCAL_SIGN_IN=on|off` says whether the environment has it; `PROFILE_DEFAULTS.localSignIn`
   is on for local and docker, off for dev and staging, and `COMMON_GREP_INVERT` excludes `@local-sign-in` when off (the
   runner prints why). Specs get a signed-in `competitor` from the feature's fixtures (`tests/features/competitions/fixtures.api.ts`

@@ -7,9 +7,9 @@ import {
   SEEDED_BJJEIRE_OPEN_WHITE_BELT_MALE_DIVISIONS,
   SEEDED_FEATURED_COMPETITIONS,
 } from './seeded';
-import { bjjEireCompetitionsSwitchedOnGiven } from './switched-on-ui';
 import { expectNoWcagViolations } from '@ui/support';
 import { squash } from '@squash/annotations';
+import { featureSwitchedOnGiven } from '@api/support';
 
 test.use(competitionsTestConfig);
 
@@ -23,7 +23,7 @@ test.describe(
   'BJJ Éire competitions accessibility acceptance',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@a11y', '@desktop', '@squash'] },
   () => {
-    const givenSwitchedOn = bjjEireCompetitionsSwitchedOnGiven();
+    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
 
     test(
       'visitor should find no accessibility violations on the featured BJJ Éire competitions',
@@ -87,7 +87,7 @@ test.describe(
     // sign-up request aborted (data policy rule 5). The sign-up form is looked at, never submitted.
     test.describe('with a signed-in competitor', () => {
       test.describe('who has a complete profile', () => {
-        test.use({ competitorProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: dateOfBirthAgedOnSeededDay } });
+        test.use({ accountProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: dateOfBirthAgedOnSeededDay } });
 
         test(
           'competitor should find no accessibility violations on the sign-up page',
@@ -122,38 +122,6 @@ test.describe(
           },
         );
       });
-
-      test(
-        'competitor should find no accessibility violations on the profile form',
-        {
-          tag: ['@acceptance', '@local-sign-in'],
-          annotation: squash({
-            weight: 'medium',
-            status: 'work in progress',
-            nature: 'non functional',
-            type: 'regression',
-          }),
-        },
-        async ({ page, competitor, competitionsPage, competitorSignInPage, competitorProfilePage }) => {
-          await test.step('Given BJJ Éire competitions are switched on', () => {
-            givenSwitchedOn();
-          });
-
-          await test.step('And a competitor has signed in with a new email', async () => {
-            await competitorSignInPage.startSignedIn(competitor.session);
-          });
-
-          await test.step('When the competitor opens their profile', async () => {
-            await competitionsPage.goTo();
-            await competitorProfilePage.openFromAccountLink();
-            await competitorProfilePage.expectCreateFormShown();
-          });
-
-          await test.step('Then the create-profile form has no accessibility violations', async () => {
-            await expectNoWcagViolations(page);
-          });
-        },
-      );
     });
   },
 );

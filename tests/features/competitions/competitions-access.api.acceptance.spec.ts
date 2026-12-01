@@ -4,10 +4,16 @@ import {
   requestBjjEireCompetitors,
   requestStripeWebhook,
 } from '@api/features/competitions/bjjeire-competitions.service';
-import { API_ROUTES, expectProblem, ProblemType, resourcePath, ValidationErrorCode } from '@api/support';
+import {
+  API_ROUTES,
+  expectProblem,
+  ProblemType,
+  resourcePath,
+  ValidationErrorCode,
+  featureSwitchedOnGiven,
+} from '@api/support';
 import { squash } from '@squash/annotations';
 import { UNPUBLISHED_OBJECT_ID } from '../common/testdata/invalid-values';
-import { bjjEireCompetitionsSwitchedOnGiven } from './switched-on';
 
 // Access rules of the BJJ Éire competition, competitor and registration routes for a caller with no token.
 // This file needs the API to serve BJJ Éire competitions (@bjjeire-competitions-on, BJJEIRE_COMPETITIONS_FLAG).
@@ -71,13 +77,9 @@ const ORGANISER_ROUTES = [
   },
 ] as const;
 
-// Competitor routes. Only the refusal is under test: no request sends a body, and
-// with no token neither reaches the app's handler, so nothing is changed.
-const COMPETITOR_ROUTES = [
-  { route: "the competitor's own profile", method: 'GET', path: API_ROUTES.competitorMe },
-  { route: 'a profile save', method: 'PUT', path: API_ROUTES.competitorMe },
-  { route: 'a profile deletion', method: 'DELETE', path: API_ROUTES.competitorMe },
-  { route: "the competitor's history", method: 'GET', path: `${API_ROUTES.competitorMe}/history` },
+// Registration routes. Only the refusal is under test: no request sends a body, and
+// with no token it does not reach the app's handler, so nothing is changed.
+const REGISTRATION_ROUTES = [
   { route: "the competitor's registrations", method: 'GET', path: API_ROUTES.registrationMe },
 ] as const;
 
@@ -85,7 +87,7 @@ test.describe(
   'BJJ Éire competitions access API acceptance (switched on)',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@api', '@squash'] },
   () => {
-    const givenSwitchedOn = bjjEireCompetitionsSwitchedOnGiven();
+    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
 
     for (const { label, address, status, problem, errors } of COMPETITOR_LIST_ADDRESSES) {
       test(
@@ -167,9 +169,9 @@ test.describe(
       );
     }
 
-    for (const { route, method, path } of COMPETITOR_ROUTES) {
+    for (const { route, method, path } of REGISTRATION_ROUTES) {
       test(
-        `client should be refused the competitor routes without a token when requesting ${route}`,
+        `client should be refused the registration routes without a token when requesting ${route}`,
         {
           tag: '@acceptance',
           annotation: squash({
@@ -182,7 +184,7 @@ test.describe(
         async ({ request, extraHTTPHeaders }) => {
           await test.step('Given the environment has BJJ Éire competitions switched on', () => {
             givenSwitchedOn();
-            // The deletion would remove a real profile if a token were attached, so prove the context holds none.
+            // A token would show the competitor's own registrations, so prove the context holds none.
             expect(Object.keys(extraHTTPHeaders ?? {}).map(name => name.toLowerCase())).not.toContain('authorization');
           });
 

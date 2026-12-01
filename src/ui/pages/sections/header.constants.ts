@@ -1,9 +1,12 @@
 export const HEADER_TEST_IDS = {
+  mobileToggle: 'navigation-mobile-toggle',
+  mobilePanel: 'navigation-mobile-panel',
   logoLink: 'navigation-logo-link',
   navigation: 'navigation',
   desktopLinks: 'navigation-desktop-links',
   supportButton: 'navigation-support-button',
   supportModalContent: 'support-modal-content',
+  accountLink: 'competitor-account-link',
 } as const;
 
 export const Theme = {
@@ -25,6 +28,12 @@ export const THEME_SWITCH_LABELS = {
 
 /** Shop, called Stores until the merch shop's first slice (`#4005`). The one place its name and address are written. */
 export const SHOP_NAV_LINK = { name: 'Shop', path: '/shop' } as const;
+
+/** The organiser's Admin entry, shown in the navigation only while the organiser is signed in (`#8002`). */
+export const ADMIN_NAV_LINK = { name: 'Admin', path: '/admin' } as const;
+
+/** A navigation link that is shown whatever the flags or the session: the anchor for "the header has rendered". */
+export const ALWAYS_NAV_LINK = { name: 'About', path: '/about' } as const;
 
 export const HEADER_NAV_LINKS = [
   { name: 'Events', path: '/events' },

@@ -8,8 +8,8 @@ import {
   SEEDED_BJJEIRE_OPEN_WHITE_BELT_MALE_DIVISIONS,
   SEEDED_FEATURED_COMPETITIONS,
 } from './seeded';
-import { bjjEireCompetitionsSwitchedOnGiven } from './switched-on-ui';
 import { squash } from '@squash/annotations';
+import { featureSwitchedOnGiven } from '@api/support';
 
 test.use(competitionsTestConfig);
 
@@ -41,12 +41,12 @@ test.describe(
   'BJJ Éire competition sign-up UI acceptance',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@ui', '@desktop', '@squash'] },
   () => {
-    const givenSwitchedOn = bjjEireCompetitionsSwitchedOnGiven();
+    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
 
     // The cut-off is the 18th birthday: one day short of it is refused, the birthday itself is allowed.
     test.describe('with a signed-in competitor who is 17 on the competition day', () => {
       test.use({
-        competitorProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: dateOfBirthSeventeenOn(openCompetition.date) },
+        accountProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: dateOfBirthSeventeenOn(openCompetition.date) },
       });
 
       test(
@@ -88,7 +88,7 @@ test.describe(
 
     test.describe('with a signed-in competitor who is 18 on the competition day', () => {
       test.use({
-        competitorProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: dateOfBirthEighteenOn(openCompetition.date) },
+        accountProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: dateOfBirthEighteenOn(openCompetition.date) },
       });
 
       test(
@@ -128,47 +128,8 @@ test.describe(
       );
     });
 
-    test.describe('with a signed-in competitor who has a complete profile and no sign-up', () => {
-      test.use({ competitorProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: dateOfBirthAgedOnSeededDay } });
-
-      test(
-        'competitor should see no sign-ups before signing up for a competition',
-        {
-          tag: ['@acceptance', '@local-sign-in'],
-          annotation: squash({
-            weight: 'medium',
-            status: 'work in progress',
-            nature: 'functional',
-            type: 'regression',
-          }),
-        },
-        async ({ competitor, bjjEireCompetitionPage, competitorSignInPage, mySignUpsPage }) => {
-          await test.step('Given BJJ Éire competitions are switched on', () => {
-            givenSwitchedOn();
-          });
-
-          await test.step('And a competitor has signed in with a new email and saved a complete profile', async () => {
-            await competitorSignInPage.startSignedIn(competitor.session);
-          });
-
-          await test.step('When the competitor opens their sign-ups', async () => {
-            await bjjEireCompetitionPage.goTo(openCompetition.slug);
-            await bjjEireCompetitionPage.chooseMySignUps();
-          });
-
-          await test.step('Then the sign-ups page says the competitor has not signed up for a competition yet', async () => {
-            await mySignUpsPage.expectEmptyMessage();
-          });
-
-          await test.step('And no sign-up is listed', async () => {
-            await mySignUpsPage.expectNoSignUpsListed();
-          });
-        },
-      );
-    });
-
     test.describe('with a signed-in male blue belt competitor', () => {
-      test.use({ competitorProfile: { gender: 'MALE', belt: 'BLUE', dateOfBirth: dateOfBirthAgedOnSeededDay } });
+      test.use({ accountProfile: { gender: 'MALE', belt: 'BLUE', dateOfBirth: dateOfBirthAgedOnSeededDay } });
 
       test(
         'competitor should be offered only the divisions for their gender, belt and age',
@@ -210,7 +171,7 @@ test.describe(
     test.describe('with a signed-out visitor who has a complete competitor profile', () => {
       // True by construction: no stored sign-in, so the browser holds no competitor account whatever the environment.
       test.use({ storageState: { cookies: [], origins: [] } });
-      test.use({ competitorProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: '1990-01-01' } });
+      test.use({ accountProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: '1990-01-01' } });
 
       test(
         'visitor should be asked to sign in and come back to the sign-up when signing up for a BJJ Éire competition',

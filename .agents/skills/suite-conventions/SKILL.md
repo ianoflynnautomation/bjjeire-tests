@@ -94,12 +94,17 @@ See `tests/features/_template/README.md`; scaffold with `/add-feature`.
      A test that must publish leaves nothing published at its end and runs serially (or
      against a mocked list), because a published record shifts paged list counts in
      other workers.
-   - A competitor is such a record. A `@local-sign-in` spec takes the `competitor` fixture
-     (`tests/features/competitions/fixtures.api.ts` for API specs, `fixtures.ts` for UI, both built on
-     `src/api/features/competitions/competitor.service.ts`): a fresh `pw-<token>@example.test` account signed in through
-     the local route, a profile saved from the `competitorProfile` option, and the account deleted after `use()`.
-     It never creates a sign-up, because a sign-up takes a place that cannot be given back and blocks deleting the
-     competitor. The UI `competitor` fixture enforces it: it aborts any POST to the sign-up and checkout routes and fails the test if the page sent one.
+   - An account is such a record. A `@local-sign-in` spec takes the shared `account` fixture (`@ui/fixtures` for UI,
+     `@api/fixtures` for API, both built on `src/api/support/local-sign-in.ts`): a fresh `pw-<token>@example.test`
+     account signed in through `POST /api/v1/local-sign-in/account`, its name and competitor details saved from the
+     `accountProfile` option, and the account deleted through `DELETE /api/v1/account/me` after `use()`. The `organiser`
+     fixture signs in through `POST /api/v1/local-sign-in` (the UI one seeds the session into `sessionStorage`).
+     Competitions specs keep a thin `competitor` alias of `account`. It never creates a sign-up, because a sign-up takes a
+     place that cannot be given back and blocks deleting the account. The UI `account` fixture enforces it: it aborts any
+     POST to the sign-up route, the sign-up checkout route and the order route (`POST /api/v1/order`, which opens a
+     Stripe payment) and fails the test if the page sent one. The seeded sessions (`medallistSession`,
+     `shopperSession` in the accounts fixtures) abort and record any `PUT` or `DELETE` to `/api/v1/account/me`, and
+     an order `POST`, and fail the same way.
    - Never update or delete a seeded record or another test's record, and never rely on
      test order. Every test must pass under `fullyParallel` and `--repeat-each`.
    - Because other workers' records can exist at the same time, list assertions stay

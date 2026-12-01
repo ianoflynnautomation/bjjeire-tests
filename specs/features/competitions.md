@@ -57,7 +57,7 @@ from the directory's `Competitions` flag and off unless an environment enables i
 31. visitor should see a finished competition's page with its results and no sign-up · `#5002`
 32. visitor should see each division's confirmed competitors with their academy and affiliation · `#5015`
 33. visitor should be told a one-competitor division adds no team points · `#5032`
-34. visitor should see no account entry when BJJ Éire competitions are switched off · `#5038`, `#3014`
+34. visitor should see no account entry when neither BJJ Éire competitions nor merch is switched on · `#5038`, `#3014`
 35. visitor should see no retired-name entry in the navigation when BJJ Éire competitions are switched on · `#3011`
 36. visitor should be asked to sign in as an organiser when opening competition management · `#5004`, `#3013`
 37. visitor should see a BJJ Éire competition's details, fee, registration window and divisions · `#5002`, `#3009`
@@ -65,20 +65,11 @@ from the directory's `Competitions` flag and off unless an environment enables i
 39. visitor should see registration times in Irish time when the browser is in another time zone · `#5002`, `#3009`
 40. competitor should be told they cannot enter when they are 17 on the competition day · `#5019`, `#3011`
 41. competitor should be offered the adult division when they turn 18 on the competition day · `#5019`
-42. competitor should see no sign-ups before signing up for a competition · `#5021`, `#3011`
-43. competitor should be offered only the divisions for their gender, belt and age · `#5014`, `#3010`
-44. visitor should be asked to sign in and come back to the sign-up when signing up for a BJJ Éire competition · `#5013`, `#3010`
-45. visitor should be offered competitor sign-in or registration when opening their account · `#5006`
-46. competitor should see their saved profile again after signing back in · `#5007`
-47. competitor should be saved with a gym from the directory as their academy · `#5008`
-48. competitor should be saved with an academy typed by hand when theirs is not listed · `#5008`
-49. competitor should be saved with no academy and no affiliation when they choose neither · `#5008`
-50. competitor should see no medals and no competitions entered before any results · `#5039`, `#3011`
-51. competitor should be able to sign up again with the same email after deleting their account · `#5012`
-52. visitor should find no accessibility violations on the featured BJJ Éire competitions · none
-53. visitor should find no accessibility violations on a BJJ Éire competition's page · none
-54. competitor should find no accessibility violations on the sign-up page · none
-55. competitor should find no accessibility violations on the profile form · none
+42. competitor should be offered only the divisions for their gender, belt and age · `#5014`, `#3010`
+43. visitor should be asked to sign in and come back to the sign-up when signing up for a BJJ Éire competition · `#5013`, `#3010`
+44. visitor should find no accessibility violations on the featured BJJ Éire competitions · none
+45. visitor should find no accessibility violations on a BJJ Éire competition's page · none
+46. competitor should find no accessibility violations on the sign-up page · none
 
 Scenarios 1–8 are in `competitions.ui.acceptance.spec.ts` (5–8 mocked); 9–19 in
 `competitions-details.ui.acceptance.spec.ts`. Design notes for 9–19 are in [Planned](#planned).
@@ -87,11 +78,11 @@ Scenarios 20–24 are in `competitions-featured.ui.acceptance.spec.ts` (21, 23 a
 `competitions-featured-mobile.ui.acceptance.spec.ts` (`@mobile`); 30 in
 `competitions-registration.ui.acceptance.spec.ts` (data-driven over `not open yet` and `closed`); 31 in
 `competitions-finished.ui.acceptance.spec.ts`; 32 in `competitions-competitors.ui.acceptance.spec.ts`; 33 in `competitions-finished.ui.acceptance.spec.ts`.
-Scenarios 34 to 55 came from the tournaments spec (see [Folded from the tournaments spec](#folded-from-the-tournaments-spec-2026-11-17)):
+Scenarios 34 to 46 came from the tournaments spec (see [Folded from the tournaments spec](#folded-from-the-tournaments-spec-2026-11-17)):
 34 to 36 are in `competitions-bjjeire.ui.acceptance.spec.ts` (34 pins the flag off in the browser, so it runs on any
-environment), 37 to 39 in `competitions-bjjeire-details.ui.acceptance.spec.ts`, 40 to 44 in
-`competitions-sign-up.ui.acceptance.spec.ts`, 45 to 51 in `competitions-account.ui.acceptance.spec.ts`, and 52 to 55 in
-`competitions.a11y.acceptance.spec.ts` (project `a11y`). 40 to 44, 46 to 51, 54 and 55 are `@local-sign-in`.
+environment), 37 to 39 in `competitions-bjjeire-details.ui.acceptance.spec.ts`, 40 to 43 in
+`competitions-sign-up.ui.acceptance.spec.ts`, and 44 to 46 in
+`competitions.a11y.acceptance.spec.ts` (project `a11y`). 40 to 43 and 46 are `@local-sign-in`.
 
 ### API
 
@@ -118,7 +109,7 @@ environment), 37 to 39 in `competitions-bjjeire-details.ui.acceptance.spec.ts`, 
 21. client should get not found or bad request when asking for the competitors of a competition at <address> · none
 22. client should be refused the Stripe webhook when requesting it with <method> · none
 23. client should be refused the organiser competition routes without a token when requesting <route> · `#5004`, `#3013`
-24. client should be refused the competitor routes without a token when requesting <route> · `#5009`
+24. client should be refused the registration routes without a token when requesting <route> · `#5009`
 25. client should be refused the sign-up routes without a token when requesting <route> · `#5013`, `#3010`
 26. client should be offered no division when registration is not open for <competition> · `#5003`
 27. client should get not found when signing up for <target> that does not exist · none
@@ -127,22 +118,17 @@ environment), 37 to 39 in `competitions-bjjeire-details.ui.acceptance.spec.ts`, 
 30. client should get not found or bad request when resuming payment for a sign-up that is <kind> · none
 31. client should get not found or bad request when cancelling a sign-up that is <kind> · none
 32. client should get not found or bad request when moving a sign-up to another division and the request is <kind> · none
-33. client should be refused changing a directory section with a competitor token when requesting <route> · `#5037`
-34. client should be refused the organiser competition routes with a competitor token when requesting <route> · `#5004`, `#3013`
-35. competitor should get an empty incomplete profile with their sign-in email before saving one · `#5007`
-36. client should be refused a profile save with an invalid value when <field> is <value> · none
-37. competitor should keep one profile when saving it twice and signing in again with the same email · `#5007`
-38. client should receive every division of a competition with no confirmed competitors as an empty list · `#5015`
+33. client should receive every division of a competition with no confirmed competitors as an empty list · `#5015`
 
 Scenarios 7 and 8 are data-driven over `tests/features/common/testdata/invalid-values.ts`
 (7 covers malformed `includeInactive` and paging values). Scenarios 10 to 13 are in
-`competitions-upcoming.api.acceptance.spec.ts`, scenarios 14 to 20 and 38 in `competitions-detail.api.acceptance.spec.ts`. Errors are asserted as RFC 9457
+`competitions-upcoming.api.acceptance.spec.ts`, scenarios 14 to 20 and 33 in `competitions-detail.api.acceptance.spec.ts`. Errors are asserted as RFC 9457
 problem documents (`expectProblem`).
 
-Scenarios 21 to 37 came from the tournaments spec: 21 to 25 are in `competitions-access.api.acceptance.spec.ts`; 26 to 30 in
-`competitions-sign-up.api.acceptance.spec.ts`; 31 and 32 in `competitions-sign-up-changes.api.acceptance.spec.ts`; 33 and
-34 in `competitions-competitor-access.api.acceptance.spec.ts`; 35 to 37 in `competitions-profile.api.acceptance.spec.ts`.
-They need the environment's flag on (`@bjjeire-competitions-on`); 26 to 37 are `@local-sign-in`. The switched-off API
+Scenarios 21 to 32 came from the tournaments spec: 21 to 25 are in `competitions-access.api.acceptance.spec.ts`; 26 to 30 in
+`competitions-sign-up.api.acceptance.spec.ts`; 31 and 32 in `competitions-sign-up-changes.api.acceptance.spec.ts`. The
+account-token refusal of organiser-only routes (once 33 and 34) moved to accounts API 3.
+They need the environment's flag on (`@bjjeire-competitions-on`); 26 to 32 are `@local-sign-in`. The switched-off API
 scenario (tournaments API 1) was deleted on 2026-11-17: flag-off behaviour is owned by the app's API integration tests.
 Data-driven rows are listed in each block's Test design.
 
@@ -161,11 +147,17 @@ Data-driven rows are listed in each block's Test design.
   `@bjjeire-competitions-on` set; `off` or unset excludes it (`src/shared/config/profile-defaults.ts`: on for `local`
   and `docker`, off for `dev` and `staging`; a stack started with the compose default
   `FEATURE_BJJEIRE_COMPETITIONS=false` needs `BJJEIRE_COMPETITIONS_FLAG=off`).
-- **Local competitor sign-in.** Competitor scenarios sign in through the stack's local route
-  (`POST /api/v1/local-sign-in/competitor`, local profile only), which issues a token for any email. They carry
-  `@local-sign-in`; `LOCAL_SIGN_IN=off` (dev, staging) excludes them. The `competitor` fixture (`fixtures.ts` for UI,
-  `fixtures.api.ts` for API, both on `src/api/features/competitions/competitor.service.ts`) creates a fresh
-  `pw-<token>@example.test` account, optionally saves a profile, and deletes it after the test. It never creates a
+- **Local account sign-in.** Competitor scenarios sign in through the stack's local route
+  (`POST /api/v1/local-sign-in/account` with `{email}`, local profile only), which issues a token for any email. The
+  organiser's is `POST /api/v1/local-sign-in` with no body. They carry
+  `@local-sign-in`; `LOCAL_SIGN_IN=off` (dev, staging) excludes them. Sign-in lives in shared code, not in this slice:
+  `src/api/support/local-sign-in.ts` (`signInLocalAccount`, `signInLocalOrganiser`, `saveAccount`,
+  `removeLocalAccount`) and `src/ui/support/local-session.ts` (`seedLocalSession`, `LOCAL_ACCOUNT_SESSION_KEY`,
+  `LOCAL_ORGANISER_SESSION_KEY`). The `account` and `organiser` fixtures and the `accountProfile` option
+  (`src/ui/fixtures/local-sign-in.fixture.ts`, in `@ui/fixtures` and `@api/fixtures`) create a fresh
+  `pw-<token>@example.test` account, optionally with competitor details, and delete it after the test. The
+  competitions slice keeps only a thin `competitor` alias of `account` (`fixtures.ts` for UI, `fixtures.api.ts` for
+  API). The account's own routes are `/api/v1/account/me` and `/api/v1/account/me/competitions`. It never creates a
   sign-up: a sign-up takes a seeded place that cannot be given back and blocks deleting the competitor. The UI fixture
   aborts any POST to the sign-up and checkout routes and fails the test if the page sent one.
 - Registration times are shown in Irish time whatever the browser's time zone. `acceptance-open`'s and
@@ -610,20 +602,6 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded `acceptance-fi
 
 Test design: UI · @acceptance @bjjeire-competitions-on · seeded `acceptance-finished` · not mocked. The organiser's "Mark competition finished" action, and no winners before it, need a competition the test creates (finishing cannot be undone, so never the seeded records) with confirmed sign-ups (Stripe test mode); that stays a separate, local-only scenario.
 
-#### competitor should see their medals on their profile once results are recorded
-
-- Covers: `#5039`
-- Oracle: the seeded profile `medallist@acceptance.bjjeire.test`, gold in the Gi female adult blue -64 kg division and silver in the No-Gi one of `acceptance-finished`.
-- Steps:
-  1. Given the seeded medallist signed in with the local competitor sign-in
-  2. When the competitor opens their profile
-- Expected results:
-  - Then the medal totals show one gold, one silver and no bronze
-  - And the competitions entered list Acceptance Finished with its gold and silver
-- Why: the medal history is the one thing a competitor's account shows them after the day.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · seeded profile and competition · not mocked · local and docker only. Never save or delete the seeded profile: deleting it would anonymise the seeded medals until the next reseed. The empty-history scenario (UI 50) stays as it is.
-
 ### Public pages and public API of BJJ Éire competitions (planned 2026-11-17)
 
 Gaps found against the live Docker stack on 2026-11-17: the public `bjjeire-competition` API
@@ -790,7 +768,7 @@ Test design: API · @acceptance @bjjeire-competitions-on (the route is gated ser
   - And no entry carries anything beyond name, academy and affiliation
 - Why: a leaked email or date of birth on a public endpoint is a privacy breach for every entrant.
 
-Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /api/v1/bjjeire-competition/{id}/competitor` (id from the seeded detail) · seeded `acceptance-finished` · not mocked · default seed. Entries are compared with `toStrictEqual` against the seeder's confirmed registrations (the cancelled Fionn Daly is absent), so any extra key fails, not only the fields that are present. An absent academy or affiliation is an absent key, not null. Division ids are compared as returned, unsorted, against the seeded order (`acce99000000000000000401` to `405`). API 38 owns empty divisions.
+Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /api/v1/bjjeire-competition/{id}/competitor` (id from the seeded detail) · seeded `acceptance-finished` · not mocked · default seed. Entries are compared with `toStrictEqual` against the seeder's confirmed registrations (the cancelled Fionn Daly is absent), so any extra key fails, not only the fields that are present. An absent academy or affiliation is an absent key, not null. Division ids are compared as returned, unsorted, against the seeded order (`acce99000000000000000401` to `405`). API 33 owns empty divisions.
 
 #### client should receive every division of a competition with no confirmed competitors as an empty list
 
@@ -878,19 +856,20 @@ at the new addresses (`APP_ENV=local`, `BJJEIRE_COMPETITIONS_FLAG` on by default
 Competitor-facing copy is from the app's `config/content/` (`registrations.ts`, `competitor.ts`,
 `bjjeire-competitions.ts`).
 
-#### visitor should see no account entry when BJJ Éire competitions are switched off
+#### visitor should see no account entry when neither BJJ Éire competitions nor merch is switched on
 
 - Covers: `#5038`, `#3014`
-- Oracle: the rule in the app spec (FR-038) and the merge spec (`#3014`): with the flag off there is no account entry point. The expected navigation is the fixed list of directory sections plus About, and no header entry may carry the retired name (FR-005).
+- Oracle: the rule in the app spec (FR-038, as amended by accounts `#7001`) and the merge spec (`#3014`): the account entry exists while either feature is on, so with both off there is none. The expected navigation is the fixed list of directory sections plus About, and no header entry may carry the retired name (FR-005).
 - Steps:
-  1. When a visitor opens the site
+  1. Given neither BJJ Éire competitions nor merch is switched on
+  2. When a visitor opens the site
 - Expected results:
   - Then the navigation lists Events, Gyms, Competitions, Shop and About
   - And the navigation has no entry with the retired name
   - And the navigation has no sign-in or account entry
 - Why: a switched-off feature leaking an account entry into the menu sends every visitor to a sign-in that does not work.
 
-Test design: UI · @acceptance · no data · flags pinned in the browser `{ ...ALL_FEATURES_ENABLED, BjjEireCompetitions: false }`, so it runs on any environment whatever the API's flag says (no environment tag) · not mocked. Folded from tournaments UI 1. The app's `use-nav-items` unit test owns the rule at unit level. The featured section and the BJJ Éire page with the flag off are the still-planned `#3014` block above.
+Test design: UI · @acceptance · no data · browser flags pinned `{ ...ALL_FEATURES_ENABLED, BjjEireCompetitions: false, Merch: false }`, with both written out so the test no longer relies on the default pin, so it runs on any environment whatever the API's flags say (no environment tag) · not mocked. Replaces scenario 34 ("…when BJJ Éire competitions are switched off", `competitions-bjjeire.ui.acceptance.spec.ts`); same body and assertions, new title and Given step. Grandfathered as a T6 check of the header; the app's `use-nav-items` unit test and `app-routes.integration.test.tsx` own the rule at lower tiers.
 
 #### visitor should see no retired-name entry in the navigation when BJJ Éire competitions are switched on
 
@@ -1027,133 +1006,6 @@ Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own co
 
 Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor, deleted afterwards; nothing submitted · seeded `acceptance-open` · not mocked. The division is asserted first so the "no notice" check waits for the eligibility result.
 
-#### competitor should see no sign-ups before signing up for a competition
-
-- Covers: `#5021`, `#3011`
-- Oracle: the app's copy for an empty "My sign-ups" page ("You have not signed up for a competition yet.") and the rule that the page lists only the signed-in competitor's own sign-ups; a fresh `PW` competitor has none.
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email and saved a complete profile
-  3. When the competitor opens their sign-ups
-- Expected results:
-  - Then the sign-ups page says the competitor has not signed up for a competition yet
-  - And no sign-up is listed
-- Why: a sign-ups page that shows someone else's entries, or a blank page with no explanation, makes a new competitor think the site lost their entry.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor, deleted afterwards · not mocked · reached from `acceptance-open`'s page through its "My sign-ups" link beside "Sign up" (finding F23: the only route besides the sign-up-complete page). Renamed from "…for a tournament".
-
-#### visitor should be offered competitor sign-in or registration when opening their account
-
-- Covers: `#5006`
-- Oracle: the app spec (User Story 2, "Signing in"): signed out, the account page offers sign-in or registration in one place and loads no profile ("Competitor sign-in", button "Sign in or create an account").
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. When a visitor opens their account from the navigation
-- Expected results:
-  - Then the visitor is asked to sign in as a competitor
-  - And the visitor is offered to sign in or create an account
-  - And no profile is shown
-- Why: a visitor who cannot find where to sign up for an account can never enter a competition.
-
-Test design: UI · @acceptance @bjjeire-competitions-on · no data · not mocked · empty `storageState` · starts on Competitions and follows the header's account icon (`competitor-account-link`). Checks only the signed-out page, so it is not `@local-sign-in`.
-
-#### competitor should see their saved profile again after signing back in
-
-- Covers: `#5007`
-- Oracle: the app spec (User Story 2, "Profile"): the first save creates the profile and it is shown back as saved; the email shown is the one used to sign in.
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email
-  3. When the competitor saves their name, nationality, date of birth, gender, belt and an academy
-  4. And the competitor signs out and signs back in with the same email
-- Expected results:
-  - Then the profile shows the details they saved
-  - And the profile shows the email they signed in with
-- Why: a profile that is lost between visits sends competitors to the sign-up with nothing filled in.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor (no profile; the form save is the behaviour under test), deleted afterwards · typed academy name (`PW <token> Academy`), so it does not depend on the gym seed · not mocked.
-
-#### competitor should be saved with a gym from the directory as their academy
-
-- Covers: `#5008`
-- Oracle: a gym from the app's test dataset, "Blackwater Valley BJJ", found by part of its name (`SEEDED_DIRECTORY_GYM_*` in `seeded.ts`, recorded there because a feature never imports another feature).
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email
-  3. And the competitor has filled in their name, date of birth, gender and belt
-  4. When the competitor says their academy is in the gym directory
-  5. And the competitor searches for part of a seeded gym's name and picks it
-  6. And the competitor saves the profile
-- Expected results:
-  - Then the profile shows that gym as their academy
-- Why: points are added up per academy; a competitor who cannot find their gym splits its points across spellings.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor, deleted afterwards · seeded gym · not mocked. After picking, the page shows "Selected: <gym name>".
-
-#### competitor should be saved with an academy typed by hand when theirs is not listed
-
-- Covers: `#5008`
-- Oracle: the app spec: "My academy is not listed" stores the typed name.
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email
-  3. And the competitor has filled in their name, date of birth, gender and belt
-  4. When the competitor says their academy is not listed and types its name
-  5. And the competitor saves the profile
-- Expected results:
-  - Then the profile shows the typed academy name
-- Why: small clubs are missing from the directory; their members must still be able to name them.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor, deleted afterwards · not mocked.
-
-#### competitor should be saved with no academy and no affiliation when they choose neither
-
-- Covers: `#5008`
-- Oracle: the app spec: "No academy" stores none, and the affiliation is optional.
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email
-  3. And the competitor has filled in their name, date of birth, gender and belt
-  4. When the competitor chooses no academy and leaves the affiliation empty
-  5. And the competitor saves the profile
-- Expected results:
-  - Then the profile shows no academy
-  - And the profile shows no affiliation
-- Why: a competitor who trains alone must not be forced to invent a club that would then collect team points.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor, deleted afterwards · not mocked.
-
-#### competitor should see no medals and no competitions entered before any results
-
-- Covers: `#5039`, `#3011`
-- Oracle: the app spec ("Medals"): totals and competitions entered come from recorded results, which a fresh competitor has none of. The empty copy is the app's: "You have not entered a competition yet. Your medals will appear here."
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email and saved a profile
-  3. When the competitor opens their profile
-- Expected results:
-  - Then the profile shows 0 gold, 0 silver and 0 bronze
-  - And the profile says they have not entered a competition yet
-- Why: a medal count that shows someone else's results, or invents some, makes the leaderboard look wrong to the person it is about.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor with a saved profile, deleted afterwards · not mocked. Renamed from "…no tournaments entered…". The seeded medallist's history is the planned `#5039` block under Results and leaderboard.
-
-#### competitor should be able to sign up again with the same email after deleting their account
-
-- Covers: `#5012`
-- Oracle: the owner's defect report (2026-11-15) and the app spec (User Story 2, "Deleting the account"): deletion removes the profile and ends the session; signing up again with the same email starts a new, empty account.
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email and saved a profile
-  3. When the competitor deletes their account
-  4. And signs up again with the same email
-- Expected results:
-  - Then the visitor is offered to create a competitor profile
-  - And none of the deleted profile's details are shown
-- Why: someone who deleted their account and comes back must not be locked out of competitions for good.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · creates and deletes a competitor · not mocked. As setup, the test waits until the API accepts a fresh sign-in for the email (`sign-in-again.ts`, a bounded poll that writes nothing): a token issued in the deletion's own second is refused (finding F24), which this scenario does not cover.
-
 #### visitor should find no accessibility violations on the featured BJJ Éire competitions
 
 - Covers: none, a cross-cutting accessibility sweep; no requirement issue names it
@@ -1194,20 +1046,6 @@ Test design: UI · @acceptance @bjjeire-competitions-on · `.a11y.` spec · seed
 
 Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · `.a11y.` spec · own competitor (male white belt, one division eligible), deleted afterwards; nothing submitted · seeded `acceptance-open` · not mocked · waits for the offered division before scanning.
 
-#### competitor should find no accessibility violations on the profile form
-
-- Covers: none, a cross-cutting accessibility sweep; no requirement issue names it
-- Oracle: WCAG 2.1 A and AA as run by the suite's axe sweep. The profile form has the academy picker, date, gender and belt inputs.
-- Steps:
-  1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email
-  3. When the competitor opens their profile
-- Expected results:
-  - Then the create-profile form has no accessibility violations
-- Why: the profile is the first form every competitor fills in; an unlabelled input stops a screen-reader user before they start.
-
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · `.a11y.` spec · own competitor with no profile (the "Create your competitor profile" form), deleted afterwards · not mocked · reached through the account link from Competitions.
-
 #### client should get not found or bad request when asking for the competitors of a competition at <address>
 
 - Covers: none, a not-found rule with no requirement issue of its own
@@ -1247,18 +1085,18 @@ Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `GE
 
 Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<route>`: the organiser list = `GET /api/v1/bjjeire-competition/admin`, an organiser read = `GET …/admin/<id>`, a new competition = `POST /api/v1/bjjeire-competition` (no body), an update = `PUT …/<id>`, a publish = `POST …/<id>/publish`; every id a well-formed object id that exists nowhere · 401 `urn:bjjeire:unauthorized` · not mocked. A thin environment check that the routes are guarded; the app's admin integration tests own the rule in depth. Renamed from "…organiser tournament routes…" and re-pointed from `/api/v1/tournament`; the row "a new tournament" is now "a new competition".
 
-#### client should be refused the competitor routes without a token when requesting <route>
+#### client should be refused the registration routes without a token when requesting <route>
 
 - Covers: `#5009`
-- Oracle: the app spec's access rules: the competitor's own profile, history and registrations need a competitor token; a request with none is refused as an unauthorised problem document. There is no public profile page.
+- Oracle: the app spec's access rules: the competitor's own registrations need a competitor token; a request with none is refused as an unauthorised problem document.
 - Steps:
   1. Given the environment has BJJ Éire competitions switched on
   2. When a client with no token requests <route>
 - Expected results:
   - Then the response is an unauthorised problem document
-- Why: a competitor route that answers a request with no sign-in would expose a person's date of birth and address to anyone.
+- Why: a registration route that answers a request with no sign-in would expose a person's sign-ups to anyone.
 
-Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<route>`: the competitor's own profile = `GET /api/v1/competitor/me`, a profile save = `PUT` (no body), a profile deletion = `DELETE`, the competitor's history = `GET …/me/history`, the competitor's registrations = `GET /api/v1/registration/me` (prefixes unchanged by the merge) · 401 `urn:bjjeire:unauthorized` · not mocked · the Given step proves the context carries no `authorization` header, because the deletion would remove a real profile otherwise.
+Test design: API · @acceptance @bjjeire-competitions-on · one row, `<route>` = the competitor's registrations = `GET /api/v1/registration/me` · 401 `urn:bjjeire:unauthorized` · not mocked · the Given step proves the context carries no `authorization` header. The account rows (`/api/v1/account/me` with GET, PUT and DELETE, and `/me/competitions`) moved to accounts: `client should be refused the account routes without a token when requesting <route>`.
 
 #### client should be refused the sign-up routes without a token when requesting <route>
 
@@ -1374,81 +1212,6 @@ Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-
 
 Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over a sign-up that does not exist with a real division id of `acceptance-closed` (404), a malformed sign-up id (400 `Id` INVALID_FORMAT), a missing division (400 `DivisionId` NOT_NULL), a malformed division id (400 `DivisionId` INVALID_FORMAT); validation runs before the lookup · competitor token only, nothing moved · not mocked.
 
-#### client should be refused changing a directory section with a competitor token when requesting <route>
-
-- Covers: `#5037`
-- Oracle: the app spec (`#5037`, `WriteAuthorizationIT`): a competitor token is refused on writes to gyms, events, competitions and stores, as a 403 forbidden problem document. The competition and store rows prove the catch-all write rule for those collections.
-- Steps:
-  1. Given the environment has BJJ Éire competitions switched on
-  2. And a competitor has signed in with a new email
-  3. When the competitor requests <route>
-- Expected results:
-  - Then the request is refused as forbidden
-- Why: a competitor account is open to anyone, so one that can edit the directory lets any visitor rewrite gyms and events.
-
-Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over a new entry (`POST`, empty body) and a deletion (`DELETE`, an id that exists nowhere) for gym, event, competition and store (eight rows) · competitor token only, nothing created or removed even if the rule regressed · `expectProblem` 403 `urn:bjjeire:forbidden` · not mocked. Uses raw requests, because a feature never imports another feature's client.
-
-#### client should be refused the organiser competition routes with a competitor token when requesting <route>
-
-- Covers: `#5004`, `#3013`
-- Oracle: the app spec's access rules: organiser routes need the organiser's token; a competitor's valid token is refused as a forbidden problem document, not accepted and not 401.
-- Steps:
-  1. Given the environment has BJJ Éire competitions switched on
-  2. And a competitor has signed in with a new email
-  3. When the competitor requests <route>
-- Expected results:
-  - Then the request is refused as forbidden
-- Why: the organiser's sign-up list holds other competitors' emails and dates of birth, and a competitor who can open it, or cancel a competition, harms every entrant.
-
-Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over the organiser list = `GET /api/v1/bjjeire-competition/admin`, a new competition = `POST /api/v1/bjjeire-competition` (empty body), a competition's sign-up list = `GET …/<id>/registration`, a competition cancellation = `POST …/<id>/cancel`, a team-name merge = `POST …/<id>/team-merge` (empty body); every id exists nowhere, **never a seeded one** · 403 `urn:bjjeire:forbidden` · not mocked. Renamed from "…organiser tournament routes…"; its rows "a new tournament", "a tournament's sign-up list" and "a tournament cancellation" are now "a new competition", "a competition's sign-up list" and "a competition cancellation".
-
-#### competitor should get an empty incomplete profile with their sign-in email before saving one
-
-- Covers: `#5007`
-- Oracle: the app spec (User Story 2): before a first save the profile is empty and not complete, and it shows the email the competitor signed in with; reading it creates nothing (`CompetitorServiceImpl.getOwn` answers 200, finding F22).
-- Steps:
-  1. Given the environment has BJJ Éire competitions switched on
-  2. And a competitor has signed in with a new email
-  3. When the competitor reads their profile
-- Expected results:
-  - Then the profile is not complete
-  - And the profile shows the email they signed in with
-  - And the profile has no name
-- Why: a competitor who lands on a profile holding another person's details, or an error instead of a blank form, cannot start.
-
-Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor with no profile, deleted afterwards · not mocked.
-
-#### client should be refused a profile save with an invalid value when <field> is <value>
-
-- Covers: none, validation bounds from the app's `SaveCompetitorCommand` with no requirement issue of their own
-- Oracle: the app's validation rules: first and last name required and at most 60 characters, nationality an ISO 3166-1 alpha-2 code, date of birth required and in the past, affiliation at most 80, phone a phone number, a gym id that is in the gym directory; a refusal is a 400 validation problem on the field.
-- Steps:
-  1. Given the environment has BJJ Éire competitions switched on
-  2. And a competitor has signed in with a new email
-  3. When the competitor saves a profile where <field> is <value>
-- Expected results:
-  - Then the response is a bad-request or validation problem document
-  - And no profile is saved
-- Why: a profile that accepts a date of birth in the future or a made-up country would produce wrong divisions and a bad public list.
-
-Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over first name blank and 61 characters, last name blank, nationality `XX1`, date of birth tomorrow (computed) and missing, affiliation 81 characters, phone `abc`, an academy gym id that exists nowhere · own competitor with no profile, deleted afterwards · not mocked · the last step reads the profile back and requires it is still unsaved.
-
-#### competitor should keep one profile when saving it twice and signing in again with the same email
-
-- Covers: `#5007`
-- Oracle: the app spec (User Story 2): the competitor's identity is the sign-in; two saves update one profile, never create two; the second save's values win.
-- Steps:
-  1. Given the environment has BJJ Éire competitions switched on
-  2. And a competitor has signed in with a new email and saved a complete profile
-  3. When the competitor saves the profile again with a different name
-  4. And the competitor signs in again with the same email
-- Expected results:
-  - Then the profile shows the second name
-  - And the profile is complete
-- Why: a second save that creates a duplicate would split a competitor's sign-ups across two people.
-
-Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor (deleted afterwards, also through the second sign-in's token) · not mocked. UI 46 proves the visitor sees it; this owns the update-not-duplicate rule.
-
 ## Held for a product decision
 
 - **competitor should return to the competitions sign-up address after leaving payment** (`#3010`): the return address is only reached by abandoning Stripe's hosted Checkout, which the suite cannot drive (F26 below, and the Held entries for the paid scenarios). It was planned here first on 2026-11-16 and withdrawn the same day. Lower tiers own the return URLs.
@@ -1459,7 +1222,7 @@ accepts only a CONFIRMED sign-up, so it cannot return an unpaid hold, and a conf
 the suite cannot drive (F26). An unpaid or confirmed sign-up blocks deleting its competitor and takes a seeded place
 that only the 30-minute hold sweep, a paid cancel or a reseed gives back (data policy rule 5). Owner: the app repo.
 Unblock with a paid sign-up the fixture can cancel in teardown, a test-only way to remove a sign-up, or a throwaway
-competition the test creates and publishes as the organiser (needs the organiser sign-in, F13).
+competition the test creates and publishes as the organiser (the `organiser` fixture signs in locally, F13).
 
 - **competitor should be signed up and listed after paying for a division** (`#5015`): pays through Stripe Checkout and confirms through the webhook; a confirmed sign-up stays in the public list.
 - **competitor should be charged nothing and able to try again after leaving the payment page** (`#5016`): starting payment holds a place for 30 minutes. Oracle when unblocked: "Your payment was not completed and nothing was charged. Your place is still held for a short while." and "Return to payment".
@@ -1475,7 +1238,7 @@ competition the test creates and publishes as the organiser (needs the organiser
 - **competitor should be told to wait when returning to the payment of a sign-up Stripe has already taken** (none): 409 `payment-received`, `hold-expired` and 403 for another competitor's sign-up need a real sign-up; the app's integration tests with the recording Stripe fake own them.
 - **competitor should be refused cancelling an unpaid sign-up and another competitor's sign-up** (none): 409 `conflict` and 403 both need a real sign-up.
 - **visitor should create an account, confirm their email and sign in** (`#5006`), **visitor should not get a second account when registering with an email that already has one** (`#5010`), **competitor should regain access through their email after forgetting their password** (`#5011`): the competitor tenant's hosted pages exist in no environment yet. Owner: Ian.
-- **visitor should see the organiser's screens after signing in as the organiser** (`#5001`, `#3013`): needs an organiser browser sign-in (MSAL, or the local organiser sign-in the Docker stack lacks, F13). Owner: Ian.
+- **visitor should see the organiser's screens after signing in as the organiser** (`#5001`, `#3013`): needs an organiser browser sign-in (MSAL, or the local organiser sign-in, `POST /api/v1/local-sign-in` with no body, F13). Owner: Ian.
 - **client should not find the Stripe webhook in the published API description** (none, ADR-0013): no environment the suite reaches serves `/v3/api-docs`, and the pulled contract lists no BJJ Éire competition paths, so a test would pass vacuously.
 
 Decided on 2026-10-31 and made in the app the same day (nothing else is open for the directory):
@@ -1515,7 +1278,7 @@ owned at its new address. Their tests were deleted with them.
 - API "client should get not found for a tournament that does not exist when the address is <address>" (`#5002`): owned by API 15 at the new address, which took over its over-long and capitalised names.
 - API "client should be refused a tournament list request with an out-of-range or malformed paging value (<parameters>)": owned by API 12 and 13.
 - API "client should get consecutive tournaments on consecutive pages when paging one at a time": owned by API 11, which took over its check that pages 1 and 2 of size 1 equal page 1 of size 2.
-- API "client should list every division of a tournament in order with no competitor private data when asking for its competitors" (`#5015`): split: API 16 owns the private-data check (strict keys, on the seeded finished competition, so it is never vacuous) and the division order; API 38 owns the empty divisions, on `acceptance-open`.
+- API "client should list every division of a tournament in order with no competitor private data when asking for its competitors" (`#5015`): split: API 16 owns the private-data check (strict keys, on the seeded finished competition, so it is never vacuous) and the division order; API 33 owns the empty divisions, on `acceptance-open`.
 
 ## Findings
 
@@ -1535,7 +1298,7 @@ Source: planner review against the live Docker stack, 2026-11-16.
 - **F15 (resolved 2026-11-17 by the fold)**: the tournaments spec listed scenarios at the retired addresses. They were rewritten to the new addresses or dropped (see Dropped in the fold), and the spec was deleted.
 - **F16 (resolved 2026-11-17)**: the product spec (`bjjeire-java/specs/features/competitions.md:78` and `:112`) now names the fourth seeded competition, `acceptance-finished`, alongside the three published ones.
 - **F17 (resolved 2026-11-17)**: the status sentence now carries the "(Irish time)" suffix, as the Registration row does (product spec `:108`). UI 30 asserts the whole not-open-yet sentence with the suffix.
-- **F13 (open)**: the Docker stack has no local organiser sign-in (`/api/v1/local-sign-in/organiser` answers 401; a competitor token gets 403 on `/api/v1/bjjeire-competition/admin`), so the organiser scenario cannot be driven.
+- **F13 (superseded 2026-11-30)**: the stack has a local organiser sign-in after all: `POST /api/v1/local-sign-in` with no body (the earlier probe used `/api/v1/local-sign-in/organiser`, which does not exist and answers 401). The `organiser` fixture uses it and the `admin` spec's blocks sign in that way (`specs/features/admin.md`). A competitor token still gets 403 on `/api/v1/bjjeire-competition/admin`. The organiser scenarios are no longer blocked by sign-in.
 
 Source: the tournaments spec's findings, folded on 2026-11-17 (its F1, F3, F6 and the first F7 note were resolved
 before the fold and are not carried over; its F9 and F10 are F26 and F22 here, not the F9 and F10 above).
@@ -1543,16 +1306,16 @@ before the fold and are not carried over; its F9 and F10 are F26 and F22 here, n
 - **F18 (spec, informational)**: an address holding an encoded slash is refused with 400, not 404, by the server before the app (observed 2026-11-14 at the old prefix). The contract says nothing about malformed slugs, so no row asserts it.
 - **F19 (spec, informational)**: the public competitor list is addressed by object id, not slug: the address name answers 400 (API 21 asserts it).
 - **F20 (spec, informational)**: with the flag off the SPA answered a direct load of a feature address by redirecting to `/events` (observed 2026-11-15 at the old addresses). FR-038 says only that no entry point is shown; no row asserts the redirect.
-- **F21 (app, resolved 2026-11-15)**: the "Not open yet" registration badge failed WCAG 2.1 AA colour contrast (4.32:1, dark theme); fixed by `--color-info-300`. UI 52 keeps scanning the badges.
-- **F22 (spec vs app, informational)**: the app's tasks say `GET /api/v1/competitor/me` is 404 before a profile exists; the code answers 200 with an unsaved profile, which API 36 asserts.
-- **F23 (app, informational)**: "My sign-ups" (`/account/signups`) is linked only from an open competition's page and the sign-up-complete page; the header's account icon leads to the profile. UI 42 reaches the list through the competition page.
-- **F24 (app, open, 2026-11-16)**: signing in again in the same second as deleting the account leaves the competitor stuck on "Failed to load your profile" with only Retry: the API refuses a token whose whole-second `iat` is not later than the deletion, but the SPA treats the sign-in as successful. UI 51 waits for the API to accept a fresh sign-in; it does not encode the dead end.
+- **F21 (app, resolved 2026-11-15)**: the "Not open yet" registration badge failed WCAG 2.1 AA colour contrast (4.32:1, dark theme); fixed by `--color-info-300`. UI 44 keeps scanning the badges.
+- **F22 (spec vs app, informational)**: the app's tasks say `GET /api/v1/account/me` (then `/competitor/me`) is 404 before a profile exists; the code answers 200 with an unsaved profile, which the app's `AccountIT` now owns (the competitions API test for it was removed, see the accounts spec Rejected).
+- **F23 (app, informational)**: "My sign-ups" (`/account/signups`) is linked only from an open competition's page and the sign-up-complete page; the header's account icon leads to the profile. The account's Sign-ups tab now leads there, and accounts owns the empty-list scenario.
+- **F24 (app, open, 2026-11-16)**: signing in again in the same second as deleting the account leaves the competitor stuck on "Failed to load your profile" with only Retry: the API refuses a token whose whole-second `iat` is not later than the deletion, but the SPA treats the sign-in as successful. The accounts scenario `account holder should be able to create an account again with the same email after deleting their account` waits for the API to accept a fresh sign-in; it does not encode the dead end.
 - **F25 (stack data, open)**: `acceptance-open` carries one confirmed competitor on the Docker stack (`placesTaken: 1`, the owner's manual Stripe test-mode run, observed 2026-11-16), so no scenario asserts "0 of 200 taken" on it. A reseed removes it.
 - **F26 (not automatable)**: Stripe test-mode checkout works on the Docker stack (F25 is a paid sign-up), but the suite cannot drive Stripe's hosted page, so no scenario depends on a paid sign-up.
 
 ## Out of scope
 
 - Whether a flag is present on the wire. The app's unit and Pact tests own that.
-- The organiser's set-up screens beyond the sign-in gate (create, divisions, publish, sign-up tools, results: `#5001`, `#5004`, `#5005`): they need the organiser's sign-in (F13); the app's API and SPA integration tiers own them. The no-token and competitor-token refusals (API 24, 35) are the thin environment checks here.
+- The organiser's set-up screens beyond the sign-in gate (create, divisions, publish, sign-up tools, results: `#5001`, `#5004`, `#5005`): the organiser's local sign-in now exists (F13), but the app's API and SPA integration tiers own them. The no-token refusal of the registration routes (API 24) is the thin environment check here; the account-token refusal of organiser-only routes is the accounts scenario "client should be refused organiser-only routes with an account token when requesting <route>".
 - Profile privacy (`#5009`) and the deletion rules other than signing up again (`#5012`: active sign-up refused, tenant identity removed): the app's API integration tier owns them.
 - `#3012` (the full-competition URN), `#3015` (flag combinations) and `#3017` (collection names): the merge spec proves them below T6.

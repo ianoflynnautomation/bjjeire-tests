@@ -278,14 +278,6 @@ export const SEEDED_BJJEIRE_OPEN_OTHER_DIVISIONS = [
   'No-Gi · Female · Adult · Blue · -66.5 kg',
 ] as const;
 
-/**
- * A gym from the gym directory, for the competitor profile's academy picker. Recorded here, not imported, because a
- * feature never imports another feature: it is `SEEDED_GYM_BLACKWATER_VALLEY` in `tests/features/gyms/seeded.ts`,
- * from the app's test dataset (`bjjeire-java/seeder/data-test/gyms/`). Update both when the seed changes.
- */
-export const SEEDED_DIRECTORY_GYM_NAME = 'Blackwater Valley BJJ';
-export const SEEDED_DIRECTORY_GYM_PARTIAL_NAME = partialNameOf({ name: SEEDED_DIRECTORY_GYM_NAME }, 'Blackwater');
-
 /** The seeded open competition (`acceptance-open`): upcoming, with no recorded result. Its id is fixed in the seeder. */
 export const SEEDED_OPEN_COMPETITION_ID = competitionId('acce88000000000000000001');
 

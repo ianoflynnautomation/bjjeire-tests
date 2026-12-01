@@ -1,29 +1,18 @@
 import { test as core } from '@api/fixtures';
-import {
-  withLocalCompetitor,
-  type CompetitorProfileOptions,
-  type LocalCompetitor,
-} from '@api/features/competitions/competitor.service';
-
-export type CompetitionsApiOptions = {
-  /** Save this profile for the `competitor` fixture; `undefined` signs in without a profile. */
-  competitorProfile: CompetitorProfileOptions | undefined;
-};
+import type { LocalAccount } from '@api/support';
 
 export type CompetitionsApiFixtures = {
   /**
-   * A competitor the test owns, for `@local-sign-in` specs: a fresh `pw-<token>@example.test` account signed in through
-   * the stack's local route, deleted after the test (rule 5 of the data policy). Creates no sign-up.
+   * Thin alias of the shared `account` fixture (`@api/fixtures`), so the competitions specs keep their wording: a fresh
+   * account the test owns, signed in through the stack's local route, with `accountProfile` saved, deleted after the test
+   * (rule 5 of the data policy). Creates no sign-up.
    */
-  competitor: LocalCompetitor;
+  competitor: LocalAccount;
 };
 
-/** The competitions API chain: `@api/fixtures` plus the competitor. Competitions API specs that need a competitor import this. */
-export const test = core.extend<CompetitionsApiOptions & CompetitionsApiFixtures>({
-  competitorProfile: [undefined, { option: true }],
-  competitor: async ({ playwright, competitorProfile }, use) => {
-    await withLocalCompetitor(playwright, competitorProfile, use);
-  },
+/** The competitions API chain: `@api/fixtures` plus the `competitor` alias. Competitions API specs that need a competitor import this. */
+export const test = core.extend<CompetitionsApiFixtures>({
+  competitor: ({ account }, use) => use(account),
 });
 
 export { expect } from '@api/fixtures';

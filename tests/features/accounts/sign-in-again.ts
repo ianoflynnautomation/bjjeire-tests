@@ -1,9 +1,5 @@
 import { expect, type PlaywrightWorkerArgs } from '@playwright/test';
-import {
-  newCompetitorApiContext,
-  requestOwnCompetitor,
-  signInLocalCompetitor,
-} from '@api/features/competitions/competitor.service';
+import { newLocalApiContext, requestOwnAccount, signInLocalAccount } from '@api/support';
 
 const FIRST_RETRY_MS = 250;
 const SECOND_RETRY_MS = 500;
@@ -22,13 +18,13 @@ export async function waitUntilApiAcceptsSignIn(
   playwright: PlaywrightWorkerArgs['playwright'],
   email: string,
 ): Promise<void> {
-  const context = await newCompetitorApiContext(playwright);
+  const context = await newLocalApiContext(playwright);
   try {
     await expect
       .poll(
         async () => {
-          const session = await signInLocalCompetitor(context, email);
-          return (await requestOwnCompetitor(context, session.accessToken)).status();
+          const session = await signInLocalAccount(context, email);
+          return (await requestOwnAccount(context, session.accessToken)).status();
         },
         {
           message: `the API never accepted a fresh sign-in for ${email} after its account was deleted (F13 explains a brief refusal in the deletion's own second; a refusal lasting the whole timeout is a regression)`,

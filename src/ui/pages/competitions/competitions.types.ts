@@ -20,13 +20,3 @@ export type FeaturedCompetitionExpectation = Readonly<{
   divisions: string;
   status: string;
 }>;
-
-/** The details a competitor types into the profile form; the labels are the app's, the values are the test's. */
-export type ProfileDetails = Readonly<{
-  firstName: string;
-  lastName: string;
-  nationality: string;
-  dateOfBirth: string;
-  gender: string;
-  belt: string;
-}>;

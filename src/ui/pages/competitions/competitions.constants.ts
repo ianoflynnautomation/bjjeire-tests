@@ -86,7 +86,6 @@ export const BJJEIRE_COMPETITION_TEST_IDS = {
   competitorsDivision: 'bjjeire-competition-competitors-division',
   competitorsRow: 'bjjeire-competition-competitors-row',
   signUpLink: 'bjjeire-competition-sign-up-link',
-  mySignUpsLink: 'bjjeire-competition-my-sign-ups-link',
 } as const;
 
 /** The featured call only: `/api/v1/bjjeire-competition` with or without a query, never `/bjjeire-competition/<slug>`. */
@@ -116,7 +115,7 @@ export const COMPETITOR_SIGN_IN_TEST_IDS = {
 } as const;
 
 export const COMPETITOR_SIGN_IN_COPY = {
-  heading: 'Competitor sign-in',
+  heading: 'Sign in to your account',
   emailLabel: 'Email (local sign-in)',
 } as const;
 
@@ -133,76 +132,3 @@ export const SIGN_UP_PAGE_COPY = {
   headingPrefix: 'Sign up for',
   underEighteen: 'You must be 18 or over on the competition day to compete in this competition.',
 } as const;
-
-/** Set once `startSignedIn` has seeded a tab, so a reload does not seed the same session again. */
-export const SESSION_SEEDED_MARKER = 'pw.localCompetitorSessionSeeded';
-
-/** Where the SPA keeps a local competitor session (`LOCAL_COMPETITOR_SESSION_KEY` in the app's `competitor-auth.ts`). */
-export const LOCAL_COMPETITOR_SESSION_KEY = 'bjjeire.localCompetitorSession';
-
-/** The two requests that take a place or open payment. No UI test may send them (data policy rule 5). */
-export const SIGN_UP_SUBMIT_ROUTES = /\/api\/v[12]\/registration(?:\/[^/?]+\/checkout)?(?:\?|$)/i;
-
-export const MY_SIGN_UPS_TEST_IDS = {
-  root: 'my-sign-ups-page',
-  empty: 'my-sign-ups-empty',
-  row: 'my-sign-ups-row',
-} as const;
-
-export const MY_SIGN_UPS_COPY = {
-  heading: 'My sign-ups',
-  empty: 'You have not signed up for a competition yet.',
-} as const;
-
-export const COMPETITOR_PROFILE_TEST_IDS = {
-  accountLink: 'competitor-account-link',
-  root: 'competitor-profile-page',
-  email: 'competitor-profile-email',
-  form: 'competitor-profile-form',
-  submit: 'competitor-profile-submit',
-  formNotice: 'competitor-profile-form-notice',
-  academySearch: 'competitor-profile-academy-search',
-  academyOption: 'competitor-profile-academy-option',
-  academySelected: 'competitor-profile-academy-selected',
-  historyGold: 'competitor-history-gold',
-  historySilver: 'competitor-history-silver',
-  historyBronze: 'competitor-history-bronze',
-  historyEmpty: 'competitor-history-empty',
-  historyRow: 'competitor-history-row',
-  signOut: 'competitor-sign-out',
-  delete: 'competitor-delete-account',
-  deleteConfirm: 'competitor-delete-account-confirm',
-} as const;
-
-/** From the app's `uiContent.competitor` (`config/content/competitor.ts`). */
-export const COMPETITOR_PROFILE_COPY = {
-  createHeading: 'Create your competitor profile',
-  savedHeading: 'My competitor profile',
-  saved: 'Profile saved.',
-  emailLabel: 'Signed in as',
-  historyEmpty: 'You have not entered a competition yet. Your medals will appear here.',
-  academySelected: 'Selected',
-  academyDirectory: 'My academy is in the BJJ Éire gym directory',
-  academyTyped: 'My academy is not listed',
-  academyNone: 'No academy',
-  academySearch: 'Search the gym directory',
-  academyName: 'Academy name',
-  affiliation: 'Affiliation (optional)',
-  firstName: 'First name',
-  lastName: 'Last name',
-  nationality: 'Nationality',
-  dateOfBirth: 'Date of birth',
-  gender: 'Gender',
-  belt: 'Belt',
-  signOut: 'Sign out',
-  deleteAccount: 'Delete my account',
-  deleteConfirm: 'Yes, delete my account',
-} as const;
-
-export const COMPETITOR_SIGN_IN_PROMPT = { button: 'Sign in or create an account' } as const;
-
-/** The competitor's own sign-ups call (`GET /api/v1/registration/me`), with or without a query. */
-export const OWN_SIGN_UPS_API_ROUTE = /\/api\/v[12]\/registration\/me(?:\?|$)/i;
-
-/** The competitor's own profile call (`/api/v1/competitor/me`), with or without a query. */
-export const OWN_COMPETITOR_API_ROUTE = /\/api\/v[12]\/competitor\/me(?:\?|$)/i;

@@ -1,5 +1,12 @@
 import { test as base, expect } from '@playwright/test';
-import { apiAuthHeaders } from '@api/support';
+import {
+  apiAuthHeaders,
+  withLocalAccount,
+  withLocalOrganiser,
+  type AccountProfileOptions,
+  type LocalAccount,
+  type LocalOrganiser,
+} from '@api/support';
 import { buildTraceHeaders, testTraceContext, traceAnnotations } from '@shared/otel/trace-context';
 
 export type ApiOptions = {
@@ -14,10 +21,26 @@ export type ApiOptions = {
    * past the edge, which is a separate concern from the API's own authorization.
    */
   requestAuth: 'default' | 'none';
+  /** Save this name and competitor details for `account`; `undefined` signs in without saving. */
+  accountProfile: AccountProfileOptions | undefined;
 };
 
-export const test = base.extend<ApiOptions>({
+export type ApiFixtures = {
+  /**
+   * An account the test owns, for `@local-sign-in` specs: a fresh `pw-<token>@example.test` account signed in through the
+   * stack's local route, deleted after the test (rule 5 of the data policy). Creates no sign-up. Use it with
+   * `requestAuth: 'none'` so the call carries the account's own bearer, not the environment's.
+   */
+  account: LocalAccount;
+  /** An organiser signed in through the stack's local route (`POST /api/v1/local-sign-in`); `authHeaders` carry its bearer. */
+  organiser: LocalOrganiser;
+};
+
+export const test = base.extend<ApiOptions & ApiFixtures>({
   requestAuth: ['default', { option: true }],
+  accountProfile: [undefined, { option: true }],
+  account: ({ playwright, accountProfile }, use) => withLocalAccount(playwright, accountProfile, use),
+  organiser: ({ playwright }, use) => withLocalOrganiser(playwright, use),
 
   extraHTTPHeaders: async ({ extraHTTPHeaders, requestAuth }, use, testInfo) => {
     const trace = testTraceContext(testInfo.testId, testInfo.retry);
