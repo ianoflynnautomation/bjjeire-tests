@@ -42,6 +42,7 @@ export const SHOP_ADMIN = {
   controlButtons: ['Save draft', 'Publish'],
   createHeading: 'Add a product',
   tabsTestId: 'merch-admin-tabs',
+  adminTabsTestId: 'admin-tabs',
   ordersTab: 'Orders',
   dashboardTab: 'Dashboard',
   dashboard: {

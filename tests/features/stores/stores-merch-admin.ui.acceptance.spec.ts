@@ -134,7 +134,7 @@ test.describe(
           // The `organiser` fixture signs in and seeds the session before the first page; nothing to do or assert here.
         });
 
-        await test.step("When the organiser opens the shop admin's Dashboard tab", async () => {
+        await test.step("When the organiser opens the admin area's Dashboard tab", async () => {
           await shopAdminPage.goToSignedIn();
           await shopAdminPage.openDashboardTab();
         });

@@ -25,8 +25,12 @@ export class ShopAdminPage {
     await this.page.getByRole('tab', { name: SHOP_ADMIN.ordersTab }).click();
   }
 
+  /** The Dashboard is the admin area's own tab (`/admin/dashboard`), a link in the admin nav beside Shop. */
   async openDashboardTab(): Promise<void> {
-    await this.page.getByRole('tab', { name: SHOP_ADMIN.dashboardTab }).click();
+    await this.page
+      .getByTestId(SHOP_ADMIN.adminTabsTestId)
+      .getByRole('link', { name: SHOP_ADMIN.dashboardTab, exact: true })
+      .click();
   }
 
   private stockRowsOf(product: string): Locator {

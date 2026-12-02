@@ -920,7 +920,7 @@ Test design: UI · @acceptance @merch-on @local-sign-in · creates its own produ
 ### Organiser sees sales and stock (`#6022`–`#6025`, planned 2026-12-02, slice 5)
 
 Behaviour: `bjjeire-java/specs/features/shop.md` Part 2 (User Story 10) and `specs/stc/shop/spec.md` § `#6022`–`#6025`.
-The dashboard is the shop admin's Dashboard tab, `/admin/shop?tab=dashboard`, behind the organiser sign-in, and
+The dashboard is the admin area's own Dashboard tab, `/admin/dashboard` (beside Shop, shown while merch is on; moved there from inside the Shop admin on 2026-12-02 to follow the admin spec's `#8005`), behind the organiser sign-in, and
 `GET /api/v1/order/admin/dashboard?period=` (`TODAY`, `LAST_7_DAYS`, `LAST_30_DAYS`, `THIS_YEAR`, or `CUSTOM` with
 `from` and `to`). Periods are Irish calendar days. The suite cannot complete a Stripe payment (`competitions.md` F26),
 so no block here makes a sale: the totals are checked against the orders list, and the stock against a product the
@@ -934,7 +934,7 @@ it afterwards. Test ids: `merch-admin-dashboard*`. No test claims these blocks y
 - Steps:
   1. Given the organiser has created and published a product with 20 of M, 3 of L and none of XL (setup)
   2. And a visitor has started a checkout for 2 of M and left it unpaid
-  3. When the organiser opens the shop admin's Dashboard tab
+  3. When the organiser opens the admin area's Dashboard tab
 - Expected results:
   - Then the product's M row shows 18 left and "In stock"
   - And its L row shows 3 left and "Low"
@@ -949,7 +949,7 @@ Test design: UI · @acceptance @merch-on @local-sign-in @stripe-test · creates 
 - Oracle: today's date in Ireland (`Europe/Dublin`), worked out by the test. Not a calculation shared with the app.
 - Steps:
   1. Given the merch shop is switched on (setup)
-  2. When the organiser opens the shop admin's Dashboard tab
+  2. When the organiser opens the admin area's Dashboard tab
   3. And picks "Last 7 days"
 - Expected results:
   - Then the dashboard first shows today's date and the four totals: "Paid orders", "Money taken", "Refunded" and "Net sales"
@@ -964,9 +964,9 @@ Test design: UI · @acceptance @merch-on @local-sign-in · no data · not mocked
 - Oracle: the stock the test sets on its own product and the quantity its unpaid order holds.
 - Steps:
   1. Given the organiser has created and published a product with 10 of S (setup)
-  2. And the organiser has opened the shop admin's Dashboard tab, which shows 10 of S left
+  2. And the organiser has opened the admin area's Dashboard tab, which shows 10 of S left
   3. When a visitor starts a checkout for 5 of S and leaves it unpaid
-  4. And the organiser opens the Orders tab and then the Dashboard tab again
+  4. And the organiser opens the admin area's Shop tab and then the Dashboard tab again
 - Expected results:
   - Then the product's S row shows 5 left and "Low"
 - Why: FR-026; a dashboard shown from an earlier visit tells the organiser stock is there that a shopper is holding.
@@ -987,19 +987,20 @@ Test design: UI · @acceptance @merch-on @local-sign-in @stripe-test · creates 
 
 Test design: UI · @acceptance @merch-on @local-sign-in · reads the seeded paid orders; makes none (the suite cannot pay) · not mocked · local and docker only. Find the row by a product name from the seeded orders; never assert the table's length.
 
-#### organiser should see every shop admin tab on a phone
+#### organiser should see every admin tab on a phone
 
-- Covers: `#6022`
-- Oracle: the four tab names (Products, Orders, Dashboard, Settings) and the viewport width.
+- Covers: `#6022`, `#8005`
+- Oracle: the tab names (the admin area's Overview, Competitions, Shop and Dashboard, with both features on; the Shop admin's own Products, Orders and Settings) and the viewport width.
 - Steps:
   1. Given a phone-sized screen, 320 and 375 pixels wide (setup)
-  2. When the organiser opens the shop admin's Dashboard tab
+  2. When the organiser opens the admin area's Dashboard tab
+  3. And then the Shop tab
 - Expected results:
-  - Then all four tabs are visible within the screen
-  - And the page does not scroll sideways
+  - Then on each page every tab is visible within the screen
+  - And neither page scrolls sideways
 - Why: the organiser checks sales on the move; a tab cut off at the screen's edge cannot be reached by touch.
 
-Test design: UI · @acceptance @merch-on @local-sign-in · no data · not mocked. Assert `document.documentElement.scrollWidth <= window.innerWidth` and each tab's bounding box inside the viewport. Found by browser QA on 2026-12-02: with four tabs the strip was 376 px wide.
+Test design: UI · @acceptance @merch-on @local-sign-in · no data · not mocked. Assert `document.documentElement.scrollWidth <= window.innerWidth` and each tab's bounding box inside the viewport. Found by browser QA on 2026-12-02, when the dashboard was a fourth Shop admin tab and the strip was 376 px wide; the dashboard has since moved to the admin area's own tab, so the admin area's tab bar now holds four.
 
 #### client should receive dashboard totals that match the orders list for the same day
 
@@ -1048,7 +1049,7 @@ Test design: API · @acceptance @merch-on · `GET /api/v1/order/admin/dashboard?
 - Oracle: the app spec (the shop admin is behind the organiser sign-in).
 - Steps:
   1. Given the merch shop is switched on and nobody is signed in
-  2. When a visitor opens `/admin/shop?tab=dashboard`
+  2. When a visitor opens `/admin/dashboard`
 - Expected results:
   - Then they are asked to sign in as the organiser
   - And no sales figure or stock row is shown
@@ -1184,7 +1185,7 @@ Test design: UI · @acceptance @merch-on @local-sign-in · seeded orders · not 
 - Oracle: the seed file (Grappling Shorts XL 6, XXL 5; Founders T-Shirt all 0; Archived Rashguard M 3; Women's Harp Rashguard XS 5, S 5) and the app spec (5 or fewer is low).
 - Steps:
   1. Given the organiser is signed in (setup)
-  2. When the organiser opens the shop admin's Dashboard tab
+  2. When the organiser opens the admin area's Dashboard tab
 - Expected results:
   - Then Grappling Shorts XL shows 6 and "In stock", and XXL 5 and "Low"
   - And every Founders T-Shirt size shows 0 and "Sold out"
