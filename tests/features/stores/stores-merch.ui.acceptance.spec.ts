@@ -2,7 +2,15 @@
 // seed: tests/agents/seed.spec.ts
 import { test, merchTestConfig } from './fixtures';
 import { merchSwitchedOnGiven } from './merch-switched-on-ui';
-import { SEEDED_PRODUCTS_BY_CATALOGUE_ORDER, SEEDED_RASHGUARD, SEEDED_STORE_ARAN_FIGHT_GEAR } from './seeded';
+import {
+  SEEDED_PRODUCT_ARCHIVED_RASHGUARD,
+  SEEDED_PRODUCT_FOUNDERS_T_SHIRT,
+  SEEDED_PRODUCT_GRAPPLING_SHORTS,
+  SEEDED_PRODUCT_HARP_RASHGUARD,
+  SEEDED_PRODUCTS_BY_CATALOGUE_ORDER,
+  SEEDED_RASHGUARD,
+  SEEDED_STORE_ARAN_FIGHT_GEAR,
+} from './seeded';
 import { squash } from '@squash/annotations';
 
 test.use(merchTestConfig);
@@ -194,6 +202,105 @@ test.describe('Stores UI acceptance: merch', { tag: ['@stores', '@ui', '@desktop
 
       await test.step('And no checkout control is offered', async () => {
         await basketPage.expectNoCheckoutControl();
+      });
+    },
+  );
+
+  test(
+    'visitor should see a product marked "Out of stock" on Shop when none of its sizes can be bought',
+    {
+      tag: ['@acceptance'],
+      annotation: squash({ weight: 'high', status: 'work in progress', nature: 'functional', type: 'regression' }),
+    },
+    async ({ storesPage }) => {
+      await test.step('Given merch is switched on (setup)', () => {
+        givenSwitchedOn();
+      });
+
+      await test.step('When a visitor opens Shop', async () => {
+        await storesPage.goTo();
+      });
+
+      await test.step('Then the Founders T-Shirt card is shown, marked "Out of stock"', async () => {
+        await storesPage.expectMerchCardOutOfStock(SEEDED_PRODUCT_FOUNDERS_T_SHIRT.name);
+      });
+
+      await test.step('And the Harp Rashguard card, with only XL sold out, is not marked', async () => {
+        await storesPage.expectMerchCardNotOutOfStock(SEEDED_PRODUCT_HARP_RASHGUARD.name);
+      });
+    },
+  );
+
+  test(
+    'visitor should see every size of a wholly sold-out product marked sold out and be unable to add it to the basket',
+    {
+      tag: ['@acceptance'],
+      annotation: squash({ weight: 'high', status: 'work in progress', nature: 'functional', type: 'regression' }),
+    },
+    async ({ productPage }) => {
+      await test.step('Given merch is switched on (setup)', () => {
+        givenSwitchedOn();
+      });
+
+      await test.step("When a visitor opens the Founders T-Shirt's page", async () => {
+        await productPage.goToPublishedProduct(SEEDED_PRODUCT_FOUNDERS_T_SHIRT.slug);
+      });
+
+      await test.step('Then S, M and L are each marked sold out', async () => {
+        for (const size of ['S', 'M', 'L']) {
+          await productPage.expectSizeSoldOut(size);
+        }
+      });
+
+      await test.step('And no size can be chosen and nothing can be added to the basket', async () => {
+        await productPage.expectNothingChoosableOrAddable();
+      });
+    },
+  );
+
+  test(
+    "visitor should see each of a product's photos on its page",
+    {
+      tag: ['@acceptance'],
+      annotation: squash({ weight: 'medium', status: 'work in progress', nature: 'functional', type: 'regression' }),
+    },
+    async ({ productPage }) => {
+      await test.step('Given merch is switched on (setup)', () => {
+        givenSwitchedOn();
+      });
+
+      await test.step("When a visitor opens the Grappling Shorts' page", async () => {
+        await productPage.goToPublishedProduct(SEEDED_PRODUCT_GRAPPLING_SHORTS.slug);
+      });
+
+      await test.step('Then three photos are shown, in the seeded order, each loaded', async () => {
+        await productPage.expectPhotosByHash(SEEDED_PRODUCT_GRAPPLING_SHORTS.photoHashes);
+      });
+    },
+  );
+
+  test(
+    `visitor should see "Product not found" when opening a hidden product's address`,
+    {
+      tag: ['@acceptance'],
+      annotation: squash({ weight: 'medium', status: 'work in progress', nature: 'functional', type: 'regression' }),
+    },
+    async ({ productPage, storesPage }) => {
+      await test.step('Given merch is switched on (setup)', () => {
+        givenSwitchedOn();
+      });
+
+      await test.step('When a visitor opens `/shop/products/archived-rashguard`', async () => {
+        await productPage.goToUnavailableProduct(SEEDED_PRODUCT_ARCHIVED_RASHGUARD.slug);
+      });
+
+      await test.step('Then "Product not found" is shown with a way back to Shop', async () => {
+        await productPage.expectProductNotFound();
+        await productPage.expectLinkBackToShop();
+      });
+
+      await test.step('And the product is not among the merch on Shop', async () => {
+        await storesPage.expectMerchCardAbsentOnShop(SEEDED_PRODUCT_ARCHIVED_RASHGUARD.name);
       });
     },
   );

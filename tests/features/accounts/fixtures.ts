@@ -14,7 +14,7 @@ import {
   type LocalAccount,
   type LocalSession,
 } from '@api/support/local-sign-in';
-import { SEEDED_ACCOUNT_MEDALLIST, SEEDED_ACCOUNT_SHOPPER } from './seeded';
+import { SEEDED_ACCOUNT_BUYER, SEEDED_ACCOUNT_MEDALLIST, SEEDED_ACCOUNT_SHOPPER } from './seeded';
 import type { Page } from '@playwright/test';
 import { test as core, expect } from '@ui/fixtures';
 import { abortSubmitPosts, ORDER_SUBMIT_ROUTE } from '@ui/fixtures/local-sign-in.fixture';
@@ -77,6 +77,8 @@ export type AccountsUiFixtures = {
   medallistSession: LocalSession;
   /** A session for the seeded shopper. Read-only like `medallistSession`, and an order `POST` is aborted too. */
   shopperSession: LocalSession;
+  /** A session for the seeded buyer (the second shopper). Read-only like `shopperSession`. */
+  buyerSession: LocalSession;
   /**
    * Guards the seeded shopper like `shopperSession` but signs nothing in: for a test that types the email into the
    * sign-in form. Resolves to the shopper's email. Aborted writes fail the test in teardown.
@@ -108,6 +110,9 @@ export const test = core.extend<AccountsUiFixtures>({
   },
   shopperSession: async ({ page, playwright }, use) => {
     await useSeededSession(page, playwright, SEEDED_ACCOUNT_SHOPPER.email, use);
+  },
+  buyerSession: async ({ page, playwright }, use) => {
+    await useSeededSession(page, playwright, SEEDED_ACCOUNT_BUYER.email, use);
   },
   guardedShopper: async ({ page }, use) => {
     const assertNoWrites = await guardSeededWrites(page, SEEDED_ACCOUNT_SHOPPER.email);

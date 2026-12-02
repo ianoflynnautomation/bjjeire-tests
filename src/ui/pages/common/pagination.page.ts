@@ -49,3 +49,33 @@ export async function isOnLastListPage(page: Page): Promise<boolean> {
 export async function currentListPageNumber(page: Page): Promise<number> {
   return (await readPageIndicator(page)).current;
 }
+
+/** Pages forward until the indicator shows the last page. Reads the page count from the pager. */
+export async function goToLastListPage(page: Page): Promise<void> {
+  for (;;) {
+    const { current, total } = await readPageIndicator(page);
+    if (current === total) return;
+    await goToNextListPage(page);
+  }
+}
+
+export async function expectListPageCountAbove(page: Page, count: number): Promise<void> {
+  await expect(pageIndicator(page)).toHaveText(PAGE_INDICATOR_PATTERN);
+  expect((await readPageIndicator(page)).total).toBeGreaterThan(count);
+}
+
+/** The pager shows a page after the first, and it is the last one. */
+export async function expectOnLastListPageAfterFirst(page: Page): Promise<void> {
+  const { current, total } = await readPageIndicator(page);
+  expect(current).toBeGreaterThan(1);
+  expect(current).toBe(total);
+}
+
+/** Pages back with the pager until the indicator shows the first page. */
+export async function goToFirstListPage(page: Page): Promise<void> {
+  for (;;) {
+    const { current } = await readPageIndicator(page);
+    if (current === 1) return;
+    await goToPreviousListPage(page);
+  }
+}

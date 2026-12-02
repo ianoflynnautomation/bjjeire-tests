@@ -150,6 +150,8 @@ export const ACCOUNT_ORDER_TEST_IDS = {
   number: 'order-number',
   notFound: 'order-not-found',
   status: 'order-status',
+  message: 'order-message',
+  resume: 'order-resume',
   line: 'order-line',
   items: 'order-items-total',
   delivery: 'order-delivery',
@@ -164,6 +166,8 @@ export const ACCOUNT_ORDER_NOT_FOUND_COPY = {
 } as const;
 
 /** The app's copy on the orders list (`config/content/merch.ts`, `merch.order`). */
+export const ACCOUNT_ORDER_RESUME_LABEL = 'Return to payment';
+
 export const ACCOUNT_ORDERS_COPY = { resume: 'Return to payment' } as const;
 
 /** Where Stripe returns the shopper (`paths.checkoutComplete`); the session id is the only thing in the address. */

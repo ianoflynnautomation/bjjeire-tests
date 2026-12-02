@@ -12,6 +12,7 @@ import {
   PRODUCTS_ROUTE,
   NO_SEARCH_RESULTS_COPY,
   SHOP_NAV,
+  STORES_ROUTE,
   TEST_IDS,
   websiteLinkName,
 } from './stores.constants';
@@ -21,7 +22,7 @@ const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/
 
 export class StoresPage extends ListPage<StoreCard> {
   constructor(page: Page) {
-    super(page, { route: '/shop', testIds: TEST_IDS, noDataCopy: NO_DATA_COPY });
+    super(page, { route: '/shop', testIds: TEST_IDS, noDataCopy: NO_DATA_COPY, listApiRoute: STORES_ROUTE });
   }
 
   protected readCardData(card: Locator): Promise<StoreCard> {
@@ -164,6 +165,17 @@ export class StoresPage extends ListPage<StoreCard> {
     await expect(this.merchCard(name).getByTestId(MERCH_CARD_TEST_IDS.price)).toHaveText(price);
   }
 
+  async expectMerchCardOutOfStock(name: string): Promise<void> {
+    await expect(this.merchCard(name).getByTestId(MERCH_CARD_TEST_IDS.outOfStock)).toHaveText(MERCH_OUT_OF_STOCK_COPY);
+  }
+
+  /** Opens Shop, waits for the merch section, and checks no merch card carries this name. */
+  async expectMerchCardAbsentOnShop(name: string): Promise<void> {
+    await this.goTo();
+    await this.expectMerchSection();
+    await expect(this.merchCard(name)).toHaveCount(0);
+  }
+
   async expectMerchCardNotOutOfStock(name: string): Promise<void> {
     await expect(this.merchCard(name).getByTestId(MERCH_CARD_TEST_IDS.outOfStock)).toHaveCount(0);
     await expect(this.merchCard(name)).not.toContainText(MERCH_OUT_OF_STOCK_COPY);
@@ -188,6 +200,12 @@ export class StoresPage extends ListPage<StoreCard> {
 
   async expectCardListed(name: string): Promise<void> {
     await expect(this.card(name)).toBeVisible();
+  }
+
+  /** The store's card is listed, and the pager shows the last page, which is after the first. */
+  async expectCardOnLastPageAfterFirst(name: string): Promise<void> {
+    await this.expectCardListed(name);
+    await this.expectOnLastPageAfterFirst();
   }
 
   async expectNoResultsMessage(): Promise<void> {

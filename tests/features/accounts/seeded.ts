@@ -98,6 +98,43 @@ export const SEEDED_ORDER_SHOPPER = {
   },
 } as const;
 
+/** `acceptance-buyer.json`: a second shopper with basic details only. It owns the dispatched, refunded and paid orders of `acceptance-order-states.json`. */
+export const SEEDED_ACCOUNT_BUYER: AccountDto = {
+  email: 'buyer@acceptance.bjjeire.test',
+  firstName: 'Niamh',
+  lastName: 'Ní Dhónaill',
+  competitorDetails: null,
+  profileComplete: false,
+  saved: true,
+};
+
+/**
+ * `acceptance-order-states.json`: the buyer's dispatched order (`dispatchedAt` 5 days before a seed run). Amounts in
+ * cents, as the seed holds them; `*Text` is written by hand from them, the way the order page writes a price.
+ */
+export const SEEDED_ORDER_DISPATCHED = {
+  number: 'BJE-20261201-DSPTCH',
+  status: 'DISPATCHED',
+  trackingReference: 'AN123456789IE',
+  lines: [
+    { productName: 'Logo T-Shirt', sizeId: 'M', quantity: 2, unitPriceCents: 2500 },
+    { productName: 'Competition Shorts', sizeId: 'M', quantity: 1, unitPriceCents: 3500 },
+  ],
+  itemsCents: 8500,
+  deliveryCents: 650,
+  totalCents: 9150,
+  currency: 'EUR',
+  totalText: '€91.50',
+} as const;
+
+/** `acceptance-order-states.json`: the buyer's order refunded in full (`refund.completedAt` 3 days before a seed run). */
+export const SEEDED_ORDER_REFUNDED = {
+  number: 'BJE-20261201-RFNDED',
+  status: 'REFUNDED',
+  totalCents: 5150,
+  totalText: '€51.50',
+} as const;
+
 /**
  * A gym from the gym directory, for the Details academy picker. Recorded here, not imported, because a feature never
  * imports another feature: it is `SEEDED_GYM_BLACKWATER_VALLEY` in `tests/features/gyms/seeded.ts`, from the app's test

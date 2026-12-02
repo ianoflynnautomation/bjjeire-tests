@@ -64,8 +64,10 @@ combination and the save rules; this suite proves the visitor sees the account, 
 23. visitor should be asked to sign in and see no order details when opening an order link signed out · `#7018`
 24. account holder should be told an order is not in their account and offered another sign-in when opening another email's order link · `#7018`
 25. account holder should be asked to sign in again on the same order address when choosing to sign in with another email · `#7018`
+26. account holder should see a dispatched order with its tracking reference · `#7009`
+27. account holder should see a refunded order as refunded in full · `#7009`
 
-File layout (2026-11-30). `accounts.ui.acceptance.spec.ts` holds the entry, sign-in and sections: scenarios 1, 9 and 10 (9 has browser flags pinned, reads no environment flag and has no environment tag). `accounts-details.ui.acceptance.spec.ts` holds create, edit, delete and the empty medals: scenarios 2 to 5, 11 and 20. `accounts-sign-ups.ui.acceptance.spec.ts` holds the sign-ups: scenarios 7, 12 and 21. Scenarios 13 to 16 are in `accounts-orders.ui.acceptance.spec.ts` (merch only, no competitions tag). Scenarios 22 to 25 are also in `accounts-orders.ui.acceptance.spec.ts` (merch only, no competitions tag). Scenarios 8, 18 and 19 are in `accounts.a11y.acceptance.spec.ts` (project `a11y`; 18 and 19 are merch only, no competitions tag, read-only shopper; moved from the planned competitions block "competitor should find no accessibility violations on the profile form"). Scenarios 6 and 17 (the seeded medallist, read-only) are in `accounts-medallist.ui.acceptance.spec.ts`. Scenarios 20 and 21 are new (split 2026-11-30 from 11 and 12, which keep their titles and now describe exactly what their steps read). Scenarios 7 and 12 moved from `accounts-details.ui`, and 11 from `accounts.ui`. Scenario 7 moved from the competitions scenario "competitor should see no sign-ups before signing up for a competition"; 6 from the planned competitions block "competitor should see their medals on their profile once results are recorded"; 5 from "competitor should see no medals and no competitions entered before any results"; 1 from "visitor should be offered competitor sign-in or registration when opening their account"; 3 from the competitions scenario of the same subject, "competitor should be saved with a gym from the directory as their academy"; 4 from "competitor should be able to sign up again with the same email after deleting their account"; 2 merges the two competitions scenarios "competitor should see their saved profile again after signing back in" and "competitor should be saved with an academy typed by hand when theirs is not listed".
+File layout (2026-11-30). `accounts.ui.acceptance.spec.ts` holds the entry, sign-in and sections: scenarios 1, 9 and 10 (9 has browser flags pinned, reads no environment flag and has no environment tag). `accounts-details.ui.acceptance.spec.ts` holds create, edit, delete and the empty medals: scenarios 2 to 5, 11 and 20. `accounts-sign-ups.ui.acceptance.spec.ts` holds the sign-ups: scenarios 7, 12 and 21. Scenarios 13 to 16 are in `accounts-orders.ui.acceptance.spec.ts` (merch only, no competitions tag). Scenarios 22 to 25 are also in `accounts-orders.ui.acceptance.spec.ts` (merch only, no competitions tag). Scenario 26 is in `accounts-orders.ui.acceptance.spec.ts` and scenario 27 in `accounts-orders-refund.ui.acceptance.spec.ts` (merch only, no competitions tag, read-only buyer). Scenarios 8, 18 and 19 are in `accounts.a11y.acceptance.spec.ts` (project `a11y`; 18 and 19 are merch only, no competitions tag, read-only shopper; moved from the planned competitions block "competitor should find no accessibility violations on the profile form"). Scenarios 6 and 17 (the seeded medallist, read-only) are in `accounts-medallist.ui.acceptance.spec.ts`. Scenarios 20 and 21 are new (split 2026-11-30 from 11 and 12, which keep their titles and now describe exactly what their steps read). Scenarios 7 and 12 moved from `accounts-details.ui`, and 11 from `accounts.ui`. Scenario 7 moved from the competitions scenario "competitor should see no sign-ups before signing up for a competition"; 6 from the planned competitions block "competitor should see their medals on their profile once results are recorded"; 5 from "competitor should see no medals and no competitions entered before any results"; 1 from "visitor should be offered competitor sign-in or registration when opening their account"; 3 from the competitions scenario of the same subject, "competitor should be saved with a gym from the directory as their academy"; 4 from "competitor should be able to sign up again with the same email after deleting their account"; 2 merges the two competitions scenarios "competitor should see their saved profile again after signing back in" and "competitor should be saved with an academy typed by hand when theirs is not listed".
 
 ### API
 
@@ -304,6 +306,72 @@ case and `+` tags, and a changed email are owned by the app's T2 `GuestOrderLink
 - Why: most shoppers buy as guests first; if their earlier orders are missing, the account's order history is empty for the people who want it most.
 
 Test design: UI · @acceptance @local-sign-in @merch-on · seeded shopper and seeded guest order · not mocked · default seed. Assert the seeded order is present, not its position: other runs may have placed orders for this account.
+
+### Order history after fulfilment (`#7009`, `#7012`, planned 2026-12-02)
+
+The app repo's test dataset gained a second shopper on 2026-12-02 so these read seeded states, never ones a run made:
+`seeder/data-test/accounts/acceptance-buyer.json` (`buyer@acceptance.bjjeire.test`, Niamh Ní Dhónaill, basic details
+only) and `seeder/data-test/orders/acceptance-order-states.json`, whose times are relative to the seed run. The
+buyer's account owns `BJE-20261201-DSPTCH` (dispatched, tracking `AN123456789IE`), `BJE-20261201-RFNDED` (refunded in
+full) and `BJE-20261201-SENDAA` (paid, waiting to be sent), and matches the guest order `BJE-20261201-RFFAIL` (refund
+failed at Stripe) by email. The shopper's account (`SEEDED_ACCOUNT_SHOPPER`) is unchanged. Add `SEEDED_ACCOUNT_BUYER` and
+the four orders to `seeded.ts` as the blocks are automated. Shared by every run: assert them, never change them.
+
+#### account holder should see a dispatched order with its tracking reference
+
+- Covers: `#7009`
+- Oracle: the seed file (`BJE-20261201-DSPTCH`: two Logo T-Shirts size M and one Competition Shorts size M, €91.50 with €6.50 delivery, tracking `AN123456789IE`).
+- Steps:
+  1. Given an account holder signed in as `buyer@acceptance.bjjeire.test`
+  2. When the account holder opens order `BJE-20261201-DSPTCH` from Orders in their account
+- Expected results:
+  - Then it shows "On its way" and "Your order has been sent. Tracking reference: AN123456789IE."
+  - And both lines with their sizes and quantities, and €91.50
+- Why: "where is my parcel?" is the question a shopper opens their account to answer.
+
+Test design: UI · @acceptance @local-sign-in @merch-on · seeded buyer and order · not mocked · re-seeded stack.
+
+#### account holder should see a refunded order as refunded in full
+
+- Covers: `#7009`
+- Oracle: the seed file (`BJE-20261201-RFNDED`: refund completed, €51.50).
+- Steps:
+  1. Given an account holder signed in as `buyer@acceptance.bjjeire.test`
+  2. When the account holder opens order `BJE-20261201-RFNDED`
+- Expected results:
+  - Then it shows "Refunded" and "This order was refunded in full to your original payment method."
+  - And it offers no way to pay
+- Why: a shopper told their money is coming back stops chasing it; one told nothing writes in.
+
+Test design: UI · @acceptance @local-sign-in @merch-on · seeded buyer and order · not mocked · re-seeded stack.
+
+#### account holder should see a guest order whose refund is still with Stripe as refund issued
+
+- Covers: `#7009`, `#7012`
+- Oracle: the seed file (`BJE-20261201-RFFAIL`: no `accountId`, the buyer's email, a Belfast address, refund `FAILED`) and the app's `AccountOrderPage` rule (a refund not yet completed reads as issued, never as failed).
+- Steps:
+  1. Given an account holder signed in as `buyer@acceptance.bjjeire.test`
+  2. When the account holder opens Orders in their account
+- Expected results:
+  - Then `BJE-20261201-RFFAIL` is listed, though it was placed as a guest
+  - And opening it shows "Refunded", "A full refund has been issued. It can take 5 to 10 days to appear." and the Belfast delivery address
+- Why: Stripe's failures are the organiser's to resolve; the shopper sees the refund is under way, and the guest order is in their history because the email matches.
+
+Test design: UI · @acceptance @local-sign-in @merch-on · seeded buyer and guest order · not mocked · re-seeded stack. Assert presence, not position.
+
+#### account holder should not see another shopper's orders
+
+- Covers: `#7009`
+- Oracle: the seed files (the shopper's `BJE-20260121-ACCNT1` and `BJE-20260110-GUEST1`; the buyer's orders above).
+- Steps:
+  1. Given an account holder signed in as `buyer@acceptance.bjjeire.test`
+  2. When the account holder opens Orders in their account
+- Expected results:
+  - Then neither of the shopper's orders is listed
+  - And opening `/account/orders/acce77000000000000000001` (the shopper's order) shows that the order could not be found
+- Why: an order shows a name, an email and a home address; one account seeing another's is a data breach.
+
+Test design: UI · @acceptance @local-sign-in @merch-on · both seeded accounts · not mocked · default seed. The app's `AccountOrderIT` owns the API refusal; this proves the page end to end once, now that a second seeded shopper exists.
 
 ### Sign-in by email code and order links (`#7016`, `#7018`, app slice 4, deployed on the Docker stack and implemented 2026-12-01)
 
@@ -618,10 +686,11 @@ Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<r
 
 - **account holder should place an order signed in and see it in Orders, owned by their account** (`#7007`): paying at Stripe stays out of reach of the suite (`shop.md` § Held). T2 `AccountOrderIT` owns the rule.
 - **account holder should be offered Return to payment for an unpaid order** (`#7008`): needs a seeded order awaiting payment inside its hold. Gap for the app seeder; the hold is a clock, so the seeded order would expire. T2 `AccountOrderIT` and T4 `account-orders-page.integration.test.tsx` own it.
-- **account holder should see a dispatched order's tracking reference and a refund** (`#7009`): the only seeded order is confirmed and paid. Gap for the app seeder: a dispatched order with a tracking reference and a refunded order. Until then T2 `AccountOrderIT` and T4 `account-orders-page.integration.test.tsx` own it.
+- ~~**account holder should see a dispatched order's tracking reference and a refund** (`#7009`)~~: no longer Held. The 2026-12-02 seed added a dispatched and a refunded order for `buyer@acceptance.bjjeire.test`; see "Order history after fulfilment" under Planned.
+- **account holder should see an order that was not paid in time as not paid** (`#7009`): the 2026-12-02 seed holds expired orders (`BJE-20261201-ABNDND`, `-LATEPD`), but both are guest orders under emails that have no seeded account (`abandoned@…`, `late@…`), so a run would have to create an account on a seeded guest's email, and parallel workers would collide on it. Gap for the app seeder: an expired order owned by the buyer account (the order page says "Not paid" and "This order was not paid in time, so its items went back on sale. Nothing was charged."). Planned 2026-12-02, no block until seeded.
 - **account holder should see an order mail link open the order** (`#7018`): needs a confirmed order and Mailpit. T2 `AccountOrderIT`, `OrderWebhookIT` and `OrderAdminIT` own the links. What the link opens is planned above (app slice 4).
 - **Product decision for the user: should the academy picker show a gym's county?** (mutation audit 2026-12-01, `specs/mutation/2026-12-01-accounts.md`) The picker shows only the gym name, so two directory gyms with the same name in different counties look identical. The product spec (competitions BE2, "Academy") says only that the picker "searches every directory gym by name"; it does not say what an option shows. The app session recommends yes: Irish gyms often share names across counties and the directory already stores the county (confirmed 2026-12-01: `Gym.county` in `src/bjjeire-api/.../gym/Gym.java`, `GymDto.county` is `@NotNull`, and the gym list route takes a `county` filter). No data change is needed, so what remains is an app `/spec` decision on showing the county on the option, and two seeded gyms with the same name in different counties (gap for the app seeder). No scenario until decided. To test it, a T6 block would pick one of two same-named gyms by county.
-- **Re-checked 2026-12-01, blockers unchanged.** `seeder/data-test/orders/acceptance-orders.json` holds two orders, both CONFIRMED and PAID with no refund (`BJE-20260121-ACCNT1`, `BJE-20260110-GUEST1`): no awaiting-payment, dispatched or refunded order exists, so the `#7008` return to payment and `#7009` tracking and refund blocks stay Held. The app's user stories 5 to 7 (`#7021`–`#7034`) are still not built.
+- **Re-checked 2026-12-02: the dispatched and refunded blockers are gone** (second shopper, `acceptance-order-states.json`); the awaiting-payment blocker stands, since no seeded order is awaiting payment. **Re-checked 2026-12-01, blockers unchanged (superseded for dispatched and refunded orders by the line above).** `seeder/data-test/orders/acceptance-orders.json` holds two orders, both CONFIRMED and PAID with no refund (`BJE-20260121-ACCNT1`, `BJE-20260110-GUEST1`): no awaiting-payment, dispatched or refunded order exists, so the `#7008` return to payment and `#7009` tracking and refund blocks stay Held. The app's user stories 5 to 7 (`#7021`–`#7034`) are still not built.
 
 ## Rejected
 
@@ -638,6 +707,7 @@ Recommendations for `bjjeire-java`; none is a test here.
 - Newest-first order, 100 per page, more than one page of orders and the empty Orders message · T2/T4 · #7008 · `AccountOrderIT`, `account-orders-page.integration.test.tsx` · Why not T6: one seeded order cannot show an order of two; paging and empty are MSW states
 - An order linked to another account, a guest order or an unknown id reads "This order is not in this account" · T2/T4 · #7010 · `AccountOrderIT`, `account-orders-page.integration.test.tsx` · Why not T6: the Coverage table assigns it to the app repo, and needs a second account's order
 - Paid, awaiting and not-paid return states, polling every 2 seconds, the basket emptying, and 24-hour-old sessions · T2/T4 · #7011 · `AccountOrderIT`, `checkout-complete-page.integration.test.tsx` · Why not T6: needs a real Stripe session or a clock
+- A paid order waiting to be sent (`BJE-20261201-SENDAA`) and the guest order `BJE-20261201-SENDBB` · T4 · #7009 · `account-orders-page.integration.test.tsx` · Why not T6: SENDAA reads "Confirmed" like `BJE-20260121-ACCNT1`, which the `#7009` block already opens; no new visitor-visible rule
 - Every field of an order's card and detail page · T3/T4 · #7009 · `order-details` component test, `account-orders-page.integration.test.tsx` · Why not T6: field-by-field rendering; the order block names the seeded order the visitor came for
 - Invalid-value loop for an account save (`competitions-profile.api` loops it today), except the date of birth in the future, which stays as a block · T1/T2 · #7003 · `SaveAccountCommandTest`, `AccountIT` · Why not T6: every invalid value is a lower-tier matrix. The rows that go are first name blank and 61 characters, last name blank, nationality `XX1`, date of birth missing, affiliation 81 characters, phone `abc` and a gym id that exists nowhere
 - An account holder with no academy and no affiliation, and one who clears an academy they had (competitions "competitor should be saved with no academy and no affiliation when they choose neither", never moved) · T1/T2 · #5008 · `profile-form.unit.test.ts` ("given each academy choice, when saved, then the command names the gym, the typed name, or no academy"), `AccountIT` · Why not T6: the third mode of one picker, no seeded data and nothing a visitor sees that the directory and typed academy blocks do not; the mapping to no academy is a unit rule and storing it is an API rule

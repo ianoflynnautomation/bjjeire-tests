@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { gotoRoute } from '@ui/support';
 import {
   ACCOUNT_ORDER_NOT_FOUND_COPY as NOT_FOUND_COPY,
+  ACCOUNT_ORDER_RESUME_LABEL,
   ACCOUNT_ORDER_TEST_IDS as IDS,
   ACCOUNT_ROUTES,
   ACCOUNT_SIGN_IN_TEST_IDS as SIGN_IN_IDS,
@@ -73,6 +74,25 @@ export class AccountOrderPage {
     await expect(line).toHaveCount(1);
     await expect(line).toContainText(text);
     await expect(line).toContainText(price);
+  }
+
+  /** The sentence under the status that tells the shopper where the order stands. */
+  async expectMessage(text: string): Promise<void> {
+    await expect(this.root.getByTestId(IDS.message)).toHaveText(text);
+  }
+
+  /** Absence check anchored on the loaded order (its number is shown): no way back to payment. */
+  async expectNoReturnToPayment(): Promise<void> {
+    await expect(this.root.getByTestId(IDS.number)).toBeVisible();
+    await expect(this.root.getByTestId(IDS.resume)).toHaveCount(0);
+    await expect(this.root.getByRole('button', { name: ACCOUNT_ORDER_RESUME_LABEL })).toHaveCount(0);
+  }
+
+  /** Every line of the order, in order: product, size and quantity as the page words each one. */
+  async expectLines(texts: readonly string[]): Promise<void> {
+    const lines = this.root.getByTestId(IDS.line);
+    await expect(lines).toHaveCount(texts.length);
+    for (const [index, text] of texts.entries()) await expect(lines.nth(index)).toContainText(text);
   }
 
   async expectItemsTotal(amount: string): Promise<void> {

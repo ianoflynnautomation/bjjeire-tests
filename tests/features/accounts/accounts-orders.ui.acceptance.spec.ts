@@ -1,7 +1,12 @@
 // spec: specs/features/accounts.md
 // seed: tests/agents/seed.spec.ts
 import { test, accountsTestConfig } from './fixtures';
-import { SEEDED_ACCOUNT_SHOPPER, SEEDED_ORDER_SHOPPER, SEEDED_PRODUCT_RASHGUARD } from './seeded';
+import {
+  SEEDED_ACCOUNT_SHOPPER,
+  SEEDED_ORDER_DISPATCHED,
+  SEEDED_ORDER_SHOPPER,
+  SEEDED_PRODUCT_RASHGUARD,
+} from './seeded';
 import { featureSwitchedOnGiven } from '@api/support';
 import { faker } from '@faker-js/faker';
 import { squash } from '@squash/annotations';
@@ -289,4 +294,37 @@ test.describe('Accounts Orders UI acceptance', { tag: ['@accounts', '@ui', '@des
       },
     );
   });
+
+  test(
+    'account holder should see a dispatched order with its tracking reference',
+    {
+      tag: ['@acceptance', '@merch-on', '@local-sign-in'],
+      annotation: squash({ weight: 'high', status: 'work in progress', nature: 'functional', type: 'regression' }),
+    },
+    async ({ buyerSession, accountSignInPage, accountOrdersPage, accountOrderPage }) => {
+      await test.step('Given an account holder signed in as `buyer@acceptance.bjjeire.test`', async () => {
+        givenMerchSwitchedOn();
+        await accountSignInPage.startSignedIn(buyerSession);
+      });
+
+      await test.step('When the account holder opens order `BJE-20261201-DSPTCH` from Orders in their account', async () => {
+        await accountOrdersPage.goTo();
+        await accountOrdersPage.openOrder(SEEDED_ORDER_DISPATCHED.number);
+      });
+
+      await test.step('Then it shows "On its way" and "Your order has been sent. Tracking reference: AN123456789IE."', async () => {
+        await accountOrderPage.expectStatus('On its way');
+        await accountOrderPage.expectMessage(
+          `Your order has been sent. Tracking reference: ${SEEDED_ORDER_DISPATCHED.trackingReference}.`,
+        );
+      });
+
+      await test.step('And both lines with their sizes and quantities, and €91.50', async () => {
+        await accountOrderPage.expectLines(
+          SEEDED_ORDER_DISPATCHED.lines.map(line => `${line.productName}, Size ${line.sizeId} × ${line.quantity}`),
+        );
+        await accountOrderPage.expectPaid(SEEDED_ORDER_DISPATCHED.totalText);
+      });
+    },
+  );
 });

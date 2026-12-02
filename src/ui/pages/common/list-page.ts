@@ -11,7 +11,16 @@ import {
 import { cardByName } from './card.page';
 import { expectNoDataState, type NoDataCopy } from './empty.page';
 import { expectNetworkError, expectNoError, expectServerError, retryAfterError } from './error.page';
-import { currentListPageNumber, expectPageIndicator, goToNextListPage, isOnLastListPage } from './pagination.page';
+import {
+  currentListPageNumber,
+  expectListPageCountAbove,
+  expectOnLastListPageAfterFirst,
+  expectPageIndicator,
+  goToFirstListPage,
+  goToLastListPage,
+  goToNextListPage,
+  isOnLastListPage,
+} from './pagination.page';
 
 const SEARCH_CLEAR_BUTTON_TEST_ID = 'search-clear-button';
 
@@ -91,6 +100,51 @@ export abstract class ListPage<TCard extends { name: string }> {
   }
 
   /**
+   * Goes to the next page and returns the card names it lists. The app keeps the previous page's cards on
+   * screen while the next page loads, so wait until the names differ from the previous page's.
+   */
+  async goToNextPageAndReadCardNames(): Promise<string[]> {
+    const namesBefore = await this.cardNames();
+    await goToNextListPage(this.page);
+    await expect.poll(() => this.cardNames(), { message: 'card names of the next page' }).not.toEqual(namesBefore);
+    return this.cardNames();
+  }
+
+  async expectPageNumberInAddress(pageNumber: number): Promise<void> {
+    await expect(this.page).toHaveURL(url => url.searchParams.get('page') === String(pageNumber));
+  }
+
+  async expectCardNames(names: string[]): Promise<void> {
+    await expect(this.page.getByTestId(this.ids.cardName)).toHaveText(names);
+  }
+
+  /** Pages forward to the last page, waiting for each page's own cards (not the previous page's stale ones). */
+  async goToLastPage(): Promise<void> {
+    if (!this.config.listApiRoute) {
+      await goToLastListPage(this.page);
+      return;
+    }
+    for (;;) {
+      // The pager renders with the list, so wait for the list before asking whether this is the last page.
+      await waitForListOrEmpty(this.listItems, this.emptyState);
+      if (await isOnLastListPage(this.page)) return;
+      await this.goToNextPageOnceLoaded();
+    }
+  }
+
+  async goToFirstPage(): Promise<void> {
+    await goToFirstListPage(this.page);
+  }
+
+  async expectPageCountAbove(count: number): Promise<void> {
+    await expectListPageCountAbove(this.page, count);
+  }
+
+  async expectOnLastPageAfterFirst(): Promise<void> {
+    await expectOnLastListPageAfterFirst(this.page);
+  }
+
+  /**
    * Counts the cards on every page by paging forward, so the total comes from what the visitor can see
    * and not from the header. Leaves the list on its last page.
    */
@@ -121,6 +175,7 @@ export abstract class ListPage<TCard extends { name: string }> {
         `${this.constructor.name} has no listApiRoute: pass the feature's list API route in its ListPage config to count cards across pages`,
       );
     }
+    await waitForListOrEmpty(this.listItems, this.emptyState);
     const namesBefore = await this.cardNames();
     const nextPage = (await currentListPageNumber(this.page)) + 1;
     const listResponse = this.page.waitForResponse(response => {

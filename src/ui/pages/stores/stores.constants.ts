@@ -41,6 +41,38 @@ export const SHOP_ADMIN = {
   controlTestIds: ['merch-admin-product-form', 'merch-admin-product-status'],
   controlButtons: ['Save draft', 'Publish'],
   createHeading: 'Add a product',
+  tabsTestId: 'merch-admin-tabs',
+  ordersTab: 'Orders',
+  dashboardTab: 'Dashboard',
+  dashboard: {
+    stockTableTestId: 'merch-admin-dashboard-stock',
+    stockRowTestId: 'merch-admin-dashboard-stock-row',
+    stockStatusTestId: 'merch-admin-dashboard-stock-status',
+    inStock: 'In stock',
+    low: 'Low',
+    soldOut: 'Sold out',
+  },
+  orders: {
+    statusFilterTestId: 'merch-admin-orders-filter',
+    rowTestId: 'merch-admin-order-row',
+    rowNumberTestId: 'merch-admin-order-number',
+    rowStatusTestId: 'merch-admin-order-status',
+    rowRefundTestId: 'merch-admin-order-refund',
+    trackingPrefix: /^Tracking: /,
+    markDispatchedButton: 'Mark dispatched',
+    retryRefundButton: 'Retry refund',
+    refundFilterTestId: 'merch-admin-orders-refund-filter',
+    unsettledRefundsOption: 'Pending or failed',
+    paidLateStatus: 'Paid late',
+    refundFailedNote: 'Refund pending: Stripe could not complete it',
+  },
+  overview: {
+    route: '/admin',
+    testId: 'admin-overview',
+    countTestId: 'admin-overview-count',
+    countValueTestId: 'admin-overview-count-value',
+    unsettledRefundsLabel: 'Refunds pending or failed',
+  },
 } as const;
 
 /** A product page's address; `/shop/products/<slug>`. */
@@ -66,6 +98,8 @@ export const MERCH_CARD_TEST_IDS = {
   link: 'merch-card-link',
 } as const;
 
+export const STORES_ROUTE = /\/api\/v[12]\/store(?:\?|$)/i;
+
 export const PRODUCT_PAGE_TEST_IDS = {
   root: 'product-page',
   photos: 'product-page-photos',
@@ -77,7 +111,11 @@ export const PRODUCT_PAGE_TEST_IDS = {
   sizes: 'product-page-sizes',
   size: 'product-page-size',
   addToBasket: 'product-add-to-basket',
+  notFound: 'product-page-not-found',
 } as const;
+
+/** What a product page says for a product that is not on sale (`#6002`). */
+export const PRODUCT_NOT_FOUND_COPY = { title: 'Product not found', backLink: 'Back to Shop' } as const;
 
 export const BASKET_TEST_IDS = {
   badge: 'basket-badge',

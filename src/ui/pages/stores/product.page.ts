@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { expectImageLoaded, gotoRoute } from '@ui/support';
-import { PRODUCT_PAGE_TEST_IDS, productRoute } from './stores.constants';
+import { PRODUCT_NOT_FOUND_COPY, PRODUCT_PAGE_TEST_IDS, productRoute, SHOP_ROUTE } from './stores.constants';
 
 /** A merch product page (`/shop/products/<slug>`), reached from a merch card. */
 export class ProductPage {
@@ -21,6 +21,17 @@ export class ProductPage {
   /** The first photo has loaded. */
   async expectPhotoLoaded(): Promise<void> {
     await expectImageLoaded(this.root.getByTestId(PRODUCT_PAGE_TEST_IDS.photo).first());
+  }
+
+  /** Exactly these photos are shown, in order: each address ends with the hash, and each image has loaded. */
+  async expectPhotosByHash(hashes: readonly string[]): Promise<void> {
+    const photos = this.root.getByTestId(PRODUCT_PAGE_TEST_IDS.photo);
+    await expect(photos).toHaveCount(hashes.length);
+    for (const [index, hash] of hashes.entries()) {
+      const photo = photos.nth(index);
+      await expect(photo).toHaveAttribute('src', new RegExp(`${hash}$`));
+      await expectImageLoaded(photo);
+    }
   }
 
   /** The first photo is the one at this address (the card's photo on Shop). */
@@ -61,6 +72,16 @@ export class ProductPage {
     ).toHaveText(new RegExp(`^${size}Sold out$`));
   }
 
+  /** No size radio is enabled, so none can be chosen, and the basket button cannot be pressed. */
+  async expectNothingChoosableOrAddable(): Promise<void> {
+    const radios = this.root.getByTestId(PRODUCT_PAGE_TEST_IDS.sizes).getByRole('radio');
+    await expect(radios.first()).toBeVisible();
+    for (const radio of await radios.all()) {
+      await expect(radio).toBeDisabled();
+    }
+    await expect(this.root.getByTestId(PRODUCT_PAGE_TEST_IDS.addToBasket)).toBeDisabled();
+  }
+
   async expectSizeChoosable(size: string): Promise<void> {
     await expect(this.sizeOption(new RegExp(`^${size}$`))).toBeEnabled();
   }
@@ -82,6 +103,27 @@ export class ProductPage {
   /** Opens a published product's address and waits for its page to mount. */
   async goToPublishedProduct(slug: string): Promise<void> {
     await gotoRoute(this.page, productRoute(slug), this.root);
+  }
+
+  private get notFound(): Locator {
+    return this.page.getByTestId(PRODUCT_PAGE_TEST_IDS.notFound);
+  }
+
+  /** Opens the address of a product that is not on sale and waits for the "not found" page to mount. */
+  async goToUnavailableProduct(slug: string): Promise<void> {
+    await gotoRoute(this.page, productRoute(slug), this.notFound);
+  }
+
+  async expectProductNotFound(): Promise<void> {
+    await expect(this.notFound.getByRole('heading', { name: PRODUCT_NOT_FOUND_COPY.title })).toBeVisible();
+  }
+
+  /** The "not found" page links back to Shop, and the link leads to `/shop`. */
+  async expectLinkBackToShop(): Promise<void> {
+    await expect(this.notFound.getByRole('link', { name: PRODUCT_NOT_FOUND_COPY.backLink })).toHaveAttribute(
+      'href',
+      SHOP_ROUTE,
+    );
   }
 
   async reload(): Promise<void> {

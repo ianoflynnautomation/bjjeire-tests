@@ -50,8 +50,19 @@ once (`#4002` T4); this suite proves the visitor sees it against real data.
 28. visitor should see BJJ Éire merch above the store directory when opening Shop · `#6001`
 29. visitor should see a product's photos, description, price and sizes with sold-out sizes marked · `#6002`
 30. visitor should see a store's logo on its card when the store has one · `#4001`
+31. visitor should see the store list after retrying when stores failed to load · `#4003`
+32. visitor should see a product marked "Out of stock" on Shop when none of its sizes can be bought · `#6001`
+33. visitor should see every size of a wholly sold-out product marked sold out and be unable to add it to the basket · `#6002`
+34. visitor should see each of a product's photos on its page · `#6002`
+35. visitor should see "Product not found" when opening a hidden product's address · `#6002`, `#6014`
+36. organiser should see a dispatched order with its tracking reference, and a refunded one, in the orders list · `#6018`
+37. organiser should see a refund Stripe could not complete as "refund pending" and a late payment as "Paid late" · `#6021`
+38. organiser should see seeded stock either side of the low-stock line, including hidden and draft products · `#6024`
+39. visitor should find the store that sorts last on the last page of the directory · `#4003`
+40. visitor should stay on the same page of stores after reloading · `#4003`
+41. visitor should keep seeing the merch while paging the store directory · `#6004`
 
-All in `stores.ui.acceptance.spec.ts` except 18, 19 and 30, which are in `stores-seed-cases.ui.acceptance.spec.ts`, and 20, 21, 24, 25, 28 and 29, which are in `stores-merch.ui.acceptance.spec.ts`, and 22 and 23, which are in `stores-merch-phone.ui.acceptance.spec.ts`, and 26 and 27, which are in `stores-merch.a11y.acceptance.spec.ts`; 6–8 are mocked; 12 is data-driven over two old links; 9 runs in its own `describe` at a
+All in `stores.ui.acceptance.spec.ts` except 18, 19, 30, 31, 39 and 40, which are in `stores-seed-cases.ui.acceptance.spec.ts`, and 20, 21, 24, 25, 28, 29, 32, 33, 34 and 35, which are in `stores-merch.ui.acceptance.spec.ts`, and 41, which is in `stores-merch-paging.ui.acceptance.spec.ts`, and 36, 37 and 38, which are in `stores-merch-admin.ui.acceptance.spec.ts`, and 22 and 23, which are in `stores-merch-phone.ui.acceptance.spec.ts`, and 26 and 27, which are in `stores-merch.a11y.acceptance.spec.ts`; 6–8 are mocked; 12 is data-driven over two old links; 9 runs in its own `describe` at a
 360px viewport on the desktop project; 17 runs in its own `@mobile` describe on the mobile projects only.
 
 ### API
@@ -231,7 +242,26 @@ Test design: UI · @acceptance · seeded (`Celtic Grappling Supply`, `acce775000
 
 Test design: UI · @acceptance · seeded (`Fastnet Grappling Co`, name from `SEEDED_STORE_FASTNET_GRAPPLING_CO`) · not mocked · default seed. Explored: the page shows "Showing 0 stores" and the "No Results Found" state; the existing empty-state expectation for scenario UI 2 can be reused. Search is client-side over the loaded set (the page fetches `pageSize=100` when a term is entered), so the absence is proved by the API walk; this block only proves the visitor sees it. Step 2 is a positive control (`SEEDED_STORE_BURREN_MATS`, `expectResultCount(1)`), so the test cannot pass on an environment where the seed was never loaded.
 
-Paging needs no more seeded stores. API scenario 3 already pages the seed in distinct slices with a small `pageSize`. The UI pager is owned at T4 by the app's `shop-page.integration.test.tsx` (`#4003`, `seedStoresPaged`). Seeding 21 stores only to page the UI at the fixed size of 20 would be data for its own sake.
+Paging needs no more seeded stores. API scenario 3 already pages the seed in distinct slices with a small `pageSize`. The UI pager is owned at T4 by the app's `shop-page.integration.test.tsx` (`#4003`, `seedStoresPaged`). Seeding 21 stores only to page the UI at the fixed size of 20 would be data for its own sake. _Superseded 2026-12-02_: the owner asked for the seed to support end-to-end journeys at the top of the pyramid, and the app seed now has 21 published stores; see "Seeded shop states".
+
+### Directory retry (`#4003`, planned 2026-12-02)
+
+Accepted from `specs/exploration/2026-10-31-stores-review.md` (candidate "see the store list after retrying", session note 6: a 500 shows the error with Retry, and Retry recovers). Gyms, Events and Competitions each have the retry journey; the directory stops at the error message (UI 7 and 8).
+
+#### visitor should see the store list after retrying when stores failed to load
+
+- Covers: `#4003`
+- Oracle: a fixed mock (one server error, then the real directory) and a seeded store.
+- Steps:
+  1. Given the store service is briefly unavailable
+  2. When a visitor opens Shop
+  3. And the visitor retries the request
+- Expected results:
+  - Then stores are listed
+  - And no error message is shown
+- Why: a visitor who hits one failed request must be able to recover without reloading the page.
+
+Test design: UI · @acceptance · `SEEDED_STORE_ARAN_FIGHT_GEAR` · mocked failure only (`mockServerErrorOnce` from the core fixtures answers the first `GET /api/v1/store` with a 500 and lets the next one through to the real backend) · default seed. Mirrors `visitor should see the gym list after retrying when gyms failed to load`: reuse `retryAfterError()`. Do not search before the recovery check: a search sends a fresh request that would succeed on its own and hide a broken Retry. Prove recovery from the retry alone (the list is not empty, then `expectNoError()`). Scenario 8 owns the error message itself, so this block does not assert it. Only after the list is proven rendered may the test search by the seeded name and `expectResultCount(1)`, to show the real store came back.
 
 ### Merch switched off (`#6026`, planned 2026-11-18, slice 0)
 
@@ -900,7 +930,7 @@ it afterwards. Test ids: `merch-admin-dashboard*`. No test claims these blocks y
 #### organiser should see the stock left of each size with low and sold-out sizes marked
 
 - Covers: `#6024`
-- Oracle: the stock the test sets on its own product (M 20, L 3, XL 0) and the quantity its unpaid order holds; the low-stock level is 5, from the app spec. Not a calculation shared with the app.
+- Oracle: the stock the test sets on its own product (M 20, L 3, XL 0) and the quantity its unpaid order holds; the low-stock level is 5, from the app spec. Not a calculation shared with the app. Scenario 38 ("organiser should see seeded stock either side of the low-stock line, including hidden and draft products") now covers the "Low" and "Sold out" marks on seeded products; this block keeps only the held-stock arithmetic (M 18 left) that needs its own product and unpaid order.
 - Steps:
   1. Given the organiser has created and published a product with 20 of M, 3 of L and none of XL (setup)
   2. And a visitor has started a checkout for 2 of M and left it unpaid
@@ -1025,6 +1055,186 @@ Test design: API · @acceptance @merch-on · `GET /api/v1/order/admin/dashboard?
 - Why: takings and stock are the organiser's alone.
 
 Test design: UI · @acceptance @merch-on · no data · not mocked. Assert that no request to `/api/v1/order/admin/dashboard` is made (`page.on('request')`).
+
+### Seeded shop states (`#4003`, `#6001`, `#6002`, `#6004`, `#6014`, `#6018`, `#6021`, `#6024`, planned 2026-12-02)
+
+The app repo's test dataset gained these on 2026-12-02 (`bjjeire-java/seeder/data-test/`; `SeederIT.shouldSeedEveryShopStateTheAcceptanceSuiteCannotCreate` pins them). Add each to `seeded.ts` as it is automated:
+
+- **Stores:** 17 more published stores (`acce77500000000000000006`–`…022`), 21 seeded in all, every new name sorting after "Emerald Kimonos". A stack also holds the real directory stores (27 on the local stack), so the totals vary. "Youghal Gi Works" (`acce77500000000000000022`) sorts last by name and lands on the last page of the directory. The page size is baked into each image (`VITE_APP_PAGE_SIZE`), so find the last page from the pager, never assume its number or how many stores share it.
+- **Products:**
+  - "Founders T-Shirt" (`founders-t-shirt`, published, S, M and L all 0): wholly sold out.
+  - "Grappling Shorts" (`grappling-shorts`, published, three distinct photos; XS 1, S 8, M 15, L 15, XL 6, XXL 5): either side of the low-stock line.
+  - "Archived Rashguard" (`archived-rashguard`, hidden, M 3).
+  - "Women's Harp Rashguard" (`womens-harp-rashguard`, draft, no photo).
+- **Orders**, numbered `BJE-20261201-*`, with times relative to the seed run (re-seed before a run that reads them):
+  - `DSPTCH`: dispatched five days ago, tracking `AN123456789IE`; the buyer's account.
+  - `RFNDED`: refunded in full three days ago; the buyer's account.
+  - `RFFAIL`: refund failed ("refund pending"); a guest order under the buyer's email, Belfast address.
+  - `SENDAA` (buyer's account) and `SENDBB` (guest): paid in the last two hours, waiting to be sent.
+  - `LATEPD`: paid after its hold ended; its automatic refund failed ("Paid late").
+  - `ABNDND`: never paid ("Not paid").
+- **Account:** `buyer@acceptance.bjjeire.test` (Niamh Ní Dhónaill), through the local account sign-in, owns `DSPTCH`, `RFNDED` and `SENDAA` and matches `RFFAIL` by email.
+
+These records are shared by every run: assert them, never change them. Dispatching or refunding `SENDAA` or `SENDBB` would change them for every later test, so those journeys stay under Held.
+
+#### visitor should see a product marked "Out of stock" on Shop when none of its sizes can be bought
+
+- Covers: `#6001`
+- Oracle: the seed file `acceptance-products.json` (Founders T-Shirt: S, M and L at 0) and the app spec (the card is marked when no size can be bought).
+- Steps:
+  1. Given merch is switched on (setup)
+  2. When a visitor opens Shop
+- Expected results:
+  - Then the Founders T-Shirt card is shown, marked "Out of stock"
+  - And the Harp Rashguard card, with only XL sold out, is not marked
+- Why: a shopper who opens a product they cannot buy in any size has been misled by the card.
+
+Test design: UI · @acceptance @merch-on · `SEEDED_PRODUCT_FOUNDERS_T_SHIRT` (to add) · not mocked · default seed. Replaces the T4-only note under the merch section's intro: the positive mark now has seeded data.
+
+#### visitor should see every size of a wholly sold-out product marked sold out and be unable to add it to the basket
+
+- Covers: `#6002`
+- Oracle: the seed file (Founders T-Shirt, S, M and L at 0).
+- Steps:
+  1. Given merch is switched on (setup)
+  2. When a visitor opens the Founders T-Shirt's page
+- Expected results:
+  - Then S, M and L are each marked sold out
+  - And no size can be chosen and nothing can be added to the basket
+- Why: an order for stock that does not exist is a refund and an apology.
+
+Test design: UI · @acceptance @merch-on · seeded product · not mocked · default seed.
+
+#### visitor should see each of a product's photos on its page
+
+- Covers: `#6002`
+- Oracle: the seed file (Grappling Shorts names three distinct photo hashes, in order).
+- Steps:
+  1. Given merch is switched on (setup)
+  2. When a visitor opens the Grappling Shorts' page
+- Expected results:
+  - Then three photos are shown, in the seeded order, each loaded
+- Why: the organiser adds several photos to show the front, the back and the fit; a page showing only the first hides them.
+
+Test design: UI · @acceptance @merch-on · seeded product · not mocked · default seed. Compare each `img` source's hash with the seed file's `photos`, and check `naturalWidth > 0`.
+
+#### visitor should see "Product not found" when opening a hidden product's address
+
+- Covers: `#6002`, `#6014`
+- Oracle: the seed file (Archived Rashguard is hidden).
+- Steps:
+  1. Given merch is switched on (setup)
+  2. When a visitor opens `/shop/products/archived-rashguard`
+- Expected results:
+  - Then "Product not found" is shown with a way back to Shop
+  - And the product is not among the merch on Shop
+- Why: a hidden product is off sale; an old link must not sell it.
+
+Test design: UI · @acceptance @merch-on · seeded product · not mocked · default seed. Unlike "visitor should see "Product not found" … not on sale", this needs no product of its own.
+
+#### organiser should see the hidden and draft products in the products list with their status
+
+- Covers: `#6013`, `#6014`
+- Oracle: the seed file (Archived Rashguard hidden, Women's Harp Rashguard a draft).
+- Steps:
+  1. Given the organiser is signed in (setup)
+  2. When the organiser opens the shop admin's Products tab
+- Expected results:
+  - Then Archived Rashguard is listed as hidden, with a way to show it again
+  - And Women's Harp Rashguard is listed as a draft
+- Why: the organiser manages every product from this list; one missing from it is stock they cannot sell or remove.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · seeded products · not mocked · default seed. Read only: do not publish or show either product.
+
+#### organiser should see a dispatched order with its tracking reference, and a refunded one, in the orders list
+
+- Covers: `#6018`
+- Oracle: the seed file `acceptance-order-states.json` (`BJE-20261201-DSPTCH`, tracking `AN123456789IE`; `BJE-20261201-RFNDED`, refund completed).
+- Steps:
+  1. Given the organiser is signed in (setup)
+  2. When the organiser opens the Orders tab and shows only dispatched orders
+  3. And then only refunded orders
+- Expected results:
+  - Then `DSPTCH` is listed as "Dispatched" with "Tracking: AN123456789IE"
+  - And `RFNDED` is listed as "Refunded" with "Refund completed"
+  - And neither offers "Mark dispatched"
+- Why: the organiser answers "where is my order?" from this list.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · seeded orders · not mocked · re-seeded stack. Find the rows by number; never assert the list's length or first row.
+
+#### organiser should see a refund Stripe could not complete as "refund pending" and a late payment as "Paid late"
+
+- Covers: `#6021`
+- Oracle: the seed file (`BJE-20261201-RFFAIL`: refund `FAILED`; `BJE-20261201-LATEPD`: expired, paid, automatic refund `FAILED`).
+- Steps:
+  1. Given the organiser is signed in (setup)
+  2. When the organiser shows only orders whose refund is pending or failed
+  3. And the organiser opens the admin overview
+- Expected results:
+  - Then `RFFAIL` is listed as "Refunded" with "Refund pending: Stripe could not complete it", and offers "Retry refund"
+  - And `LATEPD` is listed as "Paid late" with the same refund note
+  - And the admin overview counts at least these two as refunds to settle
+- Why: a refund that silently failed is a customer who paid and got nothing; the organiser must see it to resolve it.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · seeded orders · not mocked · re-seeded stack. Do not press "Retry refund": the retry would reach Stripe test mode with no payment behind it and change the order's attempt count. The overview count is "at least 2", because the stack may hold others. The refund note is matched by its leading sentence "Refund pending: Stripe could not complete it" (a substring match); the app's full note continues with a second sentence ("Resolve it by hand or retry.") that no spec states, so the test must not assert it. The overview is read on `/admin` after the list checks, so open it in its own step.
+
+#### organiser should see seeded stock either side of the low-stock line, including hidden and draft products
+
+- Covers: `#6024`
+- Oracle: the seed file (Grappling Shorts XL 6, XXL 5; Founders T-Shirt all 0; Archived Rashguard M 3; Women's Harp Rashguard XS 5, S 5) and the app spec (5 or fewer is low).
+- Steps:
+  1. Given the organiser is signed in (setup)
+  2. When the organiser opens the shop admin's Dashboard tab
+- Expected results:
+  - Then Grappling Shorts XL shows 6 and "In stock", and XXL 5 and "Low"
+  - And every Founders T-Shirt size shows 0 and "Sold out"
+  - And Archived Rashguard and Women's Harp Rashguard are listed with their stock
+- Why: the boundary at 5 decides what the organiser reorders; hidden and draft stock is still stock.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · seeded products · not mocked · default seed. An unpaid checkout another test left may hold seeded stock; Grappling Shorts and Founders T-Shirt are not used by any checkout block, so keep it that way.
+
+#### visitor should find the store that sorts last on the last page of the directory
+
+- Covers: `#4003`
+- Oracle: the seed's store names (Youghal Gi Works sorts last of the seeded stores) and the app spec (stores ordered by name, paged).
+- Steps:
+  1. Given the directory has more stores than one page holds (setup)
+  2. When a visitor opens Shop and goes to the last page of the directory
+- Expected results:
+  - Then the page count shows more than one page
+  - And Youghal Gi Works is listed on the last page
+  - And Youghal Gi Works is not listed on the first page
+- Why: a pager that drops the last page hides stores from visitors.
+
+Test design: UI · @acceptance · seeded stores · not mocked · default seed. Assert Youghal on the last page first, then return to the first page (a pager control, not a reload) and assert it is absent there; the absence check is the last expected result so it runs after paging. Read the page count from the pager, never assume 2. Another store added on an environment can sort after Youghal; if so, assert it is on the last page or the one before. Replaces the Rejected note "the directory pager needs more than 20 stores".
+
+#### visitor should stay on the same page of stores after reloading
+
+- Covers: `#4003`
+- Oracle: the store the test saw on the page it opened.
+- Steps:
+  1. Given the directory has more than one page (setup)
+  2. When a visitor goes to the second page of the directory
+  3. And reloads the page
+- Expected results:
+  - Then the address still names page 2
+  - And the same stores are shown as before the reload
+- Why: a shared or reloaded link that falls back to page 1 loses the visitor's place.
+
+Test design: UI · @acceptance · seeded stores · not mocked · default seed. The app's `shop-page.integration.test.tsx` owns the query-string mechanics; this block proves it end to end once.
+
+#### visitor should keep seeing the merch while paging the store directory
+
+- Covers: `#6004`
+- Oracle: the seeded products.
+- Steps:
+  1. Given merch is switched on and the directory has more than one page (setup)
+  2. When a visitor goes to the next page of the directory
+- Expected results:
+  - Then the merch section still shows the seeded products above the directory
+- Why: paging the directory must not take the shop's own goods away.
+
+Test design: UI · @acceptance @merch-on · seeded products and stores · not mocked · default seed. Was Rejected for lack of a second page; the seed now has one.
 
 ### Basket limits, persistence and delivery contract (planned 2026-11-23, slice 3)
 
@@ -1235,7 +1445,11 @@ test-mode payment from the suite (Stripe's test helpers, or a signed test event 
 - **shopper should be charged nothing and see the stock back on sale after leaving the payment page** (`#6008`): the order shows "Not paid" with "Back to basket" once Stripe expires the session; until then "Return to payment" reopens the same page.
 - _Withdrawn 2026-11-29_: **shopper should see their order's items, amount paid, delivery details and status from the link in their receipt** (`#6011`). Replaced by the account's orders ([accounts.md](accounts.md), `#7009`), which the seeded paid order covers without a Stripe payment.
 
-Organiser fulfils orders (slice 4, planned 2026-11-28). These need a paid order, so the same blocker applies. Lower
+Organiser fulfils orders (slice 4, planned 2026-11-28). These need a paid order, so the same blocker applies.
+Since 2026-12-02 the seed holds paid orders in every state (see "Seeded shop states"), and their read-only views are
+planned there. These stay held because each one changes an order, and a seeded order is shared by every run (data
+policy). Unblock with a paid order a test can create for itself (a signed test event sent to the shop webhook), or an
+owner decision that one test may change a seeded order and the stack is re-seeded before each run. Lower
 tiers own them: the app's `OrderAdminIT`, `OrderRefundWebhookIT` and `admin-shop-orders.integration.test.tsx`.
 
 - **organiser should mark a paid order dispatched with a tracking reference and the shopper should be emailed** (`#6019`): the order shows "Dispatched" with the tracking reference, and one mail with it reaches the shopper (Mailpit on the local stack).
@@ -1252,10 +1466,15 @@ Recommendations for `bjjeire-java` (not T6; planned 2026-11-28):
 
 - `#6014` publish refused without a photo · T1 `ProductRulesTest` / T2 `ProductAdminIT.shouldRefuseToPublishWithoutAPhoto` / T4 `admin-shop-products.integration.test.tsx` · Why not T6: every assertion is owned below (the rule, the 409 `product-not-publishable` with the anonymous 404, and the explanation shown), and the SPA showing a problem `detail` is shared by every organiser refusal. #6014's real T6 journey is the existing block "organiser should publish a product so visitors see it, and hide it so they no longer do", which has no test yet.
 - `#6015` (price change applies to new checkouts, and an order keeps its price) · T2 `ProductAdminIT`, `OrderIT` · Why not T6: the app's Acceptance Coverage lists it as lower tiers only ("a service rule"); the public read after a price edit is one API call, and the order half needs a paid order the suite cannot create.
+- `#6024` stock-status threshold · T3 dashboard stock-status unit test in bjjeire-java · Why not T6: a threshold rule; only the extra point-by-point checks (XS 1 and any further boundary points) belong below T6, while XL 6 "In stock" and XXL 5 "Low" in scenario 38 prove the marks once at T6.
 - `#6013` field rules (name up to 80 characters, address name 3 to 60 characters and not `admin` or `photo`, price between €1 and €1,000, description up to 2,000, photos JPEG/PNG/WebP up to 5 MB and six per product) · T1 `ProductRulesTest`, T3 `product-form.unit.test.ts`, T2 `ProductAdminIT`, `ProductPhotoUploadIT` · Why not T6: every boundary and every refused value is a validation rule, not a journey; the T6 block saves one valid draft.
 - `#6016` stock guards (`stock-below-held`, `size-has-holds`, a write from a stale version) · T2 `ProductAdminIT` · Why not T6: they need unpaid holds and concurrent edits; the T6 block proves only that zero stock reads as sold out.
 - `#6009` simultaneous last-item purchases and `#6021` refund failure · T2 `OrderConcurrencyIT`, `StockLedgerIT`, `OrderRefundWebhookIT` · Why not T6: a concurrency rule and a stubbed payment provider; the app's own list marks both lower tiers only.
-- `#6004` "move between its pages" half (paging the directory leaves the merch section as it is) · T4 `shop-page-merch.integration.test.tsx` · Why not T6: the directory pager needs more than 20 stores, and seeding them only to page the UI is data for its own sake (see the paging note under "Directory seed cases"); the search half is already a T6 block.
+- `#6004` "move between its pages" half (paging the directory leaves the merch section as it is) · T4 `shop-page-merch.integration.test.tsx` · Why not T6: the directory pager needs more than 20 stores, and seeding them only to page the UI is data for its own sake (see the paging note under "Directory seed cases"); the search half is already a T6 block. _Superseded 2026-12-02_: the seed now has a second page; planned under "Seeded shop states".
+- Exploration candidates rejected 2026-12-02 (`specs/exploration/2026-10-31-stores-review.md`):
+  - A store with no safe website shows "Website Unavailable" (`javascript:` and `data:` blocked, bare domain gets `https://`) · T3 `StoreCard` unit test · none · Why not T6: field-by-field card rendering of hostile DTO values; no seeded store has one, and a mock would test the component, not the journey.
+  - The same page of stores after reloading · T4 `shop-page.integration.test.tsx` · `#4003` · Why not T6: the directory has one page on every environment's seed, so there is no second page to reload on; query-string mechanics are T4. _Superseded 2026-12-02_: the seed now has a second page; the T4 test exists and one T6 journey is planned under "Seeded shop states".
+  - A store's description on its card, and reaching a store's website from its card · none · none · Already asserted by UI 1 and the phone block (name, description, website link) and by the Burren Mats block (link target); a further block would repeat them.
 - Basket caps of 20 lines and of 10 per line · T3 `basket.unit.test.ts`, T2 `OrderIT` · Why not T6: arithmetic at a boundary; the T6 blocks prove the available-stock cap once and the server refusal once.
 
 ## Findings
