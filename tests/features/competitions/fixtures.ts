@@ -6,6 +6,7 @@ import {
   COMPETITIONS_ROUTE,
 } from './mocks';
 import type { LocalAccount } from '@api/support';
+import { CompetitionCopyPage } from '@ui/pages/competitions/competition-copy.page';
 import { BjjEireCompetitionAdminPage } from '@ui/pages/competitions/bjjeire-competition-admin.page';
 import { BjjEireCompetitionPage } from '@ui/pages/competitions/bjjeire-competition.page';
 import { CompetitionsPage } from '@ui/pages/competitions/competitions.page';
@@ -20,6 +21,7 @@ import { pageFixture } from '@ui/fixtures/page-fixture';
 export type CompetitionsUiFixtures = FailureMocks & {
   bjjEireCompetitionPage: BjjEireCompetitionPage;
   bjjEireCompetitionAdminPage: BjjEireCompetitionAdminPage;
+  competitionCopyPage: CompetitionCopyPage;
   competitionsPage: CompetitionsPage;
   competitorSignInPage: CompetitorSignInPage;
   signUpPage: SignUpPage;
@@ -38,6 +40,7 @@ export const test = core.extend<CompetitionsUiFixtures>({
   competitor: ({ account }, use) => use(account),
   bjjEireCompetitionPage: pageFixture(BjjEireCompetitionPage),
   bjjEireCompetitionAdminPage: pageFixture(BjjEireCompetitionAdminPage),
+  competitionCopyPage: pageFixture(CompetitionCopyPage),
   competitionsPage: pageFixture(CompetitionsPage),
   competitorSignInPage: pageFixture(CompetitorSignInPage),
   signUpPage: pageFixture(SignUpPage),

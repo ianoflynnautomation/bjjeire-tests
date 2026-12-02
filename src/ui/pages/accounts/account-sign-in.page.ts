@@ -20,6 +20,11 @@ export class AccountSignInPage {
     await this.root.getByRole('heading', { name: ACCOUNT_SIGN_IN_COPY.heading, exact: true }).waitFor();
   }
 
+  /** Readiness only, asserts nothing: returns once the sign-in has gone. */
+  async waitUntilSignedIn(): Promise<void> {
+    await this.root.waitFor({ state: 'hidden' });
+  }
+
   async expectAskedToSignIn(): Promise<void> {
     await expect(this.root.getByRole('heading', { name: ACCOUNT_SIGN_IN_COPY.heading, exact: true })).toBeVisible();
   }

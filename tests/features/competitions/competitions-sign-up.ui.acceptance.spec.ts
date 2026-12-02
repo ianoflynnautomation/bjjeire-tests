@@ -1,6 +1,6 @@
 // spec: specs/features/competitions.md
 // seed: tests/agents/seed.spec.ts
-import { test, competitionsTestConfig } from './fixtures';
+import { test, expect, competitionsTestConfig } from './fixtures';
 import {
   SEEDED_BJJEIRE_OPEN,
   SEEDED_BJJEIRE_OPEN_BLUE_BELT_MALE_DIVISIONS,
@@ -8,6 +8,8 @@ import {
   SEEDED_BJJEIRE_OPEN_WHITE_BELT_MALE_DIVISIONS,
   SEEDED_FEATURED_COMPETITIONS,
 } from './seeded';
+import type { PageCopy } from '@ui/pages/competitions/competition-copy.page';
+import { RETIRED_NAME_ENTRY_PATTERN } from '@ui/pages/sections/header.constants';
 import { squash } from '@squash/annotations';
 import { featureSwitchedOnGiven } from '@api/support';
 
@@ -205,6 +207,49 @@ test.describe(
 
           await test.step('And the divisions they may enter are offered', async () => {
             await signUpPage.expectDivisionsOffered(SEEDED_BJJEIRE_OPEN_WHITE_BELT_MALE_DIVISIONS);
+          });
+        },
+      );
+    });
+
+    test.describe('with a signed-in competitor who has a complete profile', () => {
+      test.use({
+        accountProfile: { gender: 'MALE', belt: 'WHITE', dateOfBirth: dateOfBirthAgedOnSeededDay },
+      });
+
+      test(
+        'competitor should never see the retired name along the sign-up journey',
+        {
+          tag: ['@acceptance', '@local-sign-in'],
+          annotation: squash({
+            weight: 'medium',
+            status: 'work in progress',
+            nature: 'functional',
+            type: 'regression',
+          }),
+        },
+        async ({ competitor, competitionCopyPage, competitionsPage, bjjEireCompetitionPage, competitorSignInPage }) => {
+          const seen: PageCopy[] = [];
+
+          await test.step('Given a signed-in competitor with a complete profile', async () => {
+            givenSwitchedOn();
+            await competitorSignInPage.startSignedIn(competitor.session);
+          });
+
+          // Nothing on the sign-up page is submitted: a sign-up takes a seeded place for good.
+          await test.step('When the competitor opens Competitions, the featured `acceptance-open` page, its sign-up page, My sign-ups and their profile', async () => {
+            await competitionsPage.goTo();
+            seen.push(...(await competitionCopyPage.readCompetitions()));
+            await competitionsPage.openFeaturedCompetition(openCard.name);
+            seen.push(...(await competitionCopyPage.readCompetitionPage()));
+            await bjjEireCompetitionPage.chooseSignUp();
+            seen.push(...(await competitionCopyPage.readSignUpPage()));
+            seen.push(...(await competitionCopyPage.readMySignUps()));
+            seen.push(...(await competitionCopyPage.readProfile()));
+          });
+
+          await test.step('Then no BJJ Éire competition card or page, header link or page title contains the retired word, in any case', () => {
+            expect(seen.filter(copy => RETIRED_NAME_ENTRY_PATTERN.test(copy.text)).map(copy => copy.where)).toEqual([]);
           });
         },
       );

@@ -38,16 +38,27 @@ async function useSeededSession(
   email: string,
   use: (session: LocalSession) => Promise<void>,
 ): Promise<void> {
-  const blockedAccountWrites = await abortSubmitPosts(page, OWN_ACCOUNT_API_ROUTE, ACCOUNT_WRITE_METHODS);
-  const blockedOrders = await abortSubmitPosts(page, ORDER_SUBMIT_ROUTE);
+  const assertNoWrites = await guardSeededWrites(page, email);
   const context = await newLocalApiContext(playwright);
   try {
     await use(await signInLocalAccount(context, email));
   } finally {
     await context.dispose();
   }
-  expect(blockedAccountWrites, `a UI test must never save or delete the seeded account ${email}`).toEqual([]);
-  expect(blockedOrders, 'a UI test must never submit an order: it opens a Stripe payment').toEqual([]);
+  assertNoWrites();
+}
+
+/**
+ * Aborts and records the writes a UI test must never send for a seeded account (see `useSeededSession`), and returns
+ * the check that fails the test if the page sent one. For a test that signs in through the form itself.
+ */
+async function guardSeededWrites(page: Page, email: string): Promise<() => void> {
+  const blockedAccountWrites = await abortSubmitPosts(page, OWN_ACCOUNT_API_ROUTE, ACCOUNT_WRITE_METHODS);
+  const blockedOrders = await abortSubmitPosts(page, ORDER_SUBMIT_ROUTE);
+  return () => {
+    expect(blockedAccountWrites, `a UI test must never save or delete the seeded account ${email}`).toEqual([]);
+    expect(blockedOrders, 'a UI test must never submit an order: it opens a Stripe payment').toEqual([]);
+  };
 }
 
 export type AccountsUiFixtures = {
@@ -66,6 +77,11 @@ export type AccountsUiFixtures = {
   medallistSession: LocalSession;
   /** A session for the seeded shopper. Read-only like `medallistSession`, and an order `POST` is aborted too. */
   shopperSession: LocalSession;
+  /**
+   * Guards the seeded shopper like `shopperSession` but signs nothing in: for a test that types the email into the
+   * sign-in form. Resolves to the shopper's email. Aborted writes fail the test in teardown.
+   */
+  guardedShopper: string;
 };
 
 export const test = core.extend<AccountsUiFixtures>({
@@ -92,6 +108,11 @@ export const test = core.extend<AccountsUiFixtures>({
   },
   shopperSession: async ({ page, playwright }, use) => {
     await useSeededSession(page, playwright, SEEDED_ACCOUNT_SHOPPER.email, use);
+  },
+  guardedShopper: async ({ page }, use) => {
+    const assertNoWrites = await guardSeededWrites(page, SEEDED_ACCOUNT_SHOPPER.email);
+    await use(SEEDED_ACCOUNT_SHOPPER.email);
+    assertNoWrites();
   },
 });
 

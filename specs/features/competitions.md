@@ -70,6 +70,12 @@ from the directory's `Competitions` flag and off unless an environment enables i
 44. visitor should find no accessibility violations on the featured BJJ Éire competitions · none
 45. visitor should find no accessibility violations on a BJJ Éire competition's page · none
 46. competitor should find no accessibility violations on the sign-up page · none
+47. competitor should never see the retired name along the sign-up journey · `#3011`
+48. visitor should see the BJJ Éire logo at the top of each featured competition card · `#3006`
+49. visitor should see that results will follow before any division has finished · `#5034`
+50. visitor should see a division's podium once the organiser records it · `#5028`
+51. visitor should see academies and affiliations ranked by points · `#5029`, `#5040`
+52. visitor should see the winning academy and affiliation once the competition is finished · `#5041`
 
 Scenarios 1–8 are in `competitions.ui.acceptance.spec.ts` (5–8 mocked); 9–19 in
 `competitions-details.ui.acceptance.spec.ts`. Design notes for 9–19 are in [Planned](#planned).
@@ -77,7 +83,7 @@ Scenarios 20–24 are in `competitions-featured.ui.acceptance.spec.ts` (21, 23 a
 25–28 in `competitions-address.ui.acceptance.spec.ts`; 29 in
 `competitions-featured-mobile.ui.acceptance.spec.ts` (`@mobile`); 30 in
 `competitions-registration.ui.acceptance.spec.ts` (data-driven over `not open yet` and `closed`); 31 in
-`competitions-finished.ui.acceptance.spec.ts`; 32 in `competitions-competitors.ui.acceptance.spec.ts`; 33 in `competitions-finished.ui.acceptance.spec.ts`.
+`competitions-finished.ui.acceptance.spec.ts`; 32 in `competitions-competitors.ui.acceptance.spec.ts`; 47 in `competitions-sign-up.ui.acceptance.spec.ts`; 48 in `competitions-featured.ui.acceptance.spec.ts`; 33, 49, 50, 51 and 52 in `competitions-finished.ui.acceptance.spec.ts`.
 Scenarios 34 to 46 came from the tournaments spec (see [Folded from the tournaments spec](#folded-from-the-tournaments-spec-2026-11-17)):
 34 to 36 are in `competitions-bjjeire.ui.acceptance.spec.ts` (34 pins the flag off in the browser, so it runs on any
 environment), 37 to 39 in `competitions-bjjeire-details.ui.acceptance.spec.ts`, 40 to 43 in
@@ -493,7 +499,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded `acceptance-op
 
 ### Still planned (not yet implemented)
 
-No test claims these blocks yet. Both need an app change or a stack feature (see Findings). Behaviour with the environment's `BjjEireCompetitions` flag off is owned by the app's API integration tests in `bjjeire-java`, not this suite (owner decision 2026-11-17); UI 34 still proves the browser half of the navigation rule by pinning the flag off in the browser.
+Tests 47 and 48 claim their blocks; the organiser block below has no test yet, and it needs an app change or a stack feature (see Findings). Behaviour with the environment's `BjjEireCompetitions` flag off is owned by the app's API integration tests in `bjjeire-java`, not this suite (owner decision 2026-11-17); UI 34 still proves the browser half of the navigation rule by pinning the flag off in the browser.
 
 #### competitor should never see the retired name along the sign-up journey
 
@@ -504,10 +510,9 @@ No test claims these blocks yet. Both need an app change or a stack feature (see
   2. When the competitor opens Competitions, the featured `acceptance-open` page, its sign-up page, My sign-ups and their profile
 - Expected results:
   - Then no BJJ Éire competition card or page, header link or page title contains the retired word, in any case
-  - And the profile's medal table is headed "Competitions entered"
 - Why: SC-001 of the merge; a half-renamed page is the confusion the change removes.
 
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · seeded `acceptance-open` · not mocked · local and docker only. Scope the text check to the header, the featured section and the BJJ Éire pages, not the directory list: the seeded directory record "Donegal Winter Gi Classic" carries the retired word in its description in `seeded.ts` and in the app's seeder (see Findings F8). Observed 2026-11-16: the header has no entry with the retired name.
+Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · seeded `acceptance-open` · not mocked · local and docker only. Scope the text check to the header, the featured section and the BJJ Éire pages, not the directory list: the seeded directory record "Donegal Winter Gi Classic" carries the retired word in its description in `seeded.ts` and in the app's seeder (see Findings F8). Observed 2026-11-16: the header has no entry with the retired name. The profile medal heading is left out of this block: the app says "My medals", not "Competitions entered" (F12), so the expectation contradicted the app and was removed on 2026-12-02 rather than encoded. Add it back when F12 is settled.
 
 #### organiser should manage BJJ Éire competitions at the competitions admin address
 
@@ -527,7 +532,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · create
 
 ### Featured card logo (planned 2026-11-17, slice 6)
 
-Behaviour: `bjjeire-java/specs/features/competitions.md` § `#3006`. Each featured BJJ Éire competition card is headed by the BJJ Éire logo, served by the SPA at `/bjjeire-competition.jpg`. The image is decorative (`alt=""`), so it adds nothing to the card's accessible name. No test claims this block yet.
+Behaviour: `bjjeire-java/specs/features/competitions.md` § `#3006`. Each featured BJJ Éire competition card is headed by the BJJ Éire logo, served by the SPA at `/bjjeire-competition.jpg`. The image is decorative (`alt=""`), so it adds nothing to the card's accessible name. Scenario 48 claims this block.
 
 #### visitor should see the BJJ Éire logo at the top of each featured competition card
 
@@ -545,7 +550,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded acceptance BJJ
 
 ### Results and leaderboard (planned 2026-11-16, slice 5)
 
-Behaviour: `bjjeire-java/specs/features/competitions.md` § User Story BE5. No test claims these blocks yet. The test dataset seeds `acceptance-finished` (`/competitions/acceptance-finished`, id `acce88000000000000000004`): a finished competition with a recorded podium in each of five divisions, and the profile `medallist@acceptance.bjjeire.test` (local competitor sign-in) owning a gold and a silver. Expected leaderboard, worked out from the seed files: academies Lee Valley Jiu-Jitsu 22, Liffey BJJ 15, Corrib Grappling 12, Shannon Combat Club 2; affiliations Atlantic Alliance 27, Celtic Collective 22; winners Lee Valley Jiu-Jitsu and Atlantic Alliance; the brown belt -94.3 kg division had one competitor and adds no points. The seed is fixed: a scenario that records, corrects or finishes must use its own competition. The public leaderboard is `GET /api/v1/bjjeire-competition/{id}/leaderboard`; the organiser's results section reads `GET /api/v1/bjjeire-competition/admin/{id}/result`.
+Behaviour: `bjjeire-java/specs/features/competitions.md` § User Story BE5. Tests 33 and 49–52 claim these blocks. The test dataset seeds `acceptance-finished` (`/competitions/acceptance-finished`, id `acce88000000000000000004`): a finished competition with a recorded podium in each of five divisions, and the profile `medallist@acceptance.bjjeire.test` (local competitor sign-in) owning a gold and a silver. Expected leaderboard, worked out from the seed files: academies Lee Valley Jiu-Jitsu 22, Liffey BJJ 15, Corrib Grappling 12, Shannon Combat Club 2; affiliations Atlantic Alliance 27, Celtic Collective 22; winners Lee Valley Jiu-Jitsu and Atlantic Alliance; the brown belt -94.3 kg division had one competitor and adds no points. The seed is fixed: a scenario that records, corrects or finishes must use its own competition. The public leaderboard is `GET /api/v1/bjjeire-competition/{id}/leaderboard`; the organiser's results section reads `GET /api/v1/bjjeire-competition/admin/{id}/result`.
 
 #### visitor should see that results will follow before any division has finished
 
@@ -564,7 +569,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded `acceptance-op
 #### visitor should see a division's podium once the organiser records it
 
 - Covers: `#5028`
-- Oracle: the seeded `acceptance-finished` podium of the Gi female adult blue -64 kg division: gold Aoife Ní Bhriain (Liffey BJJ, Atlantic Alliance), silver Róisín Doyle (Corrib Grappling), bronze Niamh Brennan (Lee Valley Jiu-Jitsu).
+- Oracle: the seeded `acceptance-finished` podium of the Gi female adult blue -64 kg division: gold Aoife Ní Bhriain (Liffey BJJ, Atlantic Alliance), silver Róisín Doyle (Corrib Grappling, Atlantic Alliance), bronze Niamh Brennan (Lee Valley Jiu-Jitsu).
 - Steps:
   1. Given the seeded finished competition with a recorded podium in that division
   2. When a visitor opens `/competitions/acceptance-finished`
@@ -1237,7 +1242,8 @@ competition the test creates and publishes as the organiser (the `organiser` fix
 - **competitor should move to another division at no extra charge while registration is open** (`#5024`): needs a confirmed sign-up and two divisions one profile may enter (gap for the app seeder). Oracle: "Your sign-up was moved. There is no extra charge."
 - **competitor should be told to wait when returning to the payment of a sign-up Stripe has already taken** (none): 409 `payment-received`, `hold-expired` and 403 for another competitor's sign-up need a real sign-up; the app's integration tests with the recording Stripe fake own them.
 - **competitor should be refused cancelling an unpaid sign-up and another competitor's sign-up** (none): 409 `conflict` and 403 both need a real sign-up.
-- **visitor should create an account, confirm their email and sign in** (`#5006`), **visitor should not get a second account when registering with an email that already has one** (`#5010`), **competitor should regain access through their email after forgetting their password** (`#5011`): the competitor tenant's hosted pages exist in no environment yet. Owner: Ian.
+- **visitor should sign in with their email and a code and have their account created** (`#5006`; changed 2026-12-01 from "…create an account, confirm their email and sign in": sign-in is by email code only, app accounts `#7016`), **visitor should not get a second account when registering with an email that already has one** (`#5010`): the account tenant's hosted pages exist in no environment yet. Owner: Ian.
+- _Withdrawn 2026-12-01:_ **competitor should regain access through their email after forgetting their password** (`#5011`). There is no password: sign-in is by email code only (app accounts FR-009, `#7016`). Do not write a test for it.
 - **visitor should see the organiser's screens after signing in as the organiser** (`#5001`, `#3013`): needs an organiser browser sign-in (MSAL, or the local organiser sign-in, `POST /api/v1/local-sign-in` with no body, F13). Owner: Ian.
 - **client should not find the Stripe webhook in the published API description** (none, ADR-0013): no environment the suite reaches serves `/v3/api-docs`, and the pulled contract lists no BJJ Éire competition paths, so a test would pass vacuously.
 

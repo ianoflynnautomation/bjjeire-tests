@@ -887,6 +887,145 @@ Test design: API · @acceptance @merch-on · data-driven over `the orders list` 
 
 Test design: UI · @acceptance @merch-on @local-sign-in · creates its own product; reads the fee and its version from `GET /api/v1/order/admin/settings` first and puts the original fee back afterwards (data policy rule 5), because the fee is shared by every checkout on the stack · not mocked · local and docker only. Do not run in parallel with other checkout blocks: they read the same fee. Nothing is submitted to Stripe.
 
+### Organiser sees sales and stock (`#6022`–`#6025`, planned 2026-12-02, slice 5)
+
+Behaviour: `bjjeire-java/specs/features/shop.md` Part 2 (User Story 10) and `specs/stc/shop/spec.md` § `#6022`–`#6025`.
+The dashboard is the shop admin's Dashboard tab, `/admin/shop?tab=dashboard`, behind the organiser sign-in, and
+`GET /api/v1/order/admin/dashboard?period=` (`TODAY`, `LAST_7_DAYS`, `LAST_30_DAYS`, `THIS_YEAR`, or `CUSTOM` with
+`from` and `to`). Periods are Irish calendar days. The suite cannot complete a Stripe payment (`competitions.md` F26),
+so no block here makes a sale: the totals are checked against the orders list, and the stock against a product the
+test creates and an unpaid order that holds some of it. Each block that creates a product uses a unique slug and hides
+it afterwards. Test ids: `merch-admin-dashboard*`. No test claims these blocks yet.
+
+#### organiser should see the stock left of each size with low and sold-out sizes marked
+
+- Covers: `#6024`
+- Oracle: the stock the test sets on its own product (M 20, L 3, XL 0) and the quantity its unpaid order holds; the low-stock level is 5, from the app spec. Not a calculation shared with the app.
+- Steps:
+  1. Given the organiser has created and published a product with 20 of M, 3 of L and none of XL (setup)
+  2. And a visitor has started a checkout for 2 of M and left it unpaid
+  3. When the organiser opens the shop admin's Dashboard tab
+- Expected results:
+  - Then the product's M row shows 18 left and "In stock"
+  - And its L row shows 3 left and "Low"
+  - And its XL row shows 0 left and "Sold out"
+- Why: the organiser reorders from this table; a size shown in stock that is held or gone is a sale they cannot fill.
+
+Test design: UI · @acceptance @merch-on @local-sign-in @stripe-test · creates its own product and an unpaid order (the checkout is started through the API, `POST /api/v1/order`) · not mocked · local and docker only, with Stripe test keys. Find the rows by the product's unique name within the "Stock left to sell" table (`merch-admin-dashboard-stock-row`); the environment may hold other products, so never assert the table's length.
+
+#### organiser should see the dates of the period they pick
+
+- Covers: `#6022`
+- Oracle: today's date in Ireland (`Europe/Dublin`), worked out by the test. Not a calculation shared with the app.
+- Steps:
+  1. Given the merch shop is switched on (setup)
+  2. When the organiser opens the shop admin's Dashboard tab
+  3. And picks "Last 7 days"
+- Expected results:
+  - Then the dashboard first shows today's date and the four totals: "Paid orders", "Money taken", "Refunded" and "Net sales"
+  - And after the pick it shows the period from six days before today to today
+- Why: a period that is a day off in Irish time would put a late-evening sale in the wrong week.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · no data · not mocked. Read the period from `merch-admin-dashboard-range`. Around midnight UTC the browser's and Ireland's dates can differ; compute the date in `Europe/Dublin`.
+
+#### organiser should see what is left of a size drop after a checkout holds it, on coming back to the dashboard
+
+- Covers: `#6024`
+- Oracle: the stock the test sets on its own product and the quantity its unpaid order holds.
+- Steps:
+  1. Given the organiser has created and published a product with 10 of S (setup)
+  2. And the organiser has opened the shop admin's Dashboard tab, which shows 10 of S left
+  3. When a visitor starts a checkout for 5 of S and leaves it unpaid
+  4. And the organiser opens the Orders tab and then the Dashboard tab again
+- Expected results:
+  - Then the product's S row shows 5 left and "Low"
+- Why: FR-026; a dashboard shown from an earlier visit tells the organiser stock is there that a shopper is holding.
+
+Test design: UI · @acceptance @merch-on @local-sign-in @stripe-test · creates its own product and an unpaid order through the API · not mocked · local and docker only. Do not reload the page between the two visits: the point is the tab switch.
+
+#### organiser should see the units and money of each size among the best sellers
+
+- Covers: `#6023`
+- Oracle: the seeded paid orders' lines in the orders list (`GET /api/v1/order/admin`), summed per product and size by the test for this year. Not a calculation shared with the app.
+- Steps:
+  1. Given the test dataset's paid orders this year (setup)
+  2. When the organiser opens the Dashboard tab and picks "This year"
+- Expected results:
+  - Then a best seller's row shows each size it sold with its units and the money those units took
+  - And the row's units and money are the sums of its sizes
+- Why: the organiser reorders by size; a total per product alone does not say which size sold.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · reads the seeded paid orders; makes none (the suite cannot pay) · not mocked · local and docker only. Find the row by a product name from the seeded orders; never assert the table's length.
+
+#### organiser should see every shop admin tab on a phone
+
+- Covers: `#6022`
+- Oracle: the four tab names (Products, Orders, Dashboard, Settings) and the viewport width.
+- Steps:
+  1. Given a phone-sized screen, 320 and 375 pixels wide (setup)
+  2. When the organiser opens the shop admin's Dashboard tab
+- Expected results:
+  - Then all four tabs are visible within the screen
+  - And the page does not scroll sideways
+- Why: the organiser checks sales on the move; a tab cut off at the screen's edge cannot be reached by touch.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · no data · not mocked. Assert `document.documentElement.scrollWidth <= window.innerWidth` and each tab's bounding box inside the viewport. Found by browser QA on 2026-12-02: with four tabs the strip was 376 px wide.
+
+#### client should receive dashboard totals that match the orders list for the same day
+
+- Covers: `#6022`
+- Oracle: the organiser's orders list (`GET /api/v1/order/admin`, every page): orders whose `paidAt` falls on today's Irish date, and refunds whose `refund.completedAt` does. Not a calculation shared with the app.
+- Steps:
+  1. Given the merch shop is switched on (setup)
+  2. When a client signed in as the organiser asks for today's dashboard
+  3. And reads every page of the orders list
+- Expected results:
+  - Then the dashboard's orders equal the count of orders paid today
+  - And its money taken equals their totals, its refunded the amounts of refunds completed today, and its net the one less the other
+- Why: FR-026 and SC-005; figures that disagree with the list the organiser fulfils from cannot be trusted for the books.
+
+Test design: API · @acceptance @merch-on @local-sign-in · organiser token from the local sign-in · no data of its own · not mocked. Read the dashboard and the list back to back; another test that pays or refunds an order in between makes them differ, so retry once on a mismatch before failing. Parse the response with the regenerated Zod schema for `DashboardDto`.
+
+#### client should get a validation error for a custom period <case>
+
+- Covers: `#6022`
+- Oracle: the app's STC overlay (400 `urn:bjjeire:bad-request`). Not a calculation shared with the app.
+- Steps:
+  1. Given the merch shop is switched on (setup)
+  2. When a client signed in as the organiser asks for the dashboard with <case>
+- Expected results:
+  - Then the response is a bad-request problem document
+- Why: a period with no end, or one that ends before it starts, has no honest total.
+
+Test design: API · @acceptance @merch-on @local-sign-in · data-driven over `no dates` (`period=CUSTOM`), `only a from date` (`period=CUSTOM&from=2026-05-01`), `from after to` (`period=CUSTOM&from=2026-05-02&to=2026-05-01`) and `an unknown period` (`period=FOREVER`) · no data · not mocked. Assert with `expectProblem` (400, `ProblemType.BadRequest`), never the `detail` wording.
+
+#### client should be refused the sales dashboard without signing in
+
+- Covers: `#6025`
+- Oracle: the app spec (only the organiser sees the dashboard) and `urn:bjjeire:unauthorized`. Not a calculation shared with the app.
+- Steps:
+  1. Given the merch shop is switched on
+  2. When a client asks for today's dashboard without a token
+- Expected results:
+  - Then the response is an unauthorised problem document
+- Why: the dashboard holds the shop's takings; a route that answered without a token would publish them.
+
+Test design: API · @acceptance @merch-on · `GET /api/v1/order/admin/dashboard?period=TODAY` · no data · not mocked. Assert with `expectProblem` (401, `ProblemType.Unauthorized`). The app's `DashboardIT` owns the refusals by role (403 for an account holder or a reader).
+
+#### visitor should see the organiser sign-in when opening the dashboard without signing in
+
+- Covers: `#6025`
+- Oracle: the app spec (the shop admin is behind the organiser sign-in).
+- Steps:
+  1. Given the merch shop is switched on and nobody is signed in
+  2. When a visitor opens `/admin/shop?tab=dashboard`
+- Expected results:
+  - Then they are asked to sign in as the organiser
+  - And no sales figure or stock row is shown
+- Why: takings and stock are the organiser's alone.
+
+Test design: UI · @acceptance @merch-on · no data · not mocked. Assert that no request to `/api/v1/order/admin/dashboard` is made (`page.on('request')`).
+
 ### Basket limits, persistence and delivery contract (planned 2026-11-23, slice 3)
 
 Probed on the Docker stack with every flag on: `GET /api/v1/order/delivery` answers 200 with no token, body

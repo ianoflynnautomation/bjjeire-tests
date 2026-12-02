@@ -63,6 +63,37 @@ test.describe(
     );
 
     test(
+      'visitor should see the BJJ Éire logo at the top of each featured competition card',
+      {
+        tag: ['@acceptance', '@bjjeire-competitions-on'],
+        annotation: squash({ weight: 'low', status: 'work in progress', nature: 'functional', type: 'regression' }),
+      },
+      async ({ competitionsPage }) => {
+        await test.step('When a visitor opens Competitions', async () => {
+          await competitionsPage.goTo();
+        });
+
+        await test.step('Then each of the three seeded featured cards shows the BJJ Éire logo above its name', async () => {
+          for (const featured of SEEDED_FEATURED_COMPETITIONS) {
+            await competitionsPage.expectFeaturedLogoAboveName(featured.name);
+          }
+        });
+
+        await test.step('And the logo has loaded (it is not a broken image)', async () => {
+          for (const featured of SEEDED_FEATURED_COMPETITIONS) {
+            await competitionsPage.expectFeaturedLogoLoaded(featured.name);
+          }
+        });
+
+        await test.step("And the card's accessible name is still just the competition's name", async () => {
+          for (const featured of SEEDED_FEATURED_COMPETITIONS) {
+            await competitionsPage.expectFeaturedCardNamed(featured.name);
+          }
+        });
+      },
+    );
+
+    test(
       'visitor should see no featured section when no BJJ Éire competition is upcoming',
       {
         tag: ['@acceptance', '@bjjeire-competitions-on'],

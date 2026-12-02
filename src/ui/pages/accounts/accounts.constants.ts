@@ -147,12 +147,20 @@ export const ACCOUNT_ORDERS_TEST_IDS = {
 /** One order's page (`OrderPageTestIds` in the app's `merchDataTestIds.ts`). */
 export const ACCOUNT_ORDER_TEST_IDS = {
   root: 'order-page',
+  number: 'order-number',
+  notFound: 'order-not-found',
   status: 'order-status',
   line: 'order-line',
   items: 'order-items-total',
   delivery: 'order-delivery',
   total: 'order-total',
   address: 'order-address',
+} as const;
+
+/** The app's copy for an order the account cannot see (`bjjeire-java/specs/features/accounts.md`, line ~128). */
+export const ACCOUNT_ORDER_NOT_FOUND_COPY = {
+  message: 'This order is not in this account.',
+  otherEmail: 'Sign in with another email',
 } as const;
 
 /** The app's copy on the orders list (`config/content/merch.ts`, `merch.order`). */

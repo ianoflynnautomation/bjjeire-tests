@@ -167,6 +167,16 @@ export const SEEDED_FINISHED_COMPETITION = {
 } as const;
 
 /**
+ * The recorded podium of the Gi female adult blue -64 kg division, written out from the bjjeire-java seeder
+ * (gold, silver, bronze order), with each medallist's academy and affiliation.
+ */
+export const SEEDED_FINISHED_PODIUM = [
+  { medal: 'Gold', name: 'Aoife Ní Bhriain', academy: 'Liffey BJJ', affiliation: 'Atlantic Alliance' },
+  { medal: 'Silver', name: 'Róisín Doyle', academy: 'Corrib Grappling', affiliation: 'Atlantic Alliance' },
+  { medal: 'Bronze', name: 'Niamh Brennan', academy: 'Lee Valley Jiu-Jitsu', affiliation: 'Celtic Collective' },
+] as const;
+
+/**
  * The seeded finished competition's confirmed competitors in two divisions, written out from the seeder
  * (listed by display name, as the competitors endpoint returns them) with `academy · affiliation` as shown.
  */

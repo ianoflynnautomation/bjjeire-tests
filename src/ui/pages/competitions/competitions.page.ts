@@ -162,6 +162,39 @@ export class CompetitionsPage extends ListPage<CompetitionCard> {
     await expect(this.featuredCard(name).getByText(status, { exact: true })).toBeVisible();
   }
 
+  /** The card's logo sits above its name, found by test id because its alt text is empty on purpose. */
+  async expectFeaturedLogoAboveName(name: string): Promise<void> {
+    const card = this.featuredCard(name);
+    const logo = card.getByTestId(FEATURED_TEST_IDS.cardImage);
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute('src', /\/bjjeire-competition\.jpg$/);
+    const logoBox = await logo.boundingBox();
+    const nameBox = await card.getByRole('heading', { level: 3, name, exact: true }).boundingBox();
+    expect(logoBox, `logo box of ${name}`).not.toBeNull();
+    expect(nameBox, `name box of ${name}`).not.toBeNull();
+    expect(logoBox?.y, `logo of ${name} is above its name`).toBeLessThan(nameBox?.y ?? 0);
+  }
+
+  /** The logo has loaded: it is lazy, so it is scrolled into view, then `naturalWidth` is above 0. */
+  async expectFeaturedLogoLoaded(name: string): Promise<void> {
+    const logo = this.featuredCard(name).getByTestId(FEATURED_TEST_IDS.cardImage);
+    await logo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth), {
+        message: `logo of ${name} has loaded`,
+        timeout: TIMEOUTS.expect,
+      })
+      .toBeGreaterThan(0);
+  }
+
+  /** The card is named by its heading alone: the decorative logo adds nothing to its accessible name. */
+  async expectFeaturedCardNamed(name: string): Promise<void> {
+    const card = this.page.getByTestId(FEATURED_TEST_IDS.section).getByRole('article', { name, exact: true });
+    await expect(card).toBeVisible();
+    // The name comes from the heading (`aria-labelledby`), so the logo must add no name of its own.
+    await expect(card.getByTestId(FEATURED_TEST_IDS.cardImage)).toHaveAttribute('alt', '');
+  }
+
   private featuredCard(name: string): Locator {
     return this.featuredCards.filter({ has: this.page.getByRole('heading', { level: 3, name, exact: true }) });
   }

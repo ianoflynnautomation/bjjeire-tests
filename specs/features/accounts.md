@@ -1,11 +1,11 @@
 # Acceptance spec: Accounts
 
 **App spec**: `bjjeire-java/specs/features/accounts.md` (design record: `bjjeire-java/specs/004-accounts-order-history/spec.md`; decision: `bjjeire-java/docs/adr/0019-one-account-orders-read-through-it.md`)
-**Requirements**: `bjjeire/requirements` · accounts epic (`#7001`–`#7034`, provisional; listed as their slices ship: `#7001`–`#7004` with app slice 1, `#7006`–`#7011` with app slice 2). The scenarios moved from competitions keep their competitions issues: epic `&11` (`#5004`–`#5039`) and epic `&3` (`#3011`, `#3013`)
+**Requirements**: `bjjeire/requirements` · accounts epic (`#7001`–`#7034`, provisional; listed as their slices ship: `#7001`–`#7004` with app slice 1, `#7006`–`#7011` with app slice 2, `#7012` with slice 3). `#7016`–`#7018` (app slice 4, sign-in by email code) were deployed on the Docker stack on 2026-12-01 and their scenarios are implemented (`#7016` is below T6, see Rejected; `#7017` stays lower-tier or preview). The scenarios moved from competitions keep their competitions issues: epic `&11` (`#5004`–`#5039`) and epic `&3` (`#3011`, `#3013`)
 **Slice**: `tests/features/accounts/` · `src/ui/pages/accounts/` · `src/api/features/accounts/`
 **Seeded**: `tests/features/accounts/seeded.ts`
 **Agent seed**: `tests/agents/seed.spec.ts`
-**Status**: planned · **Reconciled**: 2026-11-30
+**Status**: planned · **Reconciled**: 2026-12-01
 
 One person has one BJJ Éire account, for BJJ Éire competitions and merch. It was a competitor account; the app's
 slice 1 made it the account, which is reachable while either feature is on and asks only for a name until the first
@@ -14,21 +14,26 @@ combination and the save rules; this suite proves the visitor sees the account, 
 
 ## Coverage
 
-| Criterion                        | Owned by                                                    |
-| -------------------------------- | ----------------------------------------------------------- |
-| `#7001`                          | App repo (routes, every flag combination); planned UI below |
-| `#7002`                          | App repo; planned UI below                                  |
-| `#7003`                          | App repo; planned UI below                                  |
-| `#7004`                          | App repo; planned UI below                                  |
-| `#7005`                          | Withdrawn 2026-11-29                                        |
-| `#7006`                          | App repo; planned UI below                                  |
-| `#7007`                          | App repo (API)                                              |
-| `#7008`                          | App repo; planned UI below                                  |
-| `#7009`                          | App repo; planned UI below                                  |
-| `#7010`                          | App repo (API)                                              |
-| `#7011`                          | App repo; planned UI below                                  |
-| `#7018`                          | App repo (T2 order mails, built with `#7011`); Held below   |
-| `#7012`–`#7017`, `#7021`–`#7034` | Not built; planned when their slices ship                   |
+| Criterion        | Owned by                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `#7001`          | App repo (routes, every flag combination); planned UI below                                                                     |
+| `#7002`          | App repo; planned UI below                                                                                                      |
+| `#7003`          | App repo; planned UI below                                                                                                      |
+| `#7004`          | App repo; planned UI below                                                                                                      |
+| `#7005`          | Withdrawn 2026-11-29                                                                                                            |
+| `#7006`          | App repo; planned UI below                                                                                                      |
+| `#7007`          | App repo (API)                                                                                                                  |
+| `#7008`          | App repo; planned UI below                                                                                                      |
+| `#7009`          | App repo; planned UI below                                                                                                      |
+| `#7010`          | App repo (API)                                                                                                                  |
+| `#7011`          | App repo; planned UI below                                                                                                      |
+| `#7012`          | App repo (API); planned UI below                                                                                                |
+| `#7013`          | App repo (API, and the notice in the SPA)                                                                                       |
+| `#7014`, `#7015` | App repo (API)                                                                                                                  |
+| `#7016`          | App repo (T4 `account-page.integration.test.tsx`) and the tenant preview check; no T6 block (see Rejected). Deployed 2026-12-01 |
+| `#7017`          | Preview only: the account tenant's codes (app `docs/account-operations.md`); tenant task T005 and app task T039 still open      |
+| `#7018`          | App repo (T2 order mails, T4 order page); UI implemented below; the mail itself Held below. Deployed on Docker 2026-12-01       |
+| `#7021`–`#7034`  | Not built; planned when their slices ship                                                                                       |
 
 ## Scenarios
 
@@ -55,8 +60,12 @@ combination and the save rules; this suite proves the visitor sees the account, 
 19. account holder should find no accessibility violations on the seeded order's page · `#7009`
 20. visitor should have their account saved with their name and be told competitor details come later when creating it · `#7003`
 21. account holder should be offered the divisions they may enter once they give their competitor details at their first sign-up · `#7004`
+22. account holder should see their order after signing in from its order link · `#7018`
+23. visitor should be asked to sign in and see no order details when opening an order link signed out · `#7018`
+24. account holder should be told an order is not in their account and offered another sign-in when opening another email's order link · `#7018`
+25. account holder should be asked to sign in again on the same order address when choosing to sign in with another email · `#7018`
 
-File layout (2026-11-30). `accounts.ui.acceptance.spec.ts` holds the entry, sign-in and sections: scenarios 1, 9 and 10 (9 has browser flags pinned, reads no environment flag and has no environment tag). `accounts-details.ui.acceptance.spec.ts` holds create, edit, delete and the empty medals: scenarios 2 to 5, 11 and 20. `accounts-sign-ups.ui.acceptance.spec.ts` holds the sign-ups: scenarios 7, 12 and 21. Scenarios 13 to 16 are in `accounts-orders.ui.acceptance.spec.ts` (merch only, no competitions tag). Scenarios 8, 18 and 19 are in `accounts.a11y.acceptance.spec.ts` (project `a11y`; 18 and 19 are merch only, no competitions tag, read-only shopper; moved from the planned competitions block "competitor should find no accessibility violations on the profile form"). Scenarios 6 and 17 (the seeded medallist, read-only) are in `accounts-medallist.ui.acceptance.spec.ts`. Scenarios 20 and 21 are new (split 2026-11-30 from 11 and 12, which keep their titles and now describe exactly what their steps read). Scenarios 7 and 12 moved from `accounts-details.ui`, and 11 from `accounts.ui`. Scenario 7 moved from the competitions scenario "competitor should see no sign-ups before signing up for a competition"; 6 from the planned competitions block "competitor should see their medals on their profile once results are recorded"; 5 from "competitor should see no medals and no competitions entered before any results"; 1 from "visitor should be offered competitor sign-in or registration when opening their account"; 3 from the competitions scenario of the same subject, "competitor should be saved with a gym from the directory as their academy"; 4 from "competitor should be able to sign up again with the same email after deleting their account"; 2 merges the two competitions scenarios "competitor should see their saved profile again after signing back in" and "competitor should be saved with an academy typed by hand when theirs is not listed".
+File layout (2026-11-30). `accounts.ui.acceptance.spec.ts` holds the entry, sign-in and sections: scenarios 1, 9 and 10 (9 has browser flags pinned, reads no environment flag and has no environment tag). `accounts-details.ui.acceptance.spec.ts` holds create, edit, delete and the empty medals: scenarios 2 to 5, 11 and 20. `accounts-sign-ups.ui.acceptance.spec.ts` holds the sign-ups: scenarios 7, 12 and 21. Scenarios 13 to 16 are in `accounts-orders.ui.acceptance.spec.ts` (merch only, no competitions tag). Scenarios 22 to 25 are also in `accounts-orders.ui.acceptance.spec.ts` (merch only, no competitions tag). Scenarios 8, 18 and 19 are in `accounts.a11y.acceptance.spec.ts` (project `a11y`; 18 and 19 are merch only, no competitions tag, read-only shopper; moved from the planned competitions block "competitor should find no accessibility violations on the profile form"). Scenarios 6 and 17 (the seeded medallist, read-only) are in `accounts-medallist.ui.acceptance.spec.ts`. Scenarios 20 and 21 are new (split 2026-11-30 from 11 and 12, which keep their titles and now describe exactly what their steps read). Scenarios 7 and 12 moved from `accounts-details.ui`, and 11 from `accounts.ui`. Scenario 7 moved from the competitions scenario "competitor should see no sign-ups before signing up for a competition"; 6 from the planned competitions block "competitor should see their medals on their profile once results are recorded"; 5 from "competitor should see no medals and no competitions entered before any results"; 1 from "visitor should be offered competitor sign-in or registration when opening their account"; 3 from the competitions scenario of the same subject, "competitor should be saved with a gym from the directory as their academy"; 4 from "competitor should be able to sign up again with the same email after deleting their account"; 2 merges the two competitions scenarios "competitor should see their saved profile again after signing back in" and "competitor should be saved with an academy typed by hand when theirs is not listed".
 
 ### API
 
@@ -101,8 +110,10 @@ Scenarios 1 to 4 are in `accounts.api.acceptance.spec.ts`. The app names the fai
   through the API and edits it in the UI.
 - **Seeded accounts.** `medallist@acceptance.bjjeire.test` has complete competitor details;
   `shopper@acceptance.bjjeire.test` (new in app slice 1) has a name and no competitor details, and owns one confirmed
-  order, `BJE-20260121-ACCNT1` (one Harp Rashguard, size M; €51.50 with delivery; seeded paid, app slice 2). Scenarios
-  that read it never change it.
+  order, `BJE-20260121-ACCNT1` (one Harp Rashguard, size M; €51.50 with delivery; seeded paid, app slice 2). Its email
+  also holds one confirmed guest order, `BJE-20260110-GUEST1` (two Harp Rashguards, size M; €96.50 with delivery;
+  placed 10 January 2026, before the account existed; no account link; app slice 3), which appears in the shopper's
+  Orders by the verified email. Scenarios that read them never change them.
 - **No order key.** The app's slice 2 removed `/shop/orders/:id`, `GET /api/v1/order/{id}` and `X-Order-Key`. Stripe
   returns to `/shop/checkout/complete?session_id=…`, and every order mail links to `/account/orders/{id}`.
 - **Renamed in the app, slice 1.** `/api/v1/competitor/me` is `/api/v1/account/me`, `/me/history` is
@@ -271,6 +282,98 @@ Test design: UI · @acceptance @local-sign-in @merch-on · seeded shopper and or
 - Why: the return page is reachable by anyone holding its address, so it must never show who bought what.
 
 Test design: UI · @acceptance @merch-on · a made-up `cs_test_…` session id · not mocked · creates nothing · the Given "the merch shop is switched on" reads the environment's real `Merch` flag from `/api/v1/featureflag` through the shared `featureSwitchedOnGiven`, which fails, naming `MERCH_FLAG`, when it is off, because the return page calls the API for the session and the API refuses it with merch off (that answer would not be "not found"). The paid and awaiting states, with "only the order number and payment state, no personal details" and "View your order", need a real Stripe session and are owned by the app's `checkout-complete-page.integration.test.tsx` and `AccountOrderIT` (see Rejected).
+
+### Guest orders by verified email (`#7012`, planned 2026-12-01, app slice 3)
+
+Behaviour: `bjjeire-java/specs/features/accounts.md` User Story 3 and `bjjeire-java/specs/stc/accounts/spec.md`. The
+local sign-in issues the email claim directly, so it counts as a verified email (ADR-0014). An unverified email, letter
+case and `+` tags, and a changed email are owned by the app's T2 `GuestOrderLinkIT` and T4
+`account-orders-page.integration.test.tsx`: the local sign-in cannot issue a token without an email or change one.
+
+#### account holder should see the guest order placed with their email before they had an account
+
+- Covers: `#7012`
+- Oracle: the seed file `seeder/data-test/orders/acceptance-orders.json` (`BJE-20260110-GUEST1`: no `accountId`, email `shopper@acceptance.bjjeire.test`, two Harp Rashguards size M, €96.50, confirmed, placed 10 January 2026) and `seeder/data-test/accounts/acceptance-shopper.json` (created 20 January 2026).
+- Steps:
+  1. Given an account holder signed in as `shopper@acceptance.bjjeire.test`
+  2. When the account holder opens Orders in their account
+- Expected results:
+  - Then order `BJE-20260110-GUEST1` is listed
+  - And it shows "Harp Rashguard, Size M × 2", €96.50 and "Confirmed"
+  - And opening it shows the order with its delivery address
+- Why: most shoppers buy as guests first; if their earlier orders are missing, the account's order history is empty for the people who want it most.
+
+Test design: UI · @acceptance @local-sign-in @merch-on · seeded shopper and seeded guest order · not mocked · default seed. Assert the seeded order is present, not its position: other runs may have placed orders for this account.
+
+### Sign-in by email code and order links (`#7016`, `#7018`, app slice 4, deployed on the Docker stack and implemented 2026-12-01)
+
+Behaviour: `bjjeire-java/specs/features/accounts.md` User Story 4 and `bjjeire-java/specs/stc/accounts/spec.md`. The
+email code is the account tenant's hosted page, which the local stack replaces with a typed email (ADR-0014): these
+scenarios run against the local sign-in, and the code itself (`#7017`, wrong, expired and reused codes) is a preview
+check in the app's `docs/account-operations.md`, not a test here. The order link is the address every order mail's
+"View your order" points to, `/account/orders/{id}`; reading the mail itself stays Held below.
+
+#### account holder should see their order after signing in from its order link
+
+- Covers: `#7018`
+- Oracle: the seed file `seeder/data-test/orders/acceptance-orders.json` (`BJE-20260121-ACCNT1`, id `acce77000000000000000001`, owned by `shopper@acceptance.bjjeire.test`).
+- Steps:
+  1. Given a visitor who is not signed in
+  2. When they open the order link of `BJE-20260121-ACCNT1`
+  3. And they sign in as `shopper@acceptance.bjjeire.test` from that page
+- Expected results:
+  - Then they are on the order's own address
+  - And order `BJE-20260121-ACCNT1` shows
+  - And the order reads "Confirmed"
+- Why: every order mail leads here; if signing in lost the address, the shopper would have to hunt for the order.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · seeded shopper's order `acce77000000000000000001` (read only) · not mocked · default seed. The seeded shopper is never written to (the `guardedShopper` guard stays). Start with no session (do not use `seedLocalSession`). The When step ends with a readiness wait that the sign-in has gone (the sign-in is no longer visible), so "on the order's own address" is checked after sign-in: the sign-in shows on the same route, so the URL alone proves nothing. The order showing and reading "Confirmed" are one `test.step` line each.
+
+#### visitor should be asked to sign in and see no order details when opening an order link signed out
+
+- Covers: `#7018`
+- Oracle: the app spec (`#7018`, `bjjeire-java/specs/stc/accounts/spec.md`): an order link opened signed out brings the sign-in first, before the order. The order is `BJE-20260121-ACCNT1`, id `acce77000000000000000001`.
+- Steps:
+  1. Given a visitor who is not signed in
+  2. When they open the order link of `BJE-20260121-ACCNT1`
+- Expected results:
+  - Then the sign-in is shown
+  - And no order number, item, total or address of the order is shown
+- Why: an order link forwarded or opened on a shared device must ask who is looking before it shows anyone's order.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · seeded shopper's order `acce77000000000000000001` (read only) · not mocked · default seed. No session and no sign-in step. Anchor the absence on the sign-in: wait for the sign-in to be visible, then assert the order number, items, total and address locators are not visible (web-first, never before the sign-in shows). Nothing is written, no fixture needed.
+
+#### account holder should be told an order is not in their account and offered another sign-in when opening another email's order link
+
+- Covers: `#7018`
+- Oracle: the app spec (`#7018`, `#7010`): an order not linked to the account reads "This order is not in this account", names the email signed in, and offers "Sign in with another email".
+- Steps:
+  1. Given an account holder signed in with a new email that has no orders
+  2. When they open the order link of `BJE-20260121-ACCNT1`
+- Expected results:
+  - Then the page says the order is not in this account
+  - And it names the email they are signed in with
+  - And it shows no number, item, total or address of the order
+  - And it offers "Sign in with another email"
+- Why: a shopper who signed in with the wrong email must learn which email they used and be offered a way to switch, without the page revealing anyone else's order.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · seeded shopper's order `acce77000000000000000001` (read only) · a `namedAccount` fixture (an `account` with a name saved) for the other-email holder (unique email per run, deleted afterwards) · not mocked · default seed. The seeded shopper is never written to. Offering is asserted visible, not clicked. "It names the email they are signed in with" asserts the email only, not the full sentence. The copy source is `bjjeire-java/specs/features/accounts.md` (line ~128, "You are signed in as <email>. …").
+
+#### account holder should be asked to sign in again on the same order address when choosing to sign in with another email
+
+- Covers: `#7018`
+- Oracle: the app spec (`bjjeire-java/specs/stc/accounts/spec.md`): "Sign in with another email" signs out and brings the sign-in back on the same address. The order is `BJE-20260121-ACCNT1`, id `acce77000000000000000001`.
+- Steps:
+  1. Given an account holder signed in with a new email that has no orders
+  2. And they have opened the order link of `BJE-20260121-ACCNT1` and been told it is not in their account
+  3. When they choose "Sign in with another email"
+  4. And they open the order link of `BJE-20260121-ACCNT1` again
+- Expected results:
+  - Then the sign-in is shown
+  - And they are on the order's own address
+- Why: a shopper who picked the wrong email must be signed out by the choice, or opening the order link again would still put them in the wrong account.
+
+Test design: UI · @acceptance @merch-on @local-sign-in · seeded shopper's order `acce77000000000000000001` (read only) · a `namedAccount` fixture (an `account` with a name saved) for the other-email holder (unique email per run, deleted afterwards) · not mocked · default seed. The seeded shopper is never written to. Step 4 is a full reload of the order's address in the same page. `seedLocalSession` has a once-only marker, so the reload does not re-seed the session. If the session survived the choice, the reload would show "not in this account" and the first Then would fail; the sign-in shown is the proof the choice ended the session (the app spec, `bjjeire-java/specs/features/accounts.md` ~line 128, says it signs out and clears everything cached for the account). Assert the sign-in visible first, then the URL.
 
 ### Details and accessibility of the account (planned 2026-11-30, app slices 1 and 2)
 
@@ -516,7 +619,9 @@ Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<r
 - **account holder should place an order signed in and see it in Orders, owned by their account** (`#7007`): paying at Stripe stays out of reach of the suite (`shop.md` § Held). T2 `AccountOrderIT` owns the rule.
 - **account holder should be offered Return to payment for an unpaid order** (`#7008`): needs a seeded order awaiting payment inside its hold. Gap for the app seeder; the hold is a clock, so the seeded order would expire. T2 `AccountOrderIT` and T4 `account-orders-page.integration.test.tsx` own it.
 - **account holder should see a dispatched order's tracking reference and a refund** (`#7009`): the only seeded order is confirmed and paid. Gap for the app seeder: a dispatched order with a tracking reference and a refunded order. Until then T2 `AccountOrderIT` and T4 `account-orders-page.integration.test.tsx` own it.
-- **account holder should see an order mail link open the order** (`#7018`): needs a confirmed order and Mailpit. T2 `AccountOrderIT`, `OrderWebhookIT` and `OrderAdminIT` own the links.
+- **account holder should see an order mail link open the order** (`#7018`): needs a confirmed order and Mailpit. T2 `AccountOrderIT`, `OrderWebhookIT` and `OrderAdminIT` own the links. What the link opens is planned above (app slice 4).
+- **Product decision for the user: should the academy picker show a gym's county?** (mutation audit 2026-12-01, `specs/mutation/2026-12-01-accounts.md`) The picker shows only the gym name, so two directory gyms with the same name in different counties look identical. The product spec (competitions BE2, "Academy") says only that the picker "searches every directory gym by name"; it does not say what an option shows. The app session recommends yes: Irish gyms often share names across counties and the directory already stores the county (confirmed 2026-12-01: `Gym.county` in `src/bjjeire-api/.../gym/Gym.java`, `GymDto.county` is `@NotNull`, and the gym list route takes a `county` filter). No data change is needed, so what remains is an app `/spec` decision on showing the county on the option, and two seeded gyms with the same name in different counties (gap for the app seeder). No scenario until decided. To test it, a T6 block would pick one of two same-named gyms by county.
+- **Re-checked 2026-12-01, blockers unchanged.** `seeder/data-test/orders/acceptance-orders.json` holds two orders, both CONFIRMED and PAID with no refund (`BJE-20260121-ACCNT1`, `BJE-20260110-GUEST1`): no awaiting-payment, dispatched or refunded order exists, so the `#7008` return to payment and `#7009` tracking and refund blocks stay Held. The app's user stories 5 to 7 (`#7021`–`#7034`) are still not built.
 
 ## Rejected
 
@@ -524,6 +629,7 @@ Recommendations for `bjjeire-java`; none is a test here.
 
 - One account entry only while competitions or merch is on, and no entry, no page and 404 on every account route while both are off · T2 · #7001 · `BjjEireCompetitionFeatureOffIT`, `AccountFeatureGateFilterTest` · Why not T6: every flag combination is a matrix; the stack the suite reaches has both on and the flags are pinned in the browser
 - Sign-ups only with competitions, Orders only with merch, and the hidden section's address redirecting · T4 · #7002 · `app-routes.integration.test.tsx`, `account-page.integration.test.tsx` · Why not T6: needs flags off; the sections journey is already one block
+- No password field and no "forgot password" or reset link when signing in to the account, with sign-in by email and code only · T4 + preview · #7016 · `src/bjjeire-app/src/pages/__tests__/account-page.integration.test.tsx` ("given a signed-out visitor, when they open their account, then the sign-in explains the email code and never asks for a password", asserts no `input[type="password"]`); the account tenant's hosted page by the preview check in `docs/account-operations.md` · Why not T6: the suite reaches only the local sign-in, a typed email form that never had a password, so the scenario could not fail for the real hosted sign-in, which is the account tenant's page. Planned 2026-12-01 and withdrawn before it was committed
 - Page title "My account | BJJ Éire", sign-in text "Sign in to your account" and the delete warning wording · T4 · #7002 · `account-page.integration.test.tsx` · Why not T6: wording of static copy, no visitor journey the sections block does not already see
 - Names required, at most 60 characters and stored trimmed · T1/T2 · #7003 · `SaveAccountCommandTest`, `AccountIT` · Why not T6: field validation values
 - A save without competitor details keeps the stored ones, and `profileComplete` reads the competitor details · T2 · #7004 · `AccountIT` · Why not T6: an API rule the visitor cannot see
@@ -538,6 +644,10 @@ Recommendations for `bjjeire-java`; none is a test here.
 - An unsaved account's first read: not complete, shows the sign-in email, has no name, and reading it creates nothing (competitions "competitor should get an empty incomplete profile with their sign-in email before saving one", `competitions-profile.api.acceptance.spec.ts`, removed 2026-11-30) · T2 · #5007 · `AccountIT` · Why not T6: a status and a body shape the visitor cannot tell from the create form, which the `#7003` block already opens for a fresh email
 - The organiser-only routes the account-token check leaves out: a new event, competition and store (`POST`), a deletion of a gym, event and competition, a new competition, a competition cancellation and a team-name merge (rows of the removed competitions scenarios "…changing a directory section with a competitor token…" and "…the organiser competition routes with a competitor token…") · T2 · #5037, #5004, #3013 · `WriteAuthorizationIT` and the organiser routes' integration tests · Why not T6: the same rule on more routes; `WriteAuthorizationIT` owns the catch-all write rule per collection, and the block keeps one write, one delete and the two organiser reads
 
+- The academy picker lists each directory gym once (a duplicate gives two identical options and a React key clash) · T4 · #5008 · `profile-page.integration.test.tsx` · Why not T6: a list-shape rule that a mocked multi-page response proves exactly; the mutation audit 2026-12-01 found the four list-shape mutants (`drop-first`, `drop-last`, `duplicate-first`, `reverse`) survive. Covered at T4 (checked 2026-12-01): "given a gym directory over several pages, when the competitor searches, then every matching gym is offered exactly once" in `src/bjjeire-app/src/pages/__tests__/profile-page.integration.test.tsx`; the `#5008` T4 row of `specs/stc/competitions/traceability.md` names it and `getAllDirectoryGyms`. It is on the app branch `004-accounts-orders-us4`, uncommitted and not merged. The "pages 1, 2 and 3 each requested" part of the test body was not read here
+- The "sign-in did not confirm your email" notice on Orders for a token with no email claim · T4/T2 · #7013 · UI: `account-orders-page.integration.test.tsx` ("Account orders and the verified email (#7013)"); API: `GuestOrderLinkIT` (`shouldListOnlyOwnedOrdersAndSayTheEmailIsUnverifiedWhenTheTokenHasNoEmail`), not `AccountOrderIT` · Covered in the app repo · Why not T6: the local sign-in always issues the email claim, so the state is unreachable without a mock
+- Whether an inactive gym can be an academy (resolved 2026-12-01: no) · T2 · #5008 · `AccountIT.shouldRefuseAGymThatIsNotPublicInTheDirectory` (a gym that is not public is refused), `AccountIT.shouldKeepAChosenGymThatHasSinceLeftTheDirectory` (a gym chosen while active stays on the profile after it leaves the directory) · Why not T6: the refusal is an API rule. The picker lists only the public directory (the gym list API returns active gyms only), so "the picker never offers an inactive gym" is visitor-visible, but proving it needs a seeded inactive gym, which is a gap for the app seeder, and it is the same gym-list rule the app already owns. Not worth a block until such a gym is seeded for another reason. The living spec now says it (checked 2026-12-01): `bjjeire-java/specs/features/competitions.md` (BE2, "Academy") reads "Only gyms the public directory shows, the active ones, can be chosen: the API refuses any other gym id. A gym chosen while active stays on the profile if it later leaves the directory", and "each gym offered once however many pages the directory takes". On the app branch `004-accounts-orders-us4`, uncommitted
+
 ## Findings
 
 - **Product spec stale.** `bjjeire-java/specs/features/accounts.md` § Sections says "In this release Orders says 'Your merch orders will appear here.'; the list comes with User Story 2". User Story 2 is shipped, and the list is the orders list. Expected the Sections text to describe the orders list; the empty text applies only to an account with no orders. Not encoded.
@@ -547,4 +657,8 @@ Recommendations for `bjjeire-java`; none is a test here.
 - **The competitions scenario "visitor should see no account entry when BJJ Éire competitions are switched off" contradicted the either-flag rule.** Its title says no account entry when BJJ Éire competitions are off, but with `Merch` on the entry exists. It passed only because the browser's default pin has `Merch` off. Its replacement is in `competitions.md` (see its Planned section and the note on UI 34): worded for both flags off, with both pinned in the test.
 - **Account sign-in copy contradicts the delete-and-return rule.** The app's `errors.signedOut` (`config/content/account.ts`) says "If you deleted your account, it cannot be used again.", while the app spec says signing in again with the same email starts a new account (`#5012`). The sentence is shown only to a stale session, so the two can both hold, but a visitor who reads it may stop trying. Expected: copy that does not say the account cannot be used again. Not encoded; the re-create block asserts the working path.
 - **Moved (2026-11-30).** The competitions scenario "client should be refused the competitor routes without a token when requesting <route>" refused `/api/v1/account/me` (read, save, delete) and `/me/competitions`, which are account routes, beside `/api/v1/registration/me`, a sign-up route. The four account rows are now API scenario 4 here; the competitions scenario keeps the registration row and is retitled "…the registration routes…".
+- **US4 status corrected (2026-12-01).** The earlier reconciliation read "stories 1 to 4 shipped" from `bjjeire-java/specs/features/accounts.md`, whose Status says shipped, while the Docker stack still ran the older build. US4 (`#7016`, `#7018` built, `#7017` preview only) was then deployed on the Docker stack on 2026-12-01 and the suite stayed green (548 acceptance, 184 API, 40 a11y). App task T039 (the tenant's email-code flow, T005) is open.
+- **US4 criteria (from the app spec and `specs/stc/accounts/`).** `#7016`: sign in by email and a code, an account created for a new address which then asks for a name, no password anywhere (FR-009, FR-007). `#7017`: wrong, expired (10 minutes) or reused codes refused, wrong codes slowed; the account tenant's, checked in preview only. `#7018`: every order mail's "View your order" opens `/account/orders/{id}`; signed out it shows sign-in first and then the order on the same address; signed in with another email it says the order is not in this account and offers "Sign in with another email". Nothing is added to or changed in the criteria of US1 to US3.
+- **Local sign-in is unchanged after the US4 deploy (read 2026-12-01).** US4 was deployed on the Docker stack on 2026-12-01, the suite stayed green (548 acceptance, 184 API, 40 a11y), and local sign-in was unchanged. In the app working tree, `LocalSignInController` still serves `POST /api/v1/local-sign-in` (organiser, no body) and `POST /api/v1/local-sign-in/account` (`{email}`), on `ApiRoutes.LOCAL_SIGN_IN` and `LOCAL_ACCOUNT_SIGN_IN`. `src/lib/account-auth.ts` still keys the session `bjjeire.localCompetitorSession` (`{accessToken, expiresAt}`) and posts to `…/local-sign-in/account`. The app spec says the local sign-in "takes a typed email and no code". The account sign-in page keeps the heading "Sign in to your account" and the button "Sign in or create an account" (`account-sign-in-gate.tsx`, `config/content/account.ts`). What changed: the non-local message now describes the email code, while the local stack shows the separate "Local development: sign in by typing any email address…" message; the order page gains "This order is not in this account…" with "Sign in with another email" (`config/content/merch.ts`), which signs out through the same `session.signOut`, and the app clears cached account data on sign-out. The `src/api/support/local-sign-in.ts` helpers, the `account` and `organiser` fixtures, `seedLocalSession` and the existing accounts, competitions and admin specs need no change. I could not read a git diff, so "unchanged" is the working tree against the suite's current use, not against the last commit.
+- **US4 at T6.** US4 was deployed on the Docker stack on 2026-12-01 and its scenarios are implemented: scenarios 22 to 25, the four `#7018` blocks (sign-in from an order link then the order, the signed-out order link, the other-email order link, and the switch, which proves the sign-out by reopening the order link). The no-password block (`#7016`) was removed as below T6 (see Rejected). Not T6: the code checks (`#7017`), the account-creation-from-first-sign-in step beyond the existing `#7003` blocks, and mail content.
 - **Browser exploration not done.** The planner MCP browser pins flags off, so no signed-in page was reachable. The 2026-11-30 plan comes from the app source (`ProfilePage.tsx`, `profile-form.tsx`, `competitor-details-step.tsx`, `SignUpPage.tsx`, `config/content/account.ts`), the product spec and the specs. Selectors, copy and the `competitorDetails` problem path were confirmed when the blocks were generated.

@@ -128,9 +128,137 @@ test.describe('Accounts Orders UI acceptance', { tag: ['@accounts', '@ui', '@des
     },
   );
 
+  test(
+    "account holder should be told an order is not in their account and offered another sign-in when opening another email's order link",
+    {
+      tag: ['@acceptance', '@merch-on', '@local-sign-in'],
+      annotation: squash({ weight: 'high', status: 'work in progress', nature: 'functional', type: 'regression' }),
+    },
+    async ({ namedAccount, accountSignInPage, accountOrderPage }) => {
+      await test.step('Given an account holder signed in with a new email that has no orders', async () => {
+        givenMerchSwitchedOn();
+        await accountSignInPage.startSignedIn(namedAccount.session);
+      });
+
+      await test.step('When they open the order link of `BJE-20260121-ACCNT1`', async () => {
+        await accountOrderPage.goToNotInAccount(SEEDED_ORDER_SHOPPER.id);
+      });
+
+      await test.step('Then the page says the order is not in this account', async () => {
+        await accountOrderPage.expectNotInThisAccount();
+      });
+
+      await test.step('And it names the email they are signed in with', async () => {
+        await accountOrderPage.expectNamesEmail(namedAccount.email);
+      });
+
+      await test.step('And it shows no number, item, total or address of the order', async () => {
+        await accountOrderPage.expectNoOrderDetailsBesideMessage();
+      });
+
+      await test.step('And it offers "Sign in with another email"', async () => {
+        await accountOrderPage.expectOffersAnotherEmail();
+      });
+    },
+  );
+
+  test(
+    'account holder should be asked to sign in again on the same order address when choosing to sign in with another email',
+    {
+      tag: ['@acceptance', '@merch-on', '@local-sign-in'],
+      annotation: squash({ weight: 'high', status: 'work in progress', nature: 'functional', type: 'regression' }),
+    },
+    async ({ namedAccount, accountSignInPage, accountOrderPage }) => {
+      await test.step('Given an account holder signed in with a new email that has no orders', async () => {
+        givenMerchSwitchedOn();
+        await accountSignInPage.startSignedIn(namedAccount.session);
+      });
+
+      await test.step('And they have opened the order link of `BJE-20260121-ACCNT1` and been told it is not in their account', async () => {
+        await accountOrderPage.goToNotInAccount(SEEDED_ORDER_SHOPPER.id);
+      });
+
+      await test.step('When they choose "Sign in with another email"', async () => {
+        await accountOrderPage.chooseAnotherEmail();
+      });
+
+      await test.step('And they open the order link of `BJE-20260121-ACCNT1` again', async () => {
+        await accountOrderPage.reopen(SEEDED_ORDER_SHOPPER.id);
+      });
+
+      await test.step('Then the sign-in is shown', async () => {
+        await accountSignInPage.expectAskedToSignIn();
+      });
+
+      await test.step("And they are on the order's own address", async () => {
+        await accountOrderPage.expectOnOrderAddress(SEEDED_ORDER_SHOPPER.id);
+      });
+    },
+  );
+
   test.describe('with a signed-out visitor', () => {
     // True by construction: no stored sign-in, so the page holds no account whatever the environment.
     test.use({ storageState: { cookies: [], origins: [] } });
+
+    test(
+      'account holder should see their order after signing in from its order link',
+      {
+        tag: ['@acceptance', '@merch-on', '@local-sign-in'],
+        annotation: squash({ weight: 'high', status: 'work in progress', nature: 'functional', type: 'regression' }),
+      },
+      async ({ guardedShopper, accountSignInPage, accountOrderPage }) => {
+        await test.step('Given a visitor who is not signed in', () => {
+          // The guard aborts any save or delete of the seeded shopper and any order POST, and fails in teardown.
+          givenMerchSwitchedOn();
+        });
+
+        await test.step('When they open the order link of `BJE-20260121-ACCNT1`', async () => {
+          await accountOrderPage.goToSignedOut(SEEDED_ORDER_SHOPPER.id);
+        });
+
+        await test.step('And they sign in as `shopper@acceptance.bjjeire.test` from that page', async () => {
+          await accountSignInPage.signInWithEmail(guardedShopper);
+          await accountSignInPage.waitUntilSignedIn();
+        });
+
+        await test.step("Then they are on the order's own address", async () => {
+          await accountOrderPage.expectOnOrderAddress(SEEDED_ORDER_SHOPPER.id);
+        });
+
+        await test.step('And order `BJE-20260121-ACCNT1` shows', async () => {
+          await accountOrderPage.expectNumber(SEEDED_ORDER_SHOPPER.number);
+        });
+
+        await test.step('And the order reads "Confirmed"', async () => {
+          await accountOrderPage.expectStatus('Confirmed');
+        });
+      },
+    );
+
+    test(
+      'visitor should be asked to sign in and see no order details when opening an order link signed out',
+      {
+        tag: ['@acceptance', '@merch-on', '@local-sign-in'],
+        annotation: squash({ weight: 'high', status: 'work in progress', nature: 'functional', type: 'regression' }),
+      },
+      async ({ accountSignInPage, accountOrderPage }) => {
+        await test.step('Given a visitor who is not signed in', () => {
+          givenMerchSwitchedOn();
+        });
+
+        await test.step('When they open the order link of `BJE-20260121-ACCNT1`', async () => {
+          await accountOrderPage.goToSignedOut(SEEDED_ORDER_SHOPPER.id);
+        });
+
+        await test.step('Then the sign-in is shown', async () => {
+          await accountSignInPage.expectAskedToSignIn();
+        });
+
+        await test.step('And no order number, item, total or address of the order is shown', async () => {
+          await accountOrderPage.expectNoOrderDetailsBesideSignIn();
+        });
+      },
+    );
 
     test(
       'visitor should be told a checkout was not found and see no order details when Stripe returns with an unknown session',

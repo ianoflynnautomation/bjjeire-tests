@@ -153,15 +153,92 @@ export class BjjEireCompetitionPage {
     await expect(this.podium(division).getByTestId(IDS.leaderboardGold)).toContainText(gold);
   }
 
+  /** The division's podium lists exactly these medallists, in this order, one medal row each. */
+  async expectPodiumMedallists(
+    division: string,
+    medallists: readonly { medal: 'Gold' | 'Silver' | 'Bronze'; name: string }[],
+  ): Promise<void> {
+    const rows = this.podium(division).getByRole('listitem');
+    await expect(rows).toHaveCount(medallists.length);
+    for (const [index, { medal, name }] of medallists.entries()) {
+      await expect(rows.nth(index)).toContainText(medal);
+      await expect(rows.nth(index)).toContainText(name);
+    }
+  }
+
+  /** Each medallist's row reads exactly `medal name academy · affiliation`: nothing else is shown. */
+  async expectPodiumRowsShowOnlyPublicDetails(
+    division: string,
+    medallists: readonly { medal: string; name: string; academy: string; affiliation: string }[],
+  ): Promise<void> {
+    const rows = this.podium(division).getByRole('listitem');
+    for (const [index, { medal, name, academy, affiliation }] of medallists.entries()) {
+      await expect(rows.nth(index)).toHaveText(
+        new RegExp(
+          `^${escapeRegExp(medal)}\\s*${escapeRegExp(name)}\\s*${escapeRegExp(academy)} · ${escapeRegExp(affiliation)}$`,
+        ),
+      );
+    }
+  }
+
   /** The "No results yet" message is absent from the Results section. */
   async expectNoEmptyResultsMessage(): Promise<void> {
     await expect(this.page.getByTestId(IDS.leaderboard).getByTestId(IDS.leaderboardEmpty)).toHaveCount(0);
+  }
+
+  /** The Results section says results will appear as divisions finish. */
+  async expectResultsToFollow(): Promise<void> {
+    await expect(this.page.getByTestId(IDS.leaderboard).getByTestId(IDS.leaderboardEmpty)).toHaveText(
+      BJJEIRE_COMPETITION_COPY.resultsEmpty,
+    );
+  }
+
+  /** The Results section holds no podium, no ranking row and no winners block. */
+  async expectNoPodiumRankingOrWinners(): Promise<void> {
+    const leaderboard = this.page.getByTestId(IDS.leaderboard);
+    await expect(
+      leaderboard
+        .getByTestId(IDS.leaderboardPodium)
+        .or(leaderboard.getByTestId(IDS.leaderboardRankingRow))
+        .or(leaderboard.getByTestId(IDS.leaderboardWinners)),
+    ).toHaveCount(0);
+  }
+
+  /** The ranking table's rows read `rank name points`, in this order and no others. */
+  private async expectRanking(
+    testId: string,
+    standings: readonly { rank: number; name: string; points: number }[],
+  ): Promise<void> {
+    const rows = this.page.getByTestId(IDS.leaderboard).getByTestId(testId).getByTestId(IDS.leaderboardRankingRow);
+    await expect(rows).toHaveCount(standings.length);
+    for (const [index, { rank, name, points }] of standings.entries()) {
+      const cells = rows.nth(index).getByRole('cell');
+      await expect(cells.nth(0)).toHaveText(String(rank));
+      await expect(rows.nth(index).getByRole('rowheader')).toHaveText(name);
+      await expect(cells.nth(1)).toHaveText(String(points));
+    }
+  }
+
+  /** The academy ranking lists exactly these academies with their points, in this order. */
+  async expectAcademyRanking(standings: readonly { rank: number; name: string; points: number }[]): Promise<void> {
+    await this.expectRanking(IDS.leaderboardAcademyRanking, standings);
+  }
+
+  /** The affiliation ranking lists exactly these affiliations with their points, in this order. */
+  async expectAffiliationRanking(standings: readonly { rank: number; name: string; points: number }[]): Promise<void> {
+    await this.expectRanking(IDS.leaderboardAffiliationRanking, standings);
   }
 
   /** The division's podium carries the note that it adds no team points (fewer than two competitors). */
   async expectPodiumNote(division: string, note: string): Promise<void> {
     const noPoints = this.podium(division).getByTestId(IDS.leaderboardNoPoints);
     await expect(noPoints).toHaveText(note);
+  }
+
+  /** The winners block shows the winning academy, then the winning affiliation, and nothing else. */
+  async expectWinners(winners: { academies: readonly string[]; affiliations: readonly string[] }): Promise<void> {
+    const values = this.page.getByTestId(IDS.leaderboard).getByTestId(IDS.leaderboardWinners).locator('dd');
+    await expect(values).toHaveText([winners.academies.join(', '), winners.affiliations.join(', ')]);
   }
 
   /** One division's block in the Competitors section, found by its level 3 heading. */

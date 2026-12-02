@@ -39,6 +39,7 @@ export const FEATURED_TEST_IDS = {
   section: 'bjjeire-competitions-featured',
   list: 'bjjeire-competitions-featured-list',
   card: 'bjjeire-competitions-featured-card',
+  cardImage: 'bjjeire-competition-card-image',
 } as const;
 
 export const FEATURED_COPY = {
@@ -55,6 +56,7 @@ export const BJJEIRE_COMPETITION_COPY = {
   competitorsTitle: 'Competitors',
   windowSeparator: 'to',
   signUp: 'Sign up',
+  resultsEmpty: 'No results yet. Results will appear here as divisions finish.',
 } as const;
 
 /** `9 November 2026, 16:37 to 16 December 2026, 16:37 (Irish time)`: the seed rolls the dates, so the shape is asserted. */
@@ -80,8 +82,14 @@ export const BJJEIRE_COMPETITION_TEST_IDS = {
   leaderboard: 'bjjeire-competition-leaderboard',
   leaderboardPodium: 'bjjeire-competition-leaderboard-podium',
   leaderboardGold: 'bjjeire-competition-leaderboard-gold',
+  leaderboardSilver: 'bjjeire-competition-leaderboard-silver',
+  leaderboardBronze: 'bjjeire-competition-leaderboard-bronze',
   leaderboardEmpty: 'bjjeire-competition-leaderboard-empty',
   leaderboardNoPoints: 'bjjeire-competition-leaderboard-no-points',
+  leaderboardAcademyRanking: 'bjjeire-competition-leaderboard-academy-ranking',
+  leaderboardAffiliationRanking: 'bjjeire-competition-leaderboard-affiliation-ranking',
+  leaderboardRankingRow: 'bjjeire-competition-leaderboard-ranking-row',
+  leaderboardWinners: 'bjjeire-competition-leaderboard-winners',
   competitors: 'bjjeire-competition-competitors',
   competitorsDivision: 'bjjeire-competition-competitors-division',
   competitorsRow: 'bjjeire-competition-competitors-row',
@@ -131,4 +139,16 @@ export const SIGN_UP_PAGE_TEST_IDS = {
 export const SIGN_UP_PAGE_COPY = {
   headingPrefix: 'Sign up for',
   underEighteen: 'You must be 18 or over on the competition day to compete in this competition.',
+} as const;
+
+/** Where the signed-in competitor's own pages live (the account area), and the roots that show them mounted. */
+/** What each competitor page shows once its own data has loaded (it shows a loading state or a bare shell first). */
+export const COMPETITOR_PAGE_LOADED_TEST_IDS = {
+  mySignUps: ['my-sign-ups-empty', 'my-sign-ups-table'],
+  profile: ['competitor-history-empty', 'competitor-history-gold'],
+} as const;
+
+export const COMPETITOR_PAGES = {
+  mySignUps: { path: '/account/signups', rootTestId: 'my-sign-ups-page' },
+  profile: { path: '/account/profile', rootTestId: 'competitor-profile-page' },
 } as const;
