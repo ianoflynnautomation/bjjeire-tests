@@ -105,7 +105,7 @@ test.describe(
               givenSwitchedOn();
             });
 
-            await test.step('And a competitor has signed in with a new email and saved a complete profile', async () => {
+            await test.step('And a competitor has signed in with a new account that has competitor details', async () => {
               await competitorSignInPage.startSignedIn(competitor.session);
             });
 

@@ -153,7 +153,7 @@ test.describe(
               return read;
             });
 
-          await test.step('And a competitor has signed in with a new email and saved a complete profile', () =>
+          await test.step('And a competitor has signed in with a new account that has competitor details', () =>
             expectProfileSaved(request, competitor, NO_DIVISION_PROFILE));
 
           const eligible = await test.step(`When the competitor asks which divisions they may enter in ${slug}`, () =>
@@ -200,7 +200,7 @@ test.describe(
             return getBjjEireCompetitionBySlug(request, bjjEireCompetitionSchema, SEEDED_BJJEIRE_CLOSED.slug);
           });
 
-          await test.step('And a competitor has signed in with a new email and saved a complete profile', () =>
+          await test.step('And a competitor has signed in with a new account that has competitor details', () =>
             expectProfileSaved(request, competitor, NO_DIVISION_PROFILE));
 
           const response = await test.step(`When the competitor signs up for ${label}`, () =>

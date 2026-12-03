@@ -67,7 +67,7 @@ test.describe(
             givenSwitchedOn();
           });
 
-          await test.step('And a competitor has signed in with a new email and saved a profile that makes them 17 on the competition day', async () => {
+          await test.step('And a competitor has signed in with a new account whose competitor details make them 17 on the competition day', async () => {
             await competitorSignInPage.startSignedIn(competitor.session);
           });
 
@@ -109,7 +109,7 @@ test.describe(
             givenSwitchedOn();
           });
 
-          await test.step('And a competitor has signed in with a new email and saved a profile that makes them 18 on the competition day', async () => {
+          await test.step('And a competitor has signed in with a new account whose competitor details make them 18 on the competition day', async () => {
             await competitorSignInPage.startSignedIn(competitor.session);
           });
 
@@ -145,7 +145,7 @@ test.describe(
           });
 
           // The fixture's session is seeded before the page loads, so sign-in is not what this scenario is about.
-          await test.step('And a competitor has signed in with a new email and saved a complete profile as a male blue belt aged 35 on the competition day', async () => {
+          await test.step('And a competitor has signed in with a new account whose competitor details are a male blue belt aged 35 on the competition day', async () => {
             await competitorSignInPage.startSignedIn(competitor.session);
           });
 
@@ -196,7 +196,7 @@ test.describe(
             await competitorSignInPage.expectAskedToSignIn();
           });
 
-          await test.step('And the visitor signs in as a competitor with a complete profile', async () => {
+          await test.step('And the visitor signs in with an account that has competitor details', async () => {
             await competitorSignInPage.signInWithEmail(competitor.email);
           });
 
@@ -231,13 +231,13 @@ test.describe(
         async ({ competitor, competitionCopyPage, competitionsPage, bjjEireCompetitionPage, competitorSignInPage }) => {
           const seen: PageCopy[] = [];
 
-          await test.step('Given a signed-in competitor with a complete profile', async () => {
+          await test.step('Given a competitor signed in with an account that has competitor details', async () => {
             givenSwitchedOn();
             await competitorSignInPage.startSignedIn(competitor.session);
           });
 
           // Nothing on the sign-up page is submitted: a sign-up takes a seeded place for good.
-          await test.step('When the competitor opens Competitions, the featured `acceptance-open` page, its sign-up page, My sign-ups and their profile', async () => {
+          await test.step('When the competitor opens Competitions, the featured `acceptance-open` page, its sign-up page, My sign-ups and their account', async () => {
             await competitionsPage.goTo();
             seen.push(...(await competitionCopyPage.readCompetitions()));
             await competitionsPage.openFeaturedCompetition(openCard.name);

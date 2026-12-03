@@ -803,7 +803,9 @@ Test design: UI · @acceptance @merch-on @local-sign-in · creates its own produ
 
 _Withdrawn 2026-11-29 (`#6011`): the order link and its key were removed by the app's ADR-0019. An order is read
 only in the account it is linked to; the replacing scenarios are in [accounts.md](accounts.md) (`#7008`–`#7011`). The
-block above it is kept as this note so no planner proposes it again._
+block above it is kept as this note so no planner proposes it again. Re-checked 2026-12-03 (app task T062): no
+scenario in this file reads an order through a key, and the mail's "View your order" link, now `/account/orders/{id}`,
+is covered by the `#7018` order-link blocks in [accounts.md](accounts.md). The `#6011` id stays withdrawn._
 
 #### visitor should see no basket while merch is switched off
 

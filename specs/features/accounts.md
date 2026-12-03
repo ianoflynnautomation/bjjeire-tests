@@ -1,11 +1,11 @@
 # Acceptance spec: Accounts
 
 **App spec**: `bjjeire-java/specs/features/accounts.md` (design record: `bjjeire-java/specs/004-accounts-order-history/spec.md`; decision: `bjjeire-java/docs/adr/0019-one-account-orders-read-through-it.md`)
-**Requirements**: `bjjeire/requirements` · accounts epic (`#7001`–`#7034`, provisional; listed as their slices ship: `#7001`–`#7004` with app slice 1, `#7006`–`#7011` with app slice 2, `#7012` with slice 3). `#7016`–`#7018` (app slice 4, sign-in by email code) were deployed on the Docker stack on 2026-12-01 and their scenarios are implemented (`#7016` is below T6, see Rejected; `#7017` stays lower-tier or preview). The scenarios moved from competitions keep their competitions issues: epic `&11` (`#5004`–`#5039`) and epic `&3` (`#3011`, `#3013`)
+**Requirements**: `bjjeire/requirements` · accounts epic (`#7001`–`#7034`, provisional; listed as their slices ship: `#7001`–`#7004` with app slice 1, `#7006`–`#7011` with app slice 2, `#7012` with slice 3, `#7021`–`#7027`, `#7033`, `#7034` with slice 5, `#7028`, `#7029` with slice 6, `#7030`–`#7032` with slice 7; every slice is built in the app as of 2026-12-03). `#7016`–`#7018` (app slice 4, sign-in by email code) were deployed on the Docker stack on 2026-12-01 and their scenarios are implemented (`#7016` is below T6, see Rejected; `#7017` stays lower-tier or preview). The scenarios moved from competitions keep their competitions issues: epic `&11` (`#5004`–`#5039`) and epic `&3` (`#3011`, `#3013`)
 **Slice**: `tests/features/accounts/` · `src/ui/pages/accounts/` · `src/api/features/accounts/`
 **Seeded**: `tests/features/accounts/seeded.ts`
 **Agent seed**: `tests/agents/seed.spec.ts`
-**Status**: planned · **Reconciled**: 2026-12-01
+**Status**: planned · **Reconciled**: 2026-12-03 (app task T060: every T6 issue of the app's Acceptance Coverage has a block, a Held entry or a Rejected line)
 
 One person has one BJJ Éire account, for BJJ Éire competitions and merch. It was a competitor account; the app's
 slice 1 made it the account, which is reachable while either feature is on and asks only for a name until the first
@@ -14,26 +14,34 @@ combination and the save rules; this suite proves the visitor sees the account, 
 
 ## Coverage
 
-| Criterion        | Owned by                                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `#7001`          | App repo (routes, every flag combination); planned UI below                                                                     |
-| `#7002`          | App repo; planned UI below                                                                                                      |
-| `#7003`          | App repo; planned UI below                                                                                                      |
-| `#7004`          | App repo; planned UI below                                                                                                      |
-| `#7005`          | Withdrawn 2026-11-29                                                                                                            |
-| `#7006`          | App repo; planned UI below                                                                                                      |
-| `#7007`          | App repo (API)                                                                                                                  |
-| `#7008`          | App repo; planned UI below                                                                                                      |
-| `#7009`          | App repo; planned UI below                                                                                                      |
-| `#7010`          | App repo (API)                                                                                                                  |
-| `#7011`          | App repo; planned UI below                                                                                                      |
-| `#7012`          | App repo (API); planned UI below                                                                                                |
-| `#7013`          | App repo (API, and the notice in the SPA)                                                                                       |
-| `#7014`, `#7015` | App repo (API)                                                                                                                  |
-| `#7016`          | App repo (T4 `account-page.integration.test.tsx`) and the tenant preview check; no T6 block (see Rejected). Deployed 2026-12-01 |
-| `#7017`          | Preview only: the account tenant's codes (app `docs/account-operations.md`); tenant task T005 and app task T039 still open      |
-| `#7018`          | App repo (T2 order mails, T4 order page); UI implemented below; the mail itself Held below. Deployed on Docker 2026-12-01       |
-| `#7021`–`#7034`  | Not built; planned when their slices ship                                                                                       |
+| Criterion                 | Owned by                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `#7001`                   | App repo (routes, every flag combination); planned UI below                                                                                |
+| `#7002`                   | App repo; planned UI below                                                                                                                 |
+| `#7003`                   | App repo; planned UI below                                                                                                                 |
+| `#7004`                   | App repo; planned UI below                                                                                                                 |
+| `#7005`                   | Withdrawn 2026-11-29                                                                                                                       |
+| `#7006`                   | App repo; planned UI below                                                                                                                 |
+| `#7007`                   | App repo (API)                                                                                                                             |
+| `#7008`                   | App repo; planned UI below                                                                                                                 |
+| `#7009`                   | App repo; planned UI below                                                                                                                 |
+| `#7010`                   | App repo (API)                                                                                                                             |
+| `#7011`                   | App repo; planned UI below                                                                                                                 |
+| `#7012`                   | App repo (API); planned UI below                                                                                                           |
+| `#7013`                   | App repo (API, and the notice in the SPA)                                                                                                  |
+| `#7014`, `#7015`          | App repo (API)                                                                                                                             |
+| `#7016`                   | App repo (T4 `account-page.integration.test.tsx`) and the tenant preview check; no T6 block (see Rejected). Deployed 2026-12-01            |
+| `#7017`                   | Preview only: the account tenant's codes (app `docs/account-operations.md`); tenant task T005 and app task T039 still open                 |
+| `#7018`                   | App repo (T2 order mails, T4 order page); UI implemented below; the mail itself Held below. Deployed on Docker 2026-12-01                  |
+| `#7021`, `#7022`, `#7024` | App repo (T2 `AccountDeletionIT`, `OrderReleaseIT`; T4 `account-page.integration.test.tsx`); planned UI below. Built in the app 2026-12-03 |
+| `#7023`, `#7025`–`#7027`  | App repo only (T2 `OrderReleaseIT`, `AccountDeletionIT`; T4); no T6 block (see Rejected)                                                   |
+| `#7033`, `#7034`          | App repo only (T2 `AccountInactivitySweepIT`, fixed clock); no T6 block (see Rejected)                                                     |
+| `#5006`, `#5010`          | Moved from competitions 2026-12-03; the signed-out page of `#5006` planned below, the hosted email-code sign-in Held                       |
+| `#5011`                   | Withdrawn 2026-12-01 in competitions (no password); the id is kept and not reused                                                          |
+| `#7030`, `#7031`          | App repo (T2 `AccountAdminIT`, T4 `admin-accounts.integration.test.tsx`); planned UI below. Built in the app 2026-12-03                    |
+| `#7032`                   | App repo only (T2 `AccountAdminIT`, T4 `admin-accounts.integration.test.tsx`); no T6 block                                                 |
+| `#7028`                   | App repo (T2 `AccountExportIT`, T4 `profile-page.integration.test.tsx`); planned UI below. Built in the app 2026-12-03                     |
+| `#7029`                   | App repo only (T2 `AccountExportIT`); no T6 block                                                                                          |
 
 ## Scenarios
 
@@ -119,8 +127,12 @@ Scenarios 1 to 4 are in `accounts.api.acceptance.spec.ts`. The app names the fai
 - **No order key.** The app's slice 2 removed `/shop/orders/:id`, `GET /api/v1/order/{id}` and `X-Order-Key`. Stripe
   returns to `/shop/checkout/complete?session_id=…`, and every order mail links to `/account/orders/{id}`.
 - **Renamed in the app, slice 1.** `/api/v1/competitor/me` is `/api/v1/account/me`, `/me/history` is
-  `/me/competitions`, and the profile body nests the competitor fields under `competitorDetails`. Test-id values are
-  unchanged until the app's T064. The competitor suites and helpers that call the old routes move here in the
+  `/me/competitions`, and the profile body nests the competitor fields under `competitorDetails`. The app's T064
+  (2026-12-03, app branch `004-accounts-acceptance-refactor`, not yet released) renames every `competitor-*` test id
+  of the account (`competitor-account-link`, `competitor-sign-in*`, `competitor-profile-*`, `competitor-history*`,
+  `competitor-sign-out`, `competitor-delete-account*`) to the same name with `account-` in place of `competitor-`,
+  except `competitor-delete-account*`, which becomes `account-delete*`; `competitor-details-step` is unchanged. The
+  suite's constants switch in the same release (T063). The competitor suites and helpers that call the old routes move here in the
   acceptance refactor (app tasks T060–T063), with `/cover-feature accounts`. Their blocks are under
   [Moved from competitions](#moved-from-competitions-app-tasks-t060t063-planned-2026-11-30).
 
@@ -443,6 +455,162 @@ Test design: UI · @acceptance @merch-on @local-sign-in · seeded shopper's orde
 
 Test design: UI · @acceptance @merch-on @local-sign-in · seeded shopper's order `acce77000000000000000001` (read only) · a `namedAccount` fixture (an `account` with a name saved) for the other-email holder (unique email per run, deleted afterwards) · not mocked · default seed. The seeded shopper is never written to. Step 4 is a full reload of the order's address in the same page. `seedLocalSession` has a once-only marker, so the reload does not re-seed the session. If the session survived the choice, the reload would show "not in this account" and the first Then would fail; the sign-in shown is the proof the choice ended the session (the app spec, `bjjeire-java/specs/features/accounts.md` ~line 128, says it signs out and clears everything cached for the account). Assert the sign-in visible first, then the URL.
 
+### Deleting an account (`#7021`, `#7022`, `#7024`, planned 2026-12-02, app slice 5)
+
+Behaviour: `bjjeire-java/specs/features/accounts.md` User Story 5 and `bjjeire-java/specs/stc/accounts/spec.md`. Every
+block here deletes an account, so each uses a fresh account of its own, never a seeded one. Below T6, owned by the app:
+the release of linked orders and its audit (`#7023`, T2 `OrderReleaseIT`), the organiser fulfilling a released order
+and its mails without an account link (`#7025`, T2), retention (`#7026`, T2), the open-sign-up refusal and the open
+order that does not block (`#7027`, T2 `AccountDeletionIT`, `OrderReleaseIT`, and T4), and the inactivity warning and
+deletion (`#7033`, `#7034`, T2 `AccountInactivitySweepIT` with a fixed clock).
+
+#### account holder should be told what is erased and which orders are kept before deleting their account
+
+- Covers: `#7021`
+- Oracle: the app spec (`#7021`) and its copy in `bjjeire-java/src/bjjeire-app/src/config/content/account.ts` (`deleteErased`, `deleteOrdersKept`, `deleteOrdersNeverReturn`, `deleteOrdersStillSent`): before confirming, the holder is told that the account and details are erased now, that orders are kept for six years after payment for accounting and no longer linked to them, that kept orders do not come back with a new account, and that an undispatched order is still sent.
+- Steps:
+  1. Given an account holder signed in with a fresh account
+  2. When the account holder chooses to delete their account
+- Expected results:
+  - Then they are told their account, details and competitor details are erased now
+  - And they are told their merch orders are kept for six years after payment, because the law requires accounting records, and are no longer linked to them
+  - And they are told kept orders will not come back if they make a new account with the same email
+  - And they are told an order not yet dispatched will still be sent to them
+  - And the account is still there until they confirm
+- Why: a person who deletes their account without being told their orders are kept, or that an order on its way still comes, may think the shop lost their parcel or kept data it promised to erase.
+
+Test design: UI · @acceptance @local-sign-in @merch-on · fresh account, deleted afterwards · not mocked · default seed. Read the four lines inside the confirmation (role `alertdialog`), never the page as a whole. "Still there" is a step, not a side effect: choose "Keep my account" and see the details again. Assert the sentences the app's copy holds; they are the oracle, not a calculation.
+
+#### account holder should be signed out and their earlier session refused after deleting their account
+
+- Covers: `#7022`
+- Oracle: the app spec (`#7022`, FR-017): deleting erases the account, signs the holder out and refuses earlier sessions.
+- Steps:
+  1. Given an account holder signed in with a fresh account that has competitor details
+  2. When the account holder deletes their account
+  3. And a client requests the account's details with the token from before the deletion
+- Expected results:
+  - Then the visitor is offered to sign in to their account
+  - And the request is refused as unauthorised
+- Why: a session that still works after deletion would let anyone holding the old browser read or recreate the details the person asked to erase.
+
+Test design: UI with one API step · @acceptance @local-sign-in @bjjeire-competitions-on · fresh account, deleted by the scenario · not mocked. Keep the account token the local sign-in issued before the deletion, and send it to `GET /api/v1/account/me` after; expect `expectProblem` 401 `urn:bjjeire:unauthorized`. Not a repeat of the `#5012` re-create block: that one proves a later sign-in works, this one that the earlier session does not.
+
+#### account holder should see no order from before deleting their account after creating it again with the same email
+
+- Covers: `#7024`
+- Oracle: the app spec (`#7024`, FR-019): released orders never appear in an account created later with the same email. The order the test places itself, and its number.
+- Steps:
+  1. Given an account holder signed in with a fresh account that has placed an order, not yet paid
+  2. And the order is listed in Orders in their account
+  3. When the account holder deletes their account
+  4. And the account holder signs in again with the same email and creates their account
+  5. And the account holder opens Orders in their account
+- Expected results:
+  - Then the order placed before the deletion is not listed
+  - And opening that order's address says it is not in this account
+- Why: someone who deleted their account was promised it was gone; their old orders reappearing in a new account would break that promise, and anyone who later gets that email address would see a stranger's purchases.
+
+Test design: UI · @acceptance @local-sign-in @merch-on @stripe-test · creates its own product and an unpaid order, placed with the fresh account's token through the API (`POST /api/v1/order`, as the shop's `@stripe-test` blocks do, so no browser reaches Stripe) · creates and deletes the account · not mocked · local and docker only, with Stripe test keys. Step 2 is a real step, so the absence after the deletion is not vacuous. Wait for a fresh sign-in to be accepted after the deletion, as the `#5012` re-create block does (a token from the deletion's own second is refused). Find the order by its number; never assert the list is empty, because the new account must show nothing of the old one but the check is for that order. A guest order placed after the deletion appearing is owned by the app's T2 `OrderReleaseIT`; it needs a second order and adds no visitor journey.
+
+### Organiser account tools (`#7030`, `#7031`, planned 2026-12-03, app slice 7)
+
+Behaviour: `bjjeire-java/specs/features/accounts.md` User Story 7 and `bjjeire-java/specs/stc/accounts/spec.md`. The
+organiser finds an account at `/admin/accounts` (the admin area's Accounts tab, while either flag is on) by its whole
+email, views it, and deletes it with the self-service rules. Below T6, owned by the app: a partial email or a name
+finding nothing, and the email's trimming and letter case (`#7030`, T2 `AccountAdminIT`); the open-sign-up refusal,
+the undispatched order that does not block, the released orders and the `ORGANISER` audit actor (`#7031`, T2
+`AccountAdminIT`, T4); every refusal of an account token, a reader token or no token, and the absence of any PUT,
+PATCH or POST route and of any edit control (`#7032`, T2 `AccountAdminIT`, T4 `admin-accounts.integration.test.tsx`).
+
+#### organiser should see an account's details and linked orders when searching its exact email
+
+- Covers: `#7030`
+- Oracle: the seed (`shopper@acceptance.bjjeire.test`: a name and no competitor details; its owned order
+  `BJE-20260121-ACCNT1` and its guest order `BJE-20260110-GUEST1`, both linked) and the app's copy in
+  `bjjeire-java/src/bjjeire-app/src/config/content/account-admin.ts` (`competitor.none`, `signUps.none`).
+- Steps:
+  1. Given the organiser is signed in
+  2. When the organiser opens Accounts in the admin area
+  3. And the organiser searches for the account `shopper@acceptance.bjjeire.test`
+- Expected results:
+  - Then the account shows the email `shopper@acceptance.bjjeire.test` and the shopper's name
+  - And it says no competitor details were given
+  - And it lists the orders `BJE-20260121-ACCNT1` and `BJE-20260110-GUEST1`
+  - And it offers to delete the account and no way to change its details
+- Why: the organiser answers a person's request for what BJJ Éire holds about them from this screen; an order missing
+  from it, the guest one above all, would make that answer incomplete.
+
+Test design: UI · @acceptance @local-sign-in @merch-on · seeded shopper and its two orders · read-only: never press
+"Delete account" · not mocked · default seed. Shared `organiser` fixture with `seedLocalSession`; open the tab by
+clicking it, not by address. Tab `admin-tab-accounts`; page `account-admin-page`; search by the label "Email address"
+and the button "Find account"; the account `account-admin-account`; order rows `account-admin-order-row`, found by
+number, never by position. "No way to change" is the account section holding no text box and no button but "Delete
+account"; assert it inside `account-admin-account` only. Read the seed's names from the shared seed constants, not a
+literal.
+
+#### organiser should delete an account on request and find it no longer exists
+
+- Covers: `#7031`
+- Oracle: the app spec (`#7031`, FR-029): the organiser's deletion has the result of self-service deletion; the app's
+  copy (`delete.deleted`, `search.notFound` in `config/content/account-admin.ts`).
+- Steps:
+  1. Given a fresh account with a name, created through the local account sign-in
+  2. And the organiser is signed in
+  3. And the organiser has found that account by its email in Accounts
+  4. When the organiser deletes the account and confirms
+- Expected results:
+  - Then the page says the account is deleted and its orders are kept for accounting
+  - And searching for the same email again says no account has it
+  - And a request for the account's details with the account's token from before the deletion is refused as
+    unauthorised
+- Why: a person who asked the organiser to delete them must end up exactly where self-service deletion leaves them:
+  gone, and their old session dead.
+
+Test design: UI with one API step · @acceptance @local-sign-in @competitions-or-merch-on · fresh `pw-<token>@example.test`
+account created with the `account` fixture, deleted by the scenario (the fixture's own cleanup must tolerate the
+account already being gone) · not mocked · default seed. Keep the account token the local sign-in issued in step 1
+and send it to `GET /api/v1/account/me` after the deletion; expect `expectProblem` 401 `urn:bjjeire:unauthorized`.
+Confirm inside the `alertdialog`, by the button "Delete the account". The deleted notice is `account-admin-deleted`;
+the not-found notice `account-admin-not-found`. Not a repeat of the `#7022` block: that one deletes from the holder's
+own Details page.
+
+### Download my data (`#7028`, planned 2026-12-03, app slice 6)
+
+Behaviour: `bjjeire-java/specs/features/accounts.md` User Story 6 and `bjjeire-java/specs/stc/accounts/spec.md`. The
+account's Account section offers "Download my data", which saves `bjjeire-account-data.json`: the account's details,
+competitor details, sign-ups with payment, refund and medal, and linked orders. Below T6, owned by the app: every field
+of the file, the orders it holds and leaves out, the audit record and the limit of five downloads an hour (`#7028`, T2
+`AccountExportIT`); the file saved unchanged and the limit message (`#7028`, T4 `profile-page.integration.test.tsx`);
+nothing about anyone else (`#7029`, T2 `AccountExportIT`).
+
+#### account holder should download a file with their details and medals when choosing Download my data
+
+- Covers: `#7028`
+- Oracle: `SEEDED_ACCOUNT_MEDALLIST` (Aoife Ní Bhriain, `medallist@acceptance.bjjeire.test`, Blue belt): gold in the Gi
+  female adult blue -64 kg division and silver in the No-Gi one of `acceptance-finished`. The app's copy in
+  `bjjeire-java/src/bjjeire-app/src/config/content/account.ts` (`account.exportData`).
+- Steps:
+  1. Given an account holder signed in as `medallist@acceptance.bjjeire.test`
+  2. When the account holder opens Details in their account
+  3. And the account holder chooses "Download my data"
+- Expected results:
+  - Then a file named `bjjeire-account-data.json` is saved
+  - And it holds the email `medallist@acceptance.bjjeire.test` and the name Aoife Ní Bhriain
+  - And it holds the competitor details with the Blue belt
+  - And it holds the two sign-ups of Acceptance Finished, one with the gold medal and one with the silver
+- Why: a person asking what BJJ Éire holds about them must get it all in one step, results included, without writing to
+  the organiser.
+
+Test design: UI · @acceptance @local-sign-in @bjjeire-competitions-on · seeded medallist and competition · read-only:
+never save or delete the seeded account · not mocked · local and docker only. Wait for Playwright's `download` event
+around the click; assert `suggestedFilename()`, then read the saved file and parse it as JSON (the format is the
+oracle, not the page). Find the sign-ups by competition name and medal, never by position; the environment's other runs
+add no sign-ups to this account, but do not assert the list length. Values from the shared seed constants, not
+literals. The API allows five downloads an hour per account: download once per test, no retries that download again,
+and keep this the only block that downloads as the medallist, or parallel projects and reruns will meet the 429. The
+merch orders in the file are owned by T2; the medallist owns none.
+
 ### Details and accessibility of the account (planned 2026-11-30, app slices 1 and 2)
 
 Behaviour: `bjjeire-java/specs/features/accounts.md` User Stories 1 and 2.
@@ -685,11 +853,13 @@ Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<r
 ## Held for a product decision
 
 - **account holder should place an order signed in and see it in Orders, owned by their account** (`#7007`): paying at Stripe stays out of reach of the suite (`shop.md` § Held). T2 `AccountOrderIT` owns the rule.
+- **visitor should sign in with their email and a code and have their account created** (`#5006`), **visitor should not get a second account when registering with an email that already has one** (`#5010`): moved from `competitions.md` Held on 2026-12-03 (app task T061). The account tenant's hosted pages exist in no environment yet (app tasks T005, T039); the local sign-in takes a typed email and no code, so neither could fail here. Owner: Ian. The signed-out account page of `#5006` is the planned block "visitor should be offered to sign in or create an account when opening their account".
 - **account holder should be offered Return to payment for an unpaid order** (`#7008`): needs a seeded order awaiting payment inside its hold. Gap for the app seeder; the hold is a clock, so the seeded order would expire. T2 `AccountOrderIT` and T4 `account-orders-page.integration.test.tsx` own it.
 - ~~**account holder should see a dispatched order's tracking reference and a refund** (`#7009`)~~: no longer Held. The 2026-12-02 seed added a dispatched and a refunded order for `buyer@acceptance.bjjeire.test`; see "Order history after fulfilment" under Planned.
 - **account holder should see an order that was not paid in time as not paid** (`#7009`): the 2026-12-02 seed holds expired orders (`BJE-20261201-ABNDND`, `-LATEPD`), but both are guest orders under emails that have no seeded account (`abandoned@…`, `late@…`), so a run would have to create an account on a seeded guest's email, and parallel workers would collide on it. Gap for the app seeder: an expired order owned by the buyer account (the order page says "Not paid" and "This order was not paid in time, so its items went back on sale. Nothing was charged."). Planned 2026-12-02, no block until seeded.
 - **account holder should see an order mail link open the order** (`#7018`): needs a confirmed order and Mailpit. T2 `AccountOrderIT`, `OrderWebhookIT` and `OrderAdminIT` own the links. What the link opens is planned above (app slice 4).
 - **Product decision for the user: should the academy picker show a gym's county?** (mutation audit 2026-12-01, `specs/mutation/2026-12-01-accounts.md`) The picker shows only the gym name, so two directory gyms with the same name in different counties look identical. The product spec (competitions BE2, "Academy") says only that the picker "searches every directory gym by name"; it does not say what an option shows. The app session recommends yes: Irish gyms often share names across counties and the directory already stores the county (confirmed 2026-12-01: `Gym.county` in `src/bjjeire-api/.../gym/Gym.java`, `GymDto.county` is `@NotNull`, and the gym list route takes a `county` filter). No data change is needed, so what remains is an app `/spec` decision on showing the county on the option, and two seeded gyms with the same name in different counties (gap for the app seeder). No scenario until decided. To test it, a T6 block would pick one of two same-named gyms by county.
+- ~~**Data export and organiser account tools** (`#7028`, `#7030`, `#7031`)~~: no longer Held. User Story 7 shipped and is planned under "Organiser account tools"; User Story 6 was built in the app on 2026-12-03 and is planned under "Download my data". Earlier note: on the app's T6 list, but User Stories 6 and 7 are designed and not built (checked 2026-12-03 in `bjjeire-java/specs/features/accounts.md` Status and `specs/stc/accounts/spec.md`, where each is "Planned"). No block until they ship. When they do: export is a download of the signed-in account's own data (assert the seeded medallist's name appears, never another account's), and the organiser blocks need the organiser sign-in plus a fresh account created by the test, never a seeded one. `#7029` (export holds nobody else's data) and `#7032` (organiser-only refusals) stay T2.
 - **Re-checked 2026-12-02: the dispatched and refunded blockers are gone** (second shopper, `acceptance-order-states.json`); the awaiting-payment blocker stands, since no seeded order is awaiting payment. **Re-checked 2026-12-01, blockers unchanged (superseded for dispatched and refunded orders by the line above).** `seeder/data-test/orders/acceptance-orders.json` holds two orders, both CONFIRMED and PAID with no refund (`BJE-20260121-ACCNT1`, `BJE-20260110-GUEST1`): no awaiting-payment, dispatched or refunded order exists, so the `#7008` return to payment and `#7009` tracking and refund blocks stay Held. The app's user stories 5 to 7 (`#7021`–`#7034`) are still not built.
 
 ## Rejected
@@ -717,8 +887,13 @@ Recommendations for `bjjeire-java`; none is a test here.
 - The academy picker lists each directory gym once (a duplicate gives two identical options and a React key clash) · T4 · #5008 · `profile-page.integration.test.tsx` · Why not T6: a list-shape rule that a mocked multi-page response proves exactly; the mutation audit 2026-12-01 found the four list-shape mutants (`drop-first`, `drop-last`, `duplicate-first`, `reverse`) survive. Covered at T4 (checked 2026-12-01): "given a gym directory over several pages, when the competitor searches, then every matching gym is offered exactly once" in `src/bjjeire-app/src/pages/__tests__/profile-page.integration.test.tsx`; the `#5008` T4 row of `specs/stc/competitions/traceability.md` names it and `getAllDirectoryGyms`. It is on the app branch `004-accounts-orders-us4`, uncommitted and not merged. The "pages 1, 2 and 3 each requested" part of the test body was not read here
 - The "sign-in did not confirm your email" notice on Orders for a token with no email claim · T4/T2 · #7013 · UI: `account-orders-page.integration.test.tsx` ("Account orders and the verified email (#7013)"); API: `GuestOrderLinkIT` (`shouldListOnlyOwnedOrdersAndSayTheEmailIsUnverifiedWhenTheTokenHasNoEmail`), not `AccountOrderIT` · Covered in the app repo · Why not T6: the local sign-in always issues the email claim, so the state is unreachable without a mock
 - Whether an inactive gym can be an academy (resolved 2026-12-01: no) · T2 · #5008 · `AccountIT.shouldRefuseAGymThatIsNotPublicInTheDirectory` (a gym that is not public is refused), `AccountIT.shouldKeepAChosenGymThatHasSinceLeftTheDirectory` (a gym chosen while active stays on the profile after it leaves the directory) · Why not T6: the refusal is an API rule. The picker lists only the public directory (the gym list API returns active gyms only), so "the picker never offers an inactive gym" is visitor-visible, but proving it needs a seeded inactive gym, which is a gap for the app seeder, and it is the same gym-list rule the app already owns. Not worth a block until such a gym is seeded for another reason. The living spec now says it (checked 2026-12-01): `bjjeire-java/specs/features/competitions.md` (BE2, "Academy") reads "Only gyms the public directory shows, the active ones, can be chosen: the API refuses any other gym id. A gym chosen while active stays on the profile if it later leaves the directory", and "each gym offered once however many pages the directory takes". On the app branch `004-accounts-orders-us4`, uncommitted
+- Released orders: their release on deletion, its audit, retention and the organiser fulfilling a released order without an account link · T2 · #7023, #7025, #7026 · `OrderReleaseIT`, `AccountDeletionIT` · Why not T6: the Spec Kit Acceptance Coverage lists them as lower-tier; they are API and database rules, and the `#7024` block already shows the visitor the result (a released order never in a new account)
+- Deletion refused while a competition sign-up is open, and an open order that does not block deletion · T2/T4 · #7027 · `AccountDeletionIT`, `OrderReleaseIT`, `account-page.integration.test.tsx` · Why not T6: the account fixture forbids creating a sign-up (it takes a seeded place and blocks deleting the account), and a paid order needs Stripe
+- Inactivity warning mail and deletion after the inactivity period · T2 · #7033, #7034 · `AccountInactivitySweepIT` (fixed clock) · Why not T6: depends on time passing; a fixed clock is a T2 tool
 
 ## Findings
+
+- **Planning pass 2026-12-03: no new T6 block.** Every shipped T6 issue of the app's Acceptance Coverage (`#7001`–`#7004`, `#7006`, `#7008`, `#7009`, `#7011`, `#7012`, `#7016` (below T6, see Rejected), `#7018`, `#7021`, `#7022`, `#7024`) has a block above, including the deletion blocks and the order-history blocks already in the working tree. `#7028`, `#7030` and `#7031` were Held when this was written; User Stories 6 and 7 were built on 2026-12-03 and now have blocks under "Download my data" and "Organiser account tools" (re-planned 2026-12-03, no new block needed). No browser exploration: the planner MCP browser pins flags off and the signed-in account pages are not reachable from it (as recorded in the last finding); the plan rests on the app spec and seeds.
 
 - **Product spec stale.** `bjjeire-java/specs/features/accounts.md` § Sections says "In this release Orders says 'Your merch orders will appear here.'; the list comes with User Story 2". User Story 2 is shipped, and the list is the orders list. Expected the Sections text to describe the orders list; the empty text applies only to an account with no orders. Not encoded.
 - **Requirement ids not real yet.** `specs/stc/accounts/spec.md` says the epic and issues "do not exist yet". `Covers:` cites the provisional `#7001`–`#7034`; replace them when the GitLab issues exist.

@@ -5,7 +5,7 @@
 **Slice**: `tests/features/competitions/` · `src/ui/pages/competitions/` · `src/api/features/competitions/`
 **Agent seed**: `tests/agents/seed.spec.ts` (project `agent-seed`: signed in, flags pinned on, shell mounted)
 **Seeded**: `tests/features/competitions/seeded.ts`. Directory competitions from `bjjeire-java/seeder/data-test/competitions/`; four acceptance BJJ Éire competitions from `bjjeire-java/seeder/data-test/bjjeire-competitions/`: `acceptance-open` (registration open, limit 200), `acceptance-opens-later` (a fixed window in 2035: opens 1 May, closes 25 May), `acceptance-closed` (closed the day before the seed run), each with five divisions, and the finished `acceptance-finished` with recorded results. `acceptance-open` and `acceptance-opens-later` share 2 June 2035, a €25.00 fee and the National Indoor Arena; `acceptance-closed` has its own day (14 July 2035), fee (€30.00) and venue (UL Sport Arena). Only two windows are relative to the seed run: `acceptance-open` (opens 7 days before it, closes 30 days after it, so Open for about 30 days after a seed) and `acceptance-closed` (closed the day before it, so Closed from then on). `acceptance-opens-later` is fixed in 2035 and stays Not open yet until 1 May 2035.
-**Status**: living · **Reconciled with tests**: 2026-11-17
+**Status**: living · **Reconciled with tests**: 2026-11-17 · **Account scenarios moved to `accounts.md`**: 2026-12-03 (app task T061)
 
 A visitor opens Competitions and scans, searches and pages a list of upcoming
 competitions, each card linking to the organiser's website and registration. There is no
@@ -15,8 +15,8 @@ are excluded unless a client asks for inactive ones.
 The competitions BJJ Éire runs itself are **BJJ Éire competitions** (ADR-0015; formerly the
 separate Tournaments feature, whose spec folded into this one on 2026-11-17). Upcoming ones are
 featured above the directory. Each has a page at `/competitions/{slug}` with its fee,
-registration window in Irish time, divisions and confirmed competitors; a competitor signs in,
-keeps a profile and signs up at `/competitions/{slug}/signup`; the organiser manages them at
+registration window in Irish time, divisions and confirmed competitors; a competitor signs in
+with their BJJ Éire account (`accounts.md`), gives competitor details and signs up at `/competitions/{slug}/signup`; the organiser manages them at
 `/admin/competitions`. All of it sits behind the `BjjEireCompetitions` flag, which is separate
 from the directory's `Competitions` flag and off unless an environment enables it.
 
@@ -164,7 +164,7 @@ Data-driven rows are listed in each block's Test design.
   `pw-<token>@example.test` account, optionally with competitor details, and delete it after the test. The
   competitions slice keeps only a thin `competitor` alias of `account` (`fixtures.ts` for UI, `fixtures.api.ts` for
   API). The account's own routes are `/api/v1/account/me` and `/api/v1/account/me/competitions`. It never creates a
-  sign-up: a sign-up takes a seeded place that cannot be given back and blocks deleting the competitor. The UI fixture
+  sign-up: a sign-up takes a seeded place that cannot be given back and blocks deleting the account. The UI fixture
   aborts any POST to the sign-up and checkout routes and fails the test if the page sent one.
 - Registration times are shown in Irish time whatever the browser's time zone. `acceptance-open`'s and
   `acceptance-closed`'s windows are relative to the seed run, so oracles read the instants from the API and render them with the suite's own `dublin-time.ts`.
@@ -506,8 +506,8 @@ Tests 47 and 48 claim their blocks; the organiser block below has no test yet, a
 - Covers: `#3011`
 - Oracle: the product spec: every visible text about a BJJ Éire competition says "competition". The retired word is fixed in the test, not read from the app.
 - Steps:
-  1. Given a signed-in competitor with a complete profile
-  2. When the competitor opens Competitions, the featured `acceptance-open` page, its sign-up page, My sign-ups and their profile
+  1. Given a competitor signed in with an account that has competitor details
+  2. When the competitor opens Competitions, the featured `acceptance-open` page, its sign-up page, My sign-ups and their account
 - Expected results:
   - Then no BJJ Éire competition card or page, header link or page title contains the retired word, in any case
 - Why: SC-001 of the merge; a half-renamed page is the confusion the change removes.
@@ -550,7 +550,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded acceptance BJJ
 
 ### Results and leaderboard (planned 2026-11-16, slice 5)
 
-Behaviour: `bjjeire-java/specs/features/competitions.md` § User Story BE5. Tests 33 and 49–52 claim these blocks. The test dataset seeds `acceptance-finished` (`/competitions/acceptance-finished`, id `acce88000000000000000004`): a finished competition with a recorded podium in each of five divisions, and the profile `medallist@acceptance.bjjeire.test` (local competitor sign-in) owning a gold and a silver. Expected leaderboard, worked out from the seed files: academies Lee Valley Jiu-Jitsu 22, Liffey BJJ 15, Corrib Grappling 12, Shannon Combat Club 2; affiliations Atlantic Alliance 27, Celtic Collective 22; winners Lee Valley Jiu-Jitsu and Atlantic Alliance; the brown belt -94.3 kg division had one competitor and adds no points. The seed is fixed: a scenario that records, corrects or finishes must use its own competition. The public leaderboard is `GET /api/v1/bjjeire-competition/{id}/leaderboard`; the organiser's results section reads `GET /api/v1/bjjeire-competition/admin/{id}/result`.
+Behaviour: `bjjeire-java/specs/features/competitions.md` § User Story BE5. Tests 33 and 49–52 claim these blocks. The test dataset seeds `acceptance-finished` (`/competitions/acceptance-finished`, id `acce88000000000000000004`): a finished competition with a recorded podium in each of five divisions, and the account `medallist@acceptance.bjjeire.test` (local account sign-in) owning a gold and a silver. Expected leaderboard, worked out from the seed files: academies Lee Valley Jiu-Jitsu 22, Liffey BJJ 15, Corrib Grappling 12, Shannon Combat Club 2; affiliations Atlantic Alliance 27, Celtic Collective 22; winners Lee Valley Jiu-Jitsu and Atlantic Alliance; the brown belt -94.3 kg division had one competitor and adds no points. The seed is fixed: a scenario that records, corrects or finishes must use its own competition. The public leaderboard is `GET /api/v1/bjjeire-competition/{id}/leaderboard`; the organiser's results section reads `GET /api/v1/bjjeire-competition/admin/{id}/result`.
 
 #### visitor should see that results will follow before any division has finished
 
@@ -957,21 +957,21 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded `acceptance-op
   1. Given BJJ Éire competitions are switched on
   2. And a visitor is not signed in
   3. When the visitor chooses Sign up on a competition whose registration is open
-  4. And the visitor signs in as a competitor with a complete profile
+  4. And the visitor signs in with an account that has competitor details
 - Expected results:
   - Then the visitor is on the sign-up for that competition
   - And the divisions they may enter are offered
 - Why: a competitor who is sent to sign in and lands somewhere else gives up before paying.
 
-Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor (fresh `pw-` email, male white belt born 1990, profile saved through the API, deleted afterwards); no sign-up is created and the fixture aborts any sign-up POST · seeded `acceptance-open` · not mocked · empty `storageState`. The heading is "Sign up for Acceptance Open". Renamed from "…when signing up for a tournament".
+Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own competitor (fresh `pw-` email, male white belt born 1990, competitor details saved through the API, deleted afterwards); no sign-up is created and the fixture aborts any sign-up POST · seeded `acceptance-open` · not mocked · empty `storageState`. The heading is "Sign up for Acceptance Open". Renamed from "…when signing up for a tournament".
 
 #### competitor should be offered only the divisions for their gender, belt and age
 
 - Covers: `#5014`, `#3010`
-- Oracle: the seeded divisions of `acceptance-open` (Gi male adult white -76 kg, Gi male adult blue -82.3 kg, Gi female adult white -64 kg, No-Gi male Master 1 purple -85.5 kg, No-Gi female adult blue -66.5 kg) and the competitor's own profile: only divisions with the same gender and belt and an age category whose minimum (Adult 18, Master 1 30, Master 2 36) the competitor reaches on the competition day.
+- Oracle: the seeded divisions of `acceptance-open` (Gi male adult white -76 kg, Gi male adult blue -82.3 kg, Gi female adult white -64 kg, No-Gi male Master 1 purple -85.5 kg, No-Gi female adult blue -66.5 kg) and the competitor details of their account: only divisions with the same gender and belt and an age category whose minimum (Adult 18, Master 1 30, Master 2 36) the competitor reaches on the competition day.
 - Steps:
   1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email and saved a complete profile as a male blue belt aged 35 on the competition day
+  2. And a competitor has signed in with a new account whose competitor details are a male blue belt aged 35 on the competition day
   3. When the competitor opens the sign-up for the "Acceptance Open" competition from its page
 - Expected results:
   - Then only the blue-belt male adult division is offered
@@ -987,7 +987,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own co
 - Oracle: the app spec (FR-017): nobody under 18 on the competition day may sign up; the 18th birthday itself counts as 18. Born one day after the cut-off, so 17 on the day. The copy is the app's: "You must be 18 or over on the competition day to compete in this competition."
 - Steps:
   1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email and saved a profile that makes them 17 on the competition day
+  2. And a competitor has signed in with a new account whose competitor details make them 17 on the competition day
   3. When the competitor opens the sign-up for the "Acceptance Open" competition from its page
 - Expected results:
   - Then the competitor is told they must be 18 or over on the competition day
@@ -1002,7 +1002,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · own co
 - Oracle: the app spec (FR-017): the 18th birthday itself counts as 18. Born exactly 18 years before the day, the one division offered to a male white-belt adult is Gi · Male · Adult · White · -76 kg.
 - Steps:
   1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email and saved a profile that makes them 18 on the competition day
+  2. And a competitor has signed in with a new account whose competitor details make them 18 on the competition day
   3. When the competitor opens the sign-up for the "Acceptance Open" competition from its page
 - Expected results:
   - Then the adult division is offered
@@ -1043,7 +1043,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · `.a11y.` spec · seed
 - Oracle: WCAG 2.1 A and AA as run by the suite's axe sweep. The sign-up page holds a division choice, two consent checkboxes and a fee.
 - Steps:
   1. Given BJJ Éire competitions are switched on
-  2. And a competitor has signed in with a new email and saved a complete profile
+  2. And a competitor has signed in with a new account that has competitor details
   3. When the competitor opens the sign-up for the "Acceptance Open" competition from its page
 - Expected results:
   - Then the sign-up page has no accessibility violations
@@ -1122,7 +1122,7 @@ Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<r
 - Oracle: the app spec (User Story 3, "Starting"): outside the registration window the API offers no division (409 `urn:bjjeire:registration-not-open`) and takes no place. The seeded `acceptance-opens-later` and `acceptance-closed` are outside their window by construction.
 - Steps:
   1. Given the environment has BJJ Éire competitions switched on
-  2. And a competitor has signed in with a new email and saved a complete profile
+  2. And a competitor has signed in with a new account that has competitor details
   3. When the competitor asks which divisions they may enter in <competition>
   4. And the competitor tries to sign up for a division of <competition>
 - Expected results:
@@ -1138,13 +1138,13 @@ Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-
 - Oracle: the OpenAPI description of `POST /api/v1/registration`: 404 when there is no published competition with the id, or no such division in it.
 - Steps:
   1. Given the environment has BJJ Éire competitions switched on
-  2. And a competitor has signed in with a new email and saved a complete profile
+  2. And a competitor has signed in with a new account that has competitor details
   3. When the competitor signs up for <target>
 - Expected results:
   - Then the response is a not-found problem document
 - Why: a sign-up for a stale id must end clearly, not as a server error or a charge.
 
-Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over `<target>`: a competition (an id that exists nowhere), a division (an id that exists nowhere inside `acceptance-closed`, which is outside its window, so even a regressed lookup could not take a place) · own competitor (no seeded division accepts the profile), deleted afterwards · `expectProblem` 404 `urn:bjjeire:not-found` · not mocked. The row "a tournament" is now "a competition".
+Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over `<target>`: a competition (an id that exists nowhere), a division (an id that exists nowhere inside `acceptance-closed`, which is outside its window, so even a regressed lookup could not take a place) · own competitor (no seeded division accepts its competitor details), deleted afterwards · `expectProblem` 404 `urn:bjjeire:not-found` · not mocked. The row "a tournament" is now "a competition".
 
 #### client should be refused a sign-up that does not accept both consents when the consent is <value>
 
@@ -1159,7 +1159,7 @@ Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-
   - Then each request is refused as a bad-request or validation problem document
 - Why: a sign-up recorded without a real consent has no valid liability waiver.
 
-Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over `false`, the string "true", the number 1, `null`, missing (`urn:bjjeire:validation-error` on the field for `false`/`null`/missing, `urn:bjjeire:bad-request` for a wrong JSON type) · competitor token only, no profile · the competition id exists nowhere, so even a regressed consent rule ends in 404 and never takes a place · not mocked.
+Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over `false`, the string "true", the number 1, `null`, missing (`urn:bjjeire:validation-error` on the field for `false`/`null`/missing, `urn:bjjeire:bad-request` for a wrong JSON type) · account token only, no competitor details · the competition id exists nowhere, so even a regressed consent rule ends in 404 and never takes a place · not mocked.
 
 #### client should be refused a sign-up request body that is not JSON when it is sent as <format>
 
@@ -1239,11 +1239,11 @@ competition the test creates and publishes as the organiser (the `organiser` fix
 - **competitor should be told Stripe is unavailable when payment cannot start** (none): needs a stack with a placeholder Stripe secret (503) or an unreachable Stripe (502).
 - **competitor should be refunded in full and leave the competitor list when cancelling before registration closes** (`#5022`): needs a confirmed sign-up. Oracle when unblocked: "You will be refunded €25.00 in full to your original payment method.", then "Your sign-up is cancelled. A refund of €25.00 is on its way."
 - **competitor should be warned that no refund is due before cancelling after registration closes** (`#5023`): needs a confirmed sign-up on a closed competition. Oracle: "Registration has closed, so no refund is due. You will be removed from the competitor list."
-- **competitor should move to another division at no extra charge while registration is open** (`#5024`): needs a confirmed sign-up and two divisions one profile may enter (gap for the app seeder). Oracle: "Your sign-up was moved. There is no extra charge."
+- **competitor should move to another division at no extra charge while registration is open** (`#5024`): needs a confirmed sign-up and two divisions one competitor may enter (gap for the app seeder). Oracle: "Your sign-up was moved. There is no extra charge."
 - **competitor should be told to wait when returning to the payment of a sign-up Stripe has already taken** (none): 409 `payment-received`, `hold-expired` and 403 for another competitor's sign-up need a real sign-up; the app's integration tests with the recording Stripe fake own them.
 - **competitor should be refused cancelling an unpaid sign-up and another competitor's sign-up** (none): 409 `conflict` and 403 both need a real sign-up.
-- **visitor should sign in with their email and a code and have their account created** (`#5006`; changed 2026-12-01 from "…create an account, confirm their email and sign in": sign-in is by email code only, app accounts `#7016`), **visitor should not get a second account when registering with an email that already has one** (`#5010`): the account tenant's hosted pages exist in no environment yet. Owner: Ian.
-- _Withdrawn 2026-12-01:_ **competitor should regain access through their email after forgetting their password** (`#5011`). There is no password: sign-in is by email code only (app accounts FR-009, `#7016`). Do not write a test for it.
+- _Moved to `accounts.md` 2026-12-03 (app task T061):_ the account scenarios `#5006` (signing in by email and a code, and the signed-out account page), `#5010` (no second account for one email), `#5012` (creating the account again after deleting it) and `#5039` (medals on the account). Their issues stay theirs; `accounts.md` holds the blocks, and the two Held ones are in its Held section.
+- _Withdrawn 2026-12-01:_ **competitor should regain access through their email after forgetting their password** (`#5011`). There is no password: sign-in is by email code only (app accounts FR-009, `#7016`). Do not write a test for it. The id stays withdrawn; it is not reused.
 - **visitor should see the organiser's screens after signing in as the organiser** (`#5001`, `#3013`): needs an organiser browser sign-in (MSAL, or the local organiser sign-in, `POST /api/v1/local-sign-in` with no body, F13). Owner: Ian.
 - **client should not find the Stripe webhook in the published API description** (none, ADR-0013): no environment the suite reaches serves `/v3/api-docs`, and the pulled contract lists no BJJ Éire competition paths, so a test would pass vacuously.
 
@@ -1264,7 +1264,7 @@ Folded from the tournaments spec on 2026-11-17:
 - A UI scenario for the return page's polling ("Waiting for your payment", "Payment not completed", "Try again"): needs a sign-up with a Stripe session; the SPA's integration tests own it.
 - Scenarios for the late-payment refund, `hold-expired` and the hold sweep: real payments and a 30-minute clock; the app's integration tests own them.
 - A scenario for the confirmation email in Mailpit: needs a confirmed sign-up (Held).
-- A scenario for competitor profile propagation to active sign-ups: needs a sign-up (Held); the app's service tests own it.
+- A scenario for competitor details propagating to active sign-ups: needs a sign-up (Held); the app's service tests own it.
 - An API scenario that an unknown route answers 401 while BJJ Éire competition routes answer 404 when off: flag-off behaviour is owned by the app's API integration tests, and it tests the framework's default.
 - A UI scenario that the directory stays browsable without an account (`#5036`): see Constraints.
 
@@ -1299,7 +1299,7 @@ Source: planner review against the live Docker stack, 2026-11-16.
 - **F9 (fixed 2026-11-17 in the fold)**: `src/ui/fixtures/feature-flags.fixture.ts` no longer has a `Tournaments` key; `ALL_FEATURES_ENABLED` pins `BjjEireCompetitions: false`, so specs outside competitions no longer see the featured section or the account icon, and `competitionsTestConfig` pins it on.
 - **F10 (fixed 2026-11-17 in the fold)**: `HEADER_NAV_LINKS_TOURNAMENTS_ON` and `tournaments.constants.ts` are gone; UI 34 and 35 assert the header carries no entry with the retired name.
 - **F11 (open, seed data)**: "Wicklow No-Gi Open" is described as one-day but its dates are 15 to 18 November 2026 on the live stack.
-- **F12 (open)**: the competitor profile's medal section is headed "My medals", not "Competitions entered" as the retired-name scenario expects (observed 2026-11-16; its empty copy says "You have not entered a competition yet."). Either the spec's wording or the app's heading changes before that scenario is written.
+- **F12 (open)**: the medal section on the account's Details is headed "My medals", not "Competitions entered" as the retired-name scenario expects (observed 2026-11-16; its empty copy says "You have not entered a competition yet."). Either the spec's wording or the app's heading changes before that scenario is written.
 - **F14 (open, spec drift)**: F8 above is stale. On 2026-11-17 the live stack serves "North-west winter gi tournament in Letterkenny." for Donegal Winter Gi Classic, the same as the repo seeder; it is `seeded.ts:51` (and this spec) that say "competition".
 - **F15 (resolved 2026-11-17 by the fold)**: the tournaments spec listed scenarios at the retired addresses. They were rewritten to the new addresses or dropped (see Dropped in the fold), and the spec was deleted.
 - **F16 (resolved 2026-11-17)**: the product spec (`bjjeire-java/specs/features/competitions.md:78` and `:112`) now names the fourth seeded competition, `acceptance-finished`, alongside the three published ones.
@@ -1313,8 +1313,8 @@ before the fold and are not carried over; its F9 and F10 are F26 and F22 here, n
 - **F19 (spec, informational)**: the public competitor list is addressed by object id, not slug: the address name answers 400 (API 21 asserts it).
 - **F20 (spec, informational)**: with the flag off the SPA answered a direct load of a feature address by redirecting to `/events` (observed 2026-11-15 at the old addresses). FR-038 says only that no entry point is shown; no row asserts the redirect.
 - **F21 (app, resolved 2026-11-15)**: the "Not open yet" registration badge failed WCAG 2.1 AA colour contrast (4.32:1, dark theme); fixed by `--color-info-300`. UI 44 keeps scanning the badges.
-- **F22 (spec vs app, informational)**: the app's tasks say `GET /api/v1/account/me` (then `/competitor/me`) is 404 before a profile exists; the code answers 200 with an unsaved profile, which the app's `AccountIT` now owns (the competitions API test for it was removed, see the accounts spec Rejected).
-- **F23 (app, informational)**: "My sign-ups" (`/account/signups`) is linked only from an open competition's page and the sign-up-complete page; the header's account icon leads to the profile. The account's Sign-ups tab now leads there, and accounts owns the empty-list scenario.
+- **F22 (spec vs app, informational)**: the app's tasks say `GET /api/v1/account/me` (then `/competitor/me`) is 404 before an account is saved; the code answers 200 with an unsaved account, which the app's `AccountIT` now owns (the competitions API test for it was removed, see the accounts spec Rejected).
+- **F23 (app, informational)**: "My sign-ups" (`/account/signups`) is linked only from an open competition's page and the sign-up-complete page; the header's account icon leads to the account's Details. The account's Sign-ups tab now leads there, and accounts owns the empty-list scenario.
 - **F24 (app, open, 2026-11-16)**: signing in again in the same second as deleting the account leaves the competitor stuck on "Failed to load your profile" with only Retry: the API refuses a token whose whole-second `iat` is not later than the deletion, but the SPA treats the sign-in as successful. The accounts scenario `account holder should be able to create an account again with the same email after deleting their account` waits for the API to accept a fresh sign-in; it does not encode the dead end.
 - **F25 (stack data, open)**: `acceptance-open` carries one confirmed competitor on the Docker stack (`placesTaken: 1`, the owner's manual Stripe test-mode run, observed 2026-11-16), so no scenario asserts "0 of 200 taken" on it. A reseed removes it.
 - **F26 (not automatable)**: Stripe test-mode checkout works on the Docker stack (F25 is a paid sign-up), but the suite cannot drive Stripe's hosted page, so no scenario depends on a paid sign-up.
@@ -1323,5 +1323,5 @@ before the fold and are not carried over; its F9 and F10 are F26 and F22 here, n
 
 - Whether a flag is present on the wire. The app's unit and Pact tests own that.
 - The organiser's set-up screens beyond the sign-in gate (create, divisions, publish, sign-up tools, results: `#5001`, `#5004`, `#5005`): the organiser's local sign-in now exists (F13), but the app's API and SPA integration tiers own them. The no-token refusal of the registration routes (API 24) is the thin environment check here; the account-token refusal of organiser-only routes is the accounts scenario "client should be refused organiser-only routes with an account token when requesting <route>".
-- Profile privacy (`#5009`) and the deletion rules other than signing up again (`#5012`: active sign-up refused, tenant identity removed): the app's API integration tier owns them.
+- Account privacy (`#5009`) and the deletion rules other than creating the account again (`#5012`, now in `accounts.md`; an open sign-up refusing the deletion is accounts `#7027`): the app's API integration tier owns them.
 - `#3012` (the full-competition URN), `#3015` (flag combinations) and `#3017` (collection names): the merge spec proves them below T6.
