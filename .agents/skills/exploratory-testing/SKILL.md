@@ -134,6 +134,6 @@ form, each with the layer (UI or API) and why a visitor would notice it on the r
 `playwright-test-planner` decides whether a candidate enters `specs/features/`. Exploration
 never writes spec code.
 
-Each **Findings** item is also one GitHub issue on `ianoflynnautomation/bjjeire`,
+Each **Findings** item is also one GitHub issue on `ianoflynnautomation/bjj-platform`,
 titled `fix: …`, labelled `type/fix`. Search open issues first and comment when the
 defect is already there. Questions and environment notes stay in the report.

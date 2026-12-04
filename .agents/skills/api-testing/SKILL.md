@@ -25,7 +25,7 @@ A write belongs in this suite when the living spec names it. The test creates th
 
 ### Phase 1: Source the contract (documentation first, exploration only as fallback)
 
-The published OpenAPI contract is the source of truth for success bodies. It is the OCI artifact `ghcr.io/ianoflynnautomation/bjjeire-openapi-contract`.
+The published OpenAPI contract is the source of truth for success bodies. It is the OCI artifact `ghcr.io/ianoflynnautomation/bjj-platform-openapi-contract`.
 
 1. **When the contract exists (gyms, events, competitions, stores):**
    - Pull it with `npm run contract:pull`, then `npm run gen:api-schemas`. That regenerates `src/api/generated/zod.gen.ts`. Do not hand-edit that file.

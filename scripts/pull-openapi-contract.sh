@@ -5,12 +5,12 @@
 #   scripts/pull-openapi-contract.sh [tag]   # defaults to latest; pass a commit SHA to pin
 #
 # The contract is the OCI artifact bjjeire-java CI pushes on main
-# (ghcr.io/ianoflynnautomation/bjjeire-openapi-contract, one openapi-v1.json layer).
+# (ghcr.io/ianoflynnautomation/bjj-platform-openapi-contract, one openapi-v1.json layer).
 # Anonymous pull works while the package is public; otherwise the gh CLI token is used.
 set -euo pipefail
 
 TAG="${1:-latest}"
-REPO="ianoflynnautomation/bjjeire-openapi-contract"
+REPO="ianoflynnautomation/bjj-platform-openapi-contract"
 OUT="contracts/openapi-v1.json"
 
 # ghcr.io answers 403 to anonymous token requests for a private package; fall through to gh.

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   e2e:
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/playwright-tests.yml@main
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/playwright-tests.yml@main
     with:
       app-env: staging
       base-url: https://staging.example.com
@@ -34,6 +34,6 @@ jobs:
         snapshots=2
         a11y=2
         mobile-iphone=2
-      test-repo: ianoflynnautomation/bjjeire-tests
+      test-repo: ianoflynnautomation/bjj-platform-tests
       fail-on-flaky: true
     secrets: inherit

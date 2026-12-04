@@ -1,7 +1,7 @@
 // spec: specs/features/shop.md
 import { test, expect } from '@api/fixtures';
 import { storesPageSchema } from '@api/features/stores/stores.schemas';
-import { getAllStores, getSitemapPaths, getStores } from '@api/features/stores/stores.service';
+import { getAllStores, getStores } from '@api/features/stores/stores.service';
 import {
   API_ROUTES,
   expectConsecutivePagePagination,
@@ -11,6 +11,7 @@ import {
   expectRelativeOrder,
   ProblemType,
   ValidationErrorCode,
+  getSitemapPaths,
 } from '@api/support';
 import { INVALID_INTEGER_QUERY_VALUES, OUT_OF_RANGE_PAGING_VALUES } from '../common/testdata/invalid-values';
 import { SEEDED_STORE_BURREN_MATS, SEEDED_STORE_FASTNET_GRAPPLING_CO, SEEDED_STORES_BY_NAME } from './seeded';

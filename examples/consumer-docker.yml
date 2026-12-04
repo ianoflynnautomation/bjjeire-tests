@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   smoke_tests:
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/playwright-docker-tests.yml@main
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/playwright-docker-tests.yml@main
     with:
       compose-files: |
         docker-compose.yml
@@ -33,6 +33,6 @@ jobs:
       project-shard-overrides: |
         api=1
         chromium-desktop=2
-      test-repo: ianoflynnautomation/bjjeire-tests
+      test-repo: ianoflynnautomation/bjj-platform-tests
       fail-on-flaky: true
     secrets: inherit

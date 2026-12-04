@@ -9,3 +9,4 @@ export * from './problem';
 export * from './routes';
 export * from './schemas';
 export * from './types';
+export * from './sitemap';

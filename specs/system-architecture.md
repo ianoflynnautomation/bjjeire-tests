@@ -6,7 +6,7 @@
 ## What this repo is
 
 Playwright acceptance suite (API, UI, snapshot, a11y, mobile) for BjjEire.
-It is checked out by `bjjeire-ci-templates` from `bjjeire-java` CI. Local
+It is checked out by `bjj-platform-ci-templates` from `bjjeire-java` CI. Local
 `CI` here is lint + typecheck only.
 
 ## How a scenario becomes a test
@@ -23,7 +23,7 @@ The same path, including the red run and the way evidence comes back, is drawn i
 
 ```
 bjjeire-java CI
-  → bjjeire-ci-templates (SHA-pinned)
+  → bjj-platform-ci-templates (SHA-pinned)
       → this repo @ main (or PR pin)
           → Playwright projects (api, chromium-desktop, …)
               → optional @aplaytest/runner-playwright reporter

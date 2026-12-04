@@ -1,6 +1,6 @@
 # bjjeire-tests
 
-[![CI](https://github.com/ianoflynnautomation/bjjeire-tests/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ianoflynnautomation/bjjeire-tests/actions/workflows/ci.yml)
+[![CI](https://github.com/ianoflynnautomation/bjj-platform-tests/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ianoflynnautomation/bjj-platform-tests/actions/workflows/ci.yml)
 ![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?logo=typescript&logoColor=white)
 ![Node](https://img.shields.io/badge/Node-26-339933?logo=nodedotjs&logoColor=white)
@@ -15,7 +15,7 @@ S24) — against real seeded data in local, Docker, and remote (dev / staging) e
 ## Quick start
 
 **Prerequisites:** Node 26, npm, and a running BjjEire instance (local
-[minikube](https://github.com/ianoflynnautomation/bjjeire-deploy), Docker Compose, or a
+[minikube](https://github.com/ianoflynnautomation/bjj-platform-deploy), Docker Compose, or a
 remote environment URL).
 
 ```sh
@@ -106,7 +106,7 @@ Grafana link. In CI the endpoint/headers arrive as optional secrets
 ## CI
 
 - **This repo** ([`ci.yml`](.github/workflows/ci.yml)): lint + typecheck on every push/PR.
-- **The app repo** calls `bjjeire-ci-templates` `playwright-docker-tests.yml` (PR compose
+- **The app repo** calls `bjj-platform-ci-templates` `playwright-docker-tests.yml` (PR compose
   smoke) and `acceptance-gate.yml` (main ephemeral AKS). Chromium desktop is the system
   of record; Firefox/WebKit run `@smoke` only. Results land as a merged HTML report.
 - Callers pin the workflow by commit SHA; test code is always checked out from `main`.
@@ -116,13 +116,13 @@ Minimal consumer example ([more in `examples/`](examples/)):
 ```yaml
 jobs:
   acceptance:
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/playwright-docker-tests.yml@<sha>
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/playwright-docker-tests.yml@<sha>
     with:
       compose-files: docker-compose.yml
       compose-health-url: http://localhost:5003/health
       base-url: http://localhost:3000
       api-url: http://localhost:5003
-      test-repo: ianoflynnautomation/bjjeire-tests
+      test-repo: ianoflynnautomation/bjj-platform-tests
       test-tags: '@acceptance'
       playwright-projects: |
         api
@@ -132,7 +132,7 @@ jobs:
 All inputs, secrets, and outputs are documented inline in the workflow files.
 Provisioned AKS environments are owned by Flux in `bjjeire-gitops`
 (`bjj-eire-preview`). Callers use
-`bjjeire-ci-templates` `acceptance-gate.yml` (SHA / existing)
+`bjj-platform-ci-templates` `acceptance-gate.yml` (SHA / existing)
 and `bjjeire-java` `pr-env-validation.yml` (PR previews).
 
 ## Project structure

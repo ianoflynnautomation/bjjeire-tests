@@ -53,7 +53,7 @@ Details in `.devcontainer/README.md`.
 
 `npm run test:dev` and `npm run test:dev:api` set `APP_ENV=dev` and call the long-lived cluster. Set origins only: `BASE_URL=https://dev.bjjeire.com`, `API_URL=https://api-dev.bjjeire.com`. Specs add the path. A path already on `BASE_URL` is appended twice.
 
-`scripts/refresh-env.sh dev` writes gitignored `.env.dev.local` (mode 0600) from Terraform outputs. Load order is `.env.dev.local`, `.env.dev`, `.env.local`, `.env`, and the first definition of a variable wins. Staging uses `scripts/refresh-env.sh staging` and the same rules, and only as an explicit task. Do not point the suite at production. Ephemeral and PR preview jobs live in `bjjeire-java` and `bjjeire-ci-templates`.
+`scripts/refresh-env.sh dev` writes gitignored `.env.dev.local` (mode 0600) from Terraform outputs. Load order is `.env.dev.local`, `.env.dev`, `.env.local`, `.env`, and the first definition of a variable wins. Staging uses `scripts/refresh-env.sh staging` and the same rules, and only as an explicit task. Do not point the suite at production. Ephemeral and PR preview jobs live in `bjjeire-java` and `bjj-platform-ci-templates`.
 
 Cloudflare Access sits in front of both hosts. When `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` are set, every request sends `CF-Access-Client-Id` and `CF-Access-Client-Secret`. Without that pair the edge redirects to `bjjeire.cloudflareaccess.com`.
 
@@ -136,12 +136,12 @@ GitHub Agentic Workflows (sources under `.github/workflows-aw/`, compiled to
 - `playwright-fix` — test-only heal from atest / Playwright JSON evidence,
   reproduced on a local Docker stack by the `playwright-test-healer` subagent
   (`workflow_dispatch`; not hooked to this repo's lint `CI`). An app defect
-  that run reproduced is an issue on `ianoflynnautomation/bjjeire`
+  that run reproduced is an issue on `ianoflynnautomation/bjj-platform`
 
 Healing evidence can also come from the `atest` repo, published as `@aplaytest/*`.
 See that repo's `docs/11-adoption-bjjeire.md` and `docs/14-bjjeire-ci-integration.md`.
 Do not run `aplaytest ci generate` here. This suite is invoked from `bjjeire-java`
-via `bjjeire-ci-templates`. Phase-1 ingest reads the uploaded Playwright JSON.
+via `bjj-platform-ci-templates`. Phase-1 ingest reads the uploaded Playwright JSON.
 
 Engine is Claude Code (`engine: claude`); the jobs need repository secret
 `ANTHROPIC_API_KEY`. After editing workflow Markdown:
@@ -186,7 +186,7 @@ Engine is Claude Code (`engine: claude`); the jobs need repository secret
   is on for local and docker, off for dev and staging, and `COMMON_GREP_INVERT` excludes `@local-sign-in` when off (the
   runner prints why). Specs get a signed-in `competitor` from the feature's fixtures (`tests/features/competitions/fixtures.api.ts`
   for API, `fixtures.ts` for UI); see the data policy in `suite-conventions`.
-- Reusable runners live in `bjjeire-ci-templates`: `playwright-docker-tests.yml`
+- Reusable runners live in `bjj-platform-ci-templates`: `playwright-docker-tests.yml`
   (compose stack + shards) and `playwright-tests.yml` / `acceptance-gate.yml` (existing
   or Flux ephemeral AKS). The app repo pins those workflows by commit SHA; the SHA pins
   the **workflow logic only** — test code is always checked out from this repo's `main`.
@@ -194,7 +194,7 @@ Engine is Claude Code (`engine: claude`); the jobs need repository secret
 - Provisioned AKS environments live in `bjjeire-gitops` (`bjj-eire-preview`).
   Ephemeral values (`controller/values-ephemeral.yaml`) run two API/frontend replicas
   and a raised rate limit so sharded Playwright does not 429 the SUT.
-  Callers use `bjjeire-ci-templates` `acceptance-gate.yml` and
+  Callers use `bjj-platform-ci-templates` `acceptance-gate.yml` and
   `bjjeire-java` `pr-env-validation.yml`.
 - `lint-reusable.yml` gates workflow changes with actionlint + yamllint + zizmor
   (policy in `.github/zizmor.yml`: `actions/*` may float on tags, everything else

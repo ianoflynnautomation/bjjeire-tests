@@ -158,7 +158,7 @@ calls, list total vs cards) plus `console error`. A suspicion becomes a finding 
 two reproductions from a fresh load. The report lands in
 `specs/exploration/<date>-<charter>.md` with severity-ranked findings, product questions
 and **candidate scenarios**. Each finding is also one issue on
-`ianoflynnautomation/bjjeire` (`fix: …`, label `type/fix`); an open issue for the same
+`ianoflynnautomation/bjj-platform` (`fix: …`, label `type/fix`); an open issue for the same
 defect gets a comment instead. Hand the candidate scenarios to the planner. The report
 is the only file it writes.
 
@@ -211,7 +211,7 @@ Claude Code. The healer's CLI session can be watched with `npx playwright cli sh
 The [`playwright-fix`](../.github/workflows-aw/playwright-fix.md) agentic workflow runs
 the healer (and the API tester) on GitHub. It starts the app's Docker stack on the
 runner, re-runs only the failing tests, and opens a `fix(test):` pull request or, for
-an app defect it reproduced, an issue on `ianoflynnautomation/bjjeire`. A second run
+an app defect it reproduced, an issue on `ianoflynnautomation/bjj-platform`. A second run
 comments on that issue. Evidence without a reproduction stays in the run output.
 
 ```sh

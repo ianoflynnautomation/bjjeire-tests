@@ -21,7 +21,7 @@ FROM mcr.microsoft.com/playwright:v1.65.1-noble
 
 LABEL org.opencontainers.image.title="bjjeire/playwright-devcontainer" \
       org.opencontainers.image.description="Dev container for the BjjEire Playwright acceptance suite" \
-      org.opencontainers.image.source="https://github.com/ianoflynnautomation/bjjeire-tests" \
+      org.opencontainers.image.source="https://github.com/ianoflynnautomation/bjj-platform-tests" \
       org.opencontainers.image.base.name="mcr.microsoft.com/playwright:v1.65.1-noble"
 
 ARG USERNAME=vscode

@@ -5,7 +5,7 @@ description: >
   exploratory session against the running BjjEire app in a live browser, checks
   automatic oracles after every state, confirms each suspicion twice, writes a
   findings report with candidate scenarios, and files each confirmed finding
-  as a GitHub issue on ianoflynnautomation/bjjeire. Never writes spec code.
+  as a GitHub issue on ianoflynnautomation/bjj-platform. Never writes spec code.
   Examples: "explore Events filtering for state bugs", "bug-hunt the gyms page
   on mobile", "try to break search".
 prompt_mode: full

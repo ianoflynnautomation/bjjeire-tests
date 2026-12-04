@@ -16,7 +16,7 @@ on:
         type: boolean
         default: true
       app_ref:
-        description: Git ref of ianoflynnautomation/bjjeire to build the stack from
+        description: Git ref of ianoflynnautomation/bjj-platform to build the stack from
         required: false
         default: main
 permissions:
@@ -72,7 +72,7 @@ steps:
     if: inputs.reproduce
     uses: actions/checkout@v7
     with:
-      repository: ianoflynnautomation/bjjeire
+      repository: ianoflynnautomation/bjj-platform
       ref: ${{ inputs.app_ref }}
       path: .app
       persist-credentials: false
@@ -120,12 +120,12 @@ safe-outputs:
     labels: [type/fix]
     allowed-labels: [type/fix]
     max: 5
-    target-repo: ianoflynnautomation/bjjeire
+    target-repo: ianoflynnautomation/bjj-platform
     deduplicate-by-title: true
   add-comment:
     max: 5
     target: '*'
-    target-repo: ianoflynnautomation/bjjeire
+    target-repo: ianoflynnautomation/bjj-platform
 ---
 
 # Playwright fix (atest-backed)
@@ -211,7 +211,7 @@ background test run before finishing.
   focused patch and a body that cites the failing title, project, and evidence,
   plus the local re-run result (before and after) when the stack was used.
 - If this run reproduced an **application** defect on the Docker stack: do **not**
-  patch tests. Search open issues in `ianoflynnautomation/bjjeire`. When one
+  patch tests. Search open issues in `ianoflynnautomation/bjj-platform`. When one
   already covers the defect, `add_comment` on it with the new evidence. Otherwise
   `create_issue`. The title is the visitor-visible defect without a `fix:` prefix
   (the workflow adds `fix: ` and the `type/fix` label). The body names the

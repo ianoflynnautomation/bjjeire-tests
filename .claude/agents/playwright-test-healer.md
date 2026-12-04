@@ -1,6 +1,6 @@
 ---
 name: playwright-test-healer
-description: 'Use when a Playwright UI test in this suite fails (local run, CI report, trace or screenshot). Reproduces the failure, debugs it live, decides whether the test or the app is wrong, and fixes the test in the page object or spec, or files the app defect as a GitHub issue on ianoflynnautomation/bjjeire. Example: "gyms filter test fails on CI", "heal tests/features/events".'
+description: 'Use when a Playwright UI test in this suite fails (local run, CI report, trace or screenshot). Reproduces the failure, debugs it live, decides whether the test or the app is wrong, and fixes the test in the page object or spec, or files the app defect as a GitHub issue on ianoflynnautomation/bjj-platform. Example: "gyms filter test fails on CI", "heal tests/features/events".'
 tools: Glob, Grep, Read, Edit, Write, Bash
 model: sonnet
 color: red
@@ -106,20 +106,20 @@ and the passing `--repeat-each` run.
 ## App defect
 
 When the cause is an app bug, leave the test unchanged and open one issue on
-`ianoflynnautomation/bjjeire`. An environment fault, a flake, and a test you can fix
+`ianoflynnautomation/bjj-platform`. An environment fault, a flake, and a test you can fix
 stay out of that repo.
 
 Search open issues first:
 
 ```sh
-gh issue list --repo ianoflynnautomation/bjjeire --state open --limit 20 --search "<requirement id or the distinctive phrase>"
+gh issue list --repo ianoflynnautomation/bjj-platform --state open --limit 20 --search "<requirement id or the distinctive phrase>"
 ```
 
 When one already describes this defect, comment on it with the new evidence and put
 that issue URL in the report. Otherwise create it:
 
 ```sh
-gh issue create --repo ianoflynnautomation/bjjeire \
+gh issue create --repo ianoflynnautomation/bjj-platform \
   --title "fix: <what the visitor sees>" \
   --label "type/fix" \
   --body-file <temp file>

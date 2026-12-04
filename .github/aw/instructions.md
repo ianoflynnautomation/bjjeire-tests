@@ -10,14 +10,14 @@ upstream defaults where they conflict.
 - Agent jobs stay read-only. Test patches go through
   `safe-outputs.create-pull-request` with an `allowed-files` allowlist.
   A reproduced app defect goes through `safe-outputs.create-issue` on
-  `ianoflynnautomation/bjjeire` (label `type/fix`). A repeat comments on that
+  `ianoflynnautomation/bjj-platform` (label `type/fix`). A repeat comments on that
   issue. Never edit or push the app repo.
 - Never commit or push with `git` from the agent.
 
 ## Playwright CI is not this workflow
 
 `CI` in this repo is lint + typecheck. Acceptance shards run from
-`bjjeire-java` via `bjjeire-ci-templates`. Do not trigger `playwright-fix`
+`bjjeire-java` via `bjj-platform-ci-templates`. Do not trigger `playwright-fix`
 on `workflow_run` of local `CI` — that is not a Playwright failure.
 
 Healing inputs, in order:

@@ -5,7 +5,7 @@
 **Slice**: `tests/features/stores/` · `src/ui/pages/stores/` · `src/api/features/stores/`
 **Agent seed**: `tests/agents/seed.spec.ts` (project `agent-seed`: signed in, flags pinned on, shell mounted)
 **Seeded**: `tests/features/stores/seeded.ts`
-**Status**: living · **Reconciled with tests**: 2026-11-23
+**Status**: living · **Store directory withdrawn by app spec 006 (2026-12-03)**: Shop now shows BJJ Éire merch only (`#9007`); old `/stores` links land on the closure page, not `/shop` (`#9002`). The directory scenarios (`#4001`–`#4004`, `#4006`, `#4007`, `#6028`, and the planned directory blocks) are withdrawn, ids kept; remove their tests and the store seed in the coordinated pull request. `#4005` (the name Shop) stands. New scenarios are in `platform.md`. · **Reconciled with tests**: 2026-11-23
 
 A visitor opens Shop (called Stores until the merch shop's slice 1) at `/shop` and scans,
 searches and pages a directory of published BJJ equipment stores. The old `/stores`

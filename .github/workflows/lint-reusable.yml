@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: read
       checks: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/lint-workflows.yml@main
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/lint-workflows.yml@main
     with:
       zizmor-args: '--offline --min-severity high'
 

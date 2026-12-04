@@ -5,7 +5,7 @@
 **Slice**: `tests/features/events/` · `src/ui/pages/events/` · `src/api/features/events/`
 **Agent seed**: `tests/agents/seed.spec.ts` (project `agent-seed`: signed in, flags pinned on, shell mounted)
 **Seeded**: `tests/features/events/seeded.ts`
-**Status**: living · **Reconciled with tests**: 2026-11-10
+**Status**: withdrawn · **Withdrawn by app spec 006 (2026-12-03).** The Irish directory is retired (`bjjeire-java/specs/features/platform.md`, ADR-0020): `/events` lands on the closure page and `/api/v1/bjjevent` answers 410 for one release. Every scenario below keeps its ids as a record; remove the `events` slice and its tests in the coordinated pull request. Replacements are in `platform.md`.
 
 A visitor opens Events and scans, searches, filters by county and type, and pages a list
 of upcoming events, or switches to a map of the same results. Search is client-side on

@@ -1,6 +1,6 @@
 ---
 name: playwright-exploratory-tester
-description: 'Use to hunt for bugs the scripted suite misses: runs a time-boxed, chartered exploratory session against the running BjjEire app in a live browser, checks automatic oracles (axe, layout overflow, leaked values, failed or repeated API calls, list invariants, console errors) after every state, confirms each suspicion twice, writes a findings report with candidate scenarios, and files each confirmed finding as a GitHub issue on ianoflynnautomation/bjjeire. Never writes spec code. Examples: "explore Events filtering for state bugs", "bug-hunt the gyms page on mobile", "try to break search".'
+description: 'Use to hunt for bugs the scripted suite misses: runs a time-boxed, chartered exploratory session against the running BjjEire app in a live browser, checks automatic oracles (axe, layout overflow, leaked values, failed or repeated API calls, list invariants, console errors) after every state, confirms each suspicion twice, writes a findings report with candidate scenarios, and files each confirmed finding as a GitHub issue on ianoflynnautomation/bjj-platform. Never writes spec code. Examples: "explore Events filtering for state bugs", "bug-hunt the gyms page on mobile", "try to break search".'
 tools: Glob, Grep, Read, Write, Edit, Bash
 model: opus
 color: orange
@@ -84,20 +84,20 @@ Write `specs/exploration/<YYYY-MM-DD>-<charter-slug>.md` from
 you create or edit.
 
 Each item under **Findings** was reproduced twice and is an app defect. File it on
-`ianoflynnautomation/bjjeire` before you finish. Questions, environment notes, and
+`ianoflynnautomation/bjj-platform` before you finish. Questions, environment notes, and
 suspicions seen once stay in the report.
 
 Search open issues first:
 
 ```sh
-gh issue list --repo ianoflynnautomation/bjjeire --state open --limit 20 --search "<requirement id or the finding summary>"
+gh issue list --repo ianoflynnautomation/bjj-platform --state open --limit 20 --search "<requirement id or the finding summary>"
 ```
 
 When one already describes the finding, comment on it with this session's evidence.
 Otherwise create it:
 
 ```sh
-gh issue create --repo ianoflynnautomation/bjjeire \
+gh issue create --repo ianoflynnautomation/bjj-platform \
   --title "fix: <what the visitor sees>" \
   --label "type/fix" \
   --body-file <temp file>

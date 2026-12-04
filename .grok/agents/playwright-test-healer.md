@@ -5,7 +5,7 @@ description: >
   trace or screenshot). Reproduces the failure, debugs it live, decides
   whether the test or the app is wrong, and fixes the test in the page object
   or spec, or files the app defect as a GitHub issue on
-  ianoflynnautomation/bjjeire. Example: "gyms filter test fails on CI",
+  ianoflynnautomation/bjj-platform. Example: "gyms filter test fails on CI",
   "heal tests/features/events".
 prompt_mode: full
 model: inherit

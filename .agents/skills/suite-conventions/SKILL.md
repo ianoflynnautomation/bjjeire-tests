@@ -128,7 +128,7 @@ See `tests/features/_template/README.md`; scaffold with `/add-feature`.
   then the business assertions check the returned values. The page schema is the
   Zod schema generated from the published OpenAPI contract
   (`src/api/generated/zod.gen.ts`). The contract is the OCI artifact
-  `ghcr.io/ianoflynnautomation/bjjeire-openapi-contract` (published by `bjjeire-java` CI
+  `ghcr.io/ianoflynnautomation/bjj-platform-openapi-contract` (published by `bjjeire-java` CI
   on main). Run `npm run contract:pull [tag|sha]` to write it to
   `./contracts/openapi-v1.json` (gitignored), then `npm run gen:api-schemas`. The generator
   wipes `src/api/generated/`, so the DTO-typed adapters (`openApiPageSchema`,
