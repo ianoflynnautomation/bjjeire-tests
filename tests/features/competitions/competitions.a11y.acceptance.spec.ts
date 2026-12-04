@@ -23,7 +23,7 @@ test.describe(
   'BJJ Éire competitions accessibility acceptance',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@a11y', '@desktop', '@squash'] },
   () => {
-    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     test(
       'visitor should find no accessibility violations on the featured BJJ Éire competitions',

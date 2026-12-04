@@ -8,13 +8,13 @@ import { API_ROUTES } from './routes';
 /**
  * A feature flag a spec can need the environment to report on. The value is the flag's name on `/api/v1/featureflag`.
  */
-export type SwitchableFeature = 'BjjEireCompetitions' | 'Merch';
+export type SwitchableFeature = 'Competitions' | 'Merch';
 
 type FeatureSet = Readonly<{ tag: string; envVar: string; state: () => string | undefined }>;
 
 /** Which tag and environment variable selects the set that needs each flag, for the failure message. */
 const FEATURE_SETS: Readonly<Record<SwitchableFeature, FeatureSet>> = {
-  BjjEireCompetitions: {
+  Competitions: {
     tag: '@bjjeire-competitions-on',
     envVar: 'BJJEIRE_COMPETITIONS_FLAG',
     state: () => env.bjjEireCompetitionsFlag,
@@ -68,7 +68,7 @@ function readFlagsOnce(features: readonly SwitchableFeature[]): Map<SwitchableFe
  *
  * Every named flag is required; for "at least one" use `featureSwitchedOnGiven.any`.
  *
- *   const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+ *   const givenSwitchedOn = featureSwitchedOnGiven('Competitions');
  *   await test.step('Given BJJ Éire competitions are switched on', () => givenSwitchedOn());
  */
 export function featureSwitchedOnGiven(...features: readonly [SwitchableFeature, ...SwitchableFeature[]]): () => void {
@@ -86,7 +86,7 @@ export function featureSwitchedOnGiven(...features: readonly [SwitchableFeature,
  * on, and returns the flags it reports on, so a test can pick a part that is on. Otherwise it fails naming every
  * environment variable and each flag's reported state. For a describe whose tests carry `@competitions-or-merch-on`.
  *
- *   const given = featureSwitchedOnGiven.any('BjjEireCompetitions', 'Merch');
+ *   const given = featureSwitchedOnGiven.any('Competitions', 'Merch');
  *   const flagsOn = given();
  */
 featureSwitchedOnGiven.any = (

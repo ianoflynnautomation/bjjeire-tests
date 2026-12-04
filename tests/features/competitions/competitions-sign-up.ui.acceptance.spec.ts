@@ -43,7 +43,7 @@ test.describe(
   'BJJ Éire competition sign-up UI acceptance',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@ui', '@desktop', '@squash'] },
   () => {
-    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     // The cut-off is the 18th birthday: one day short of it is refused, the birthday itself is allowed.
     test.describe('with a signed-in competitor who is 17 on the competition day', () => {

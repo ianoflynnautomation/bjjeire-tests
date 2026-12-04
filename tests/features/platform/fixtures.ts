@@ -17,7 +17,7 @@ export const test = core.extend<PlatformUiFixtures>({
  * both are pinned on here. A spec that needs a flag off sets it in its own `featureFlagOverrides`.
  */
 export const platformTestConfig: Parameters<typeof test.use>[0] = {
-  featureFlagOverrides: { ...ALL_FEATURES_ENABLED, BjjEireCompetitions: true, Merch: true },
+  featureFlagOverrides: { ...ALL_FEATURES_ENABLED, Competitions: true, Merch: true },
 };
 
 export { expect } from '@ui/fixtures';

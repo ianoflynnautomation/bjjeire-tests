@@ -21,7 +21,7 @@ export const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
 
 export const QUARANTINE_TAG = /@quarantine/;
 
-// Specs that need the environment's API to serve BJJ Éire competitions (`BjjEireCompetitions` flag on) carry this tag.
+// Specs that need the environment's API to serve competitions (`Competitions` flag on, `FEATURE_COMPETITIONS`) carry this tag.
 // Where the flag is off, or unknown, they are excluded, so a run there is not red by construction.
 export const BJJEIRE_COMPETITIONS_ON_TAG = /@bjjeire-competitions-on/;
 
@@ -31,7 +31,7 @@ export function bjjEireCompetitionsFlagExclusions(flag: FlagState | undefined = 
   // Workers load this config too; only the runner explains.
   if (process.env['TEST_WORKER_INDEX'] === undefined)
     process.stderr.write(
-      `BJJEIRE_COMPETITIONS_FLAG is ${flag ?? `not set and APP_ENV=${env.profile} has no default`}: skipping @bjjeire-competitions-on specs. Set BJJEIRE_COMPETITIONS_FLAG=on when the environment runs with FEATURE_BJJEIRE_COMPETITIONS=true.\n`,
+      `BJJEIRE_COMPETITIONS_FLAG is ${flag ?? `not set and APP_ENV=${env.profile} has no default`}: skipping @bjjeire-competitions-on specs. Set BJJEIRE_COMPETITIONS_FLAG=on when the environment runs with FEATURE_COMPETITIONS=true.\n`,
     );
   return [BJJEIRE_COMPETITIONS_ON_TAG];
 }
@@ -65,7 +65,7 @@ export function merchFlagExclusions(flag: FlagState | undefined = env.merchFlag)
   return [MERCH_ON_TAG];
 }
 
-// Specs for the admin area need the environment's API to serve BJJ Éire competitions or merch (either `BjjEireCompetitions`
+// Specs for the admin area need the environment's API to serve competitions or merch (either `Competitions`
 // or `Merch` on) carry this tag. They are excluded only where both flags are off or unknown.
 export const COMPETITIONS_OR_MERCH_ON_TAG = /@competitions-or-merch-on/;
 
@@ -78,7 +78,7 @@ export function competitionsOrMerchFlagExclusions(
   // Workers load this config too; only the runner explains.
   if (process.env['TEST_WORKER_INDEX'] === undefined)
     process.stderr.write(
-      `BJJEIRE_COMPETITIONS_FLAG is ${competitions ?? `not set and APP_ENV=${env.profile} has no default`} and MERCH_FLAG is ${merch ?? `not set and APP_ENV=${env.profile} has no default`}: skipping @competitions-or-merch-on specs. Set BJJEIRE_COMPETITIONS_FLAG=on or MERCH_FLAG=on when the environment runs with FEATURE_BJJEIRE_COMPETITIONS=true or FEATURE_MERCH=true.\n`,
+      `BJJEIRE_COMPETITIONS_FLAG is ${competitions ?? `not set and APP_ENV=${env.profile} has no default`} and MERCH_FLAG is ${merch ?? `not set and APP_ENV=${env.profile} has no default`}: skipping @competitions-or-merch-on specs. Set BJJEIRE_COMPETITIONS_FLAG=on or MERCH_FLAG=on when the environment runs with FEATURE_COMPETITIONS=true or FEATURE_MERCH=true.\n`,
     );
   return [COMPETITIONS_OR_MERCH_ON_TAG];
 }

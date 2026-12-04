@@ -11,7 +11,7 @@ test.use(adminTestConfig);
 // `@mobile` runs on the phone projects only, as `stores-merch-phone.ui.acceptance.spec.ts` does. The organiser starts
 // signed in: the shared `organiser` fixture seeds the local organiser session before the first page.
 test.describe('Admin UI acceptance: on a phone', { tag: ['@admin', '@ui', '@mobile', '@squash'] }, () => {
-  const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('BjjEireCompetitions', 'Merch');
+  const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('Competitions', 'Merch');
 
   test(
     'organiser should reach the admin area from the menu on a phone, with the header still fitting',
@@ -53,7 +53,7 @@ test.describe('Admin UI acceptance: on a phone', { tag: ['@admin', '@ui', '@mobi
     },
   );
 
-  const givenCompetitionsAndMerchSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions', 'Merch');
+  const givenCompetitionsAndMerchSwitchedOn = featureSwitchedOnGiven('Competitions', 'Merch');
 
   test(
     'organiser should see the admin overview and its tabs fit a phone screen',

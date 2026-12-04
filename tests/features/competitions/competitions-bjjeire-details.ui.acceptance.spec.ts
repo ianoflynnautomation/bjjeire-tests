@@ -16,7 +16,7 @@ test.describe(
   'BJJ Éire competition details UI acceptance',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@ui', '@desktop', '@squash'] },
   () => {
-    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     test(
       "visitor should see a BJJ Éire competition's details, fee, registration window and divisions",

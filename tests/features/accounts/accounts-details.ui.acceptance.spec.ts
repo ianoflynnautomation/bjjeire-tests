@@ -18,7 +18,7 @@ const DELETED_ACADEMY = 'Deleted Academy BJJ';
 // `accounts-sign-ups.ui.acceptance.spec.ts`. A test that signs in takes the `account` fixture (`@ui/fixtures`): a fresh
 // `pw-<token>@example.test` account, deleted afterwards.
 test.describe('Accounts Details UI acceptance', { tag: ['@accounts', '@ui', '@desktop', '@squash'] }, () => {
-  const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+  const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('Competitions');
 
   test.describe('with a signed-in visitor who has no account yet', () => {
     test(

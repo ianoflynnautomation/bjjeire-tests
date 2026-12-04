@@ -47,7 +47,7 @@ proves the organiser's journey through the real stack.
 
 ## Constraints
 
-- **Either flag.** The admin area exists while `BjjEireCompetitions` or `Merch` is on. Each scenario reads
+- **Either flag.** The admin area exists while `Competitions` or `Merch` is on. Each scenario reads
   `/api/v1/featureflag` in its Given step. A tag (`@competitions-or-merch-on`, `@bjjeire-competitions-on` or `@merch-on`)
   excludes the test through config, from env vars (`BJJEIRE_COMPETITIONS_FLAG`, `MERCH_FLAG`), where the flag is off.
   The Given fails, naming those env vars, if the flag endpoint disagrees with them. Nothing skips at run time.
@@ -59,7 +59,7 @@ proves the organiser's journey through the real stack.
   slice builds no helper of its own: the `organiser` fixture (in `@ui/fixtures` and `@api/fixtures`, on
   `signInLocalOrganiser` in `src/api/support/local-sign-in.ts`) provides the organiser, the `account` fixture provides
   an account holder, and `seedLocalSession` (`@ui/support`) starts a UI test signed in.
-- **Flags in the browser.** The agent seed and the default fixtures pin `BjjEireCompetitions` and `Merch` off in the
+- **Flags in the browser.** The agent seed and the default fixtures pin `Competitions` and `Merch` off in the
   browser, so `/admin` lands on the default page. The admin slice's `adminTestConfig` pins both on, the way
   `merchTestConfig` does.
 - **Counts are stable today.** No suite writes counted states: sign-up and order POSTs are refusal cases or aborted, and
@@ -112,7 +112,7 @@ Test design: UI · @acceptance @local-sign-in @mobile · no data · not mocked �
 #### organiser should see what needs doing, each count linking to the list it counts
 
 - Covers: `#8001`, `#8003`
-- Oracle: the organiser's own admin lists, read through the API in the same test: each overview count equals the `pagination.totalItems` of the list it links to (`GET /api/v1/order/admin?status=CONFIRMED`, `?refundStatus=PENDING&refundStatus=FAILED`, `GET /api/v1/bjjeire-competition/admin?openForSignUp=true`, `GET /api/v1/bjjeire-competition/admin/registration?status=AWAITING_PAYMENT`). The organiser token comes from `POST /api/v1/local-sign-in` (no body). The link addresses the test reads from each count come from the Constraints section ("Addresses").
+- Oracle: the organiser's own admin lists, read through the API in the same test: each overview count equals the `pagination.totalItems` of the list it links to (`GET /api/v1/order/admin?status=CONFIRMED`, `?refundStatus=PENDING&refundStatus=FAILED`, `GET /api/v1/competition/admin?openForSignUp=true`, `GET /api/v1/competition/admin/registration?status=AWAITING_PAYMENT`). The organiser token comes from `POST /api/v1/local-sign-in` (no body). The link addresses the test reads from each count come from the Constraints section ("Addresses").
 - Steps:
   1. Given the environment reports BJJ Éire competitions and merch on
   2. And the organiser is signed in with the local organiser sign-in
@@ -269,7 +269,7 @@ Test design: UI · @acceptance @local-sign-in @bjjeire-competitions-on · no dat
   - Then they see only the organiser sign-in
   - And no count, tab or admin data is shown
   - And the navigation shows no Admin link
-  - And no request to `/api/v1/order/admin` or `/api/v1/bjjeire-competition/admin` was made
+  - And no request to `/api/v1/order/admin` or `/api/v1/competition/admin` was made
 - Why: the admin area shows shoppers' emails and addresses; an account holder reaching it would be a data leak.
 
 Test design: UI · @acceptance @local-sign-in · fresh `pw-<token>@example.test` account signed in through `POST /api/v1/local-sign-in/account`, its session seeded in `sessionStorage` under `bjjeire.localCompetitorSession`, removed afterwards through the account's own delete route if the sign-in created a record · not mocked · default seed. Use the shared `account` fixture (`@ui/fixtures`), which creates and deletes the account, and `seedLocalSession` (`@ui/support`) to seed its session; no admin-slice helper. Record requests with a `page.on('request')` listener, attached before the visit. Anchor the visit on a neutral mount (`main` or the route mounted), not on the gate, so the gate check lives only in the Then. Each Then (gate shown, no tabs or data, no Admin link, no admin request) is its own assertion and can fail on its own.
@@ -343,4 +343,4 @@ None.
 
 - **F1 (open, competitions spec)**: `specs/features/competitions.md` finding F13 and the held `#5001`/`#3013` organiser scenarios say the Docker stack has no local organiser sign-in, because `/api/v1/local-sign-in/organiser` answers 401. The app has no such route. Its organiser sign-in is `POST /api/v1/local-sign-in` with no body (`LocalSignInController.signIn`, `ApiRoutes.LOCAL_SIGN_IN`), and the SPA's gate calls exactly that. So the organiser scenarios F13 holds can be driven, and this slice's blocks do not wait on it. Source: `bjjeire-java/src/bjjeire-api/.../LocalSignInController.java`, `src/bjjeire-app/src/lib/admin-auth.ts`.
 - **F2 (resolved 2026-11-30)**: `src/api/features/competitions/competitor.service.ts` posted to `/api/v1/local-sign-in/competitor`, which accounts slice 1 replaced with `POST /api/v1/local-sign-in/account` (body `{email}`). That file is deleted. Sign-in now lives in shared code: `src/api/support/local-sign-in.ts`, the `account` and `organiser` fixtures in `@ui/fixtures` and `@api/fixtures`, and `seedLocalSession` in `@ui/support`. The SPA's session key for the account sign-in is `bjjeire.localCompetitorSession`. The organiser route is unaffected.
-- **F3 (note)**: the agent seed browser pins `BjjEireCompetitions` and `Merch` off, so `/admin` lands on `/events` in the MCP browser and no signed-in admin page could be explored. The blocks above were planned from the app source (`admin-overview.tsx`, `admin-tabs.tsx`, `admin-sign-in-gate.tsx`, `admin-auth.ts`) and the specs.
+- **F3 (note)**: the agent seed browser pins `Competitions` and `Merch` off, so `/admin` lands on `/events` in the MCP browser and no signed-in admin page could be explored. The blocks above were planned from the app source (`admin-overview.tsx`, `admin-tabs.tsx`, `admin-sign-in-gate.tsx`, `admin-auth.ts`) and the specs.

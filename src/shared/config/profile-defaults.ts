@@ -6,8 +6,8 @@ export type ProfileDefaults = Readonly<{
   baseUrl: string;
   apiUrl: string;
   /**
-   * Whether the environment's API serves BJJ Éire competitions (`FEATURE_BJJEIRE_COMPETITIONS`, flag
-   * `BjjEireCompetitions`). `undefined` = unknown, so a run selects neither flag-dependent set until
+   * Whether the environment's API serves competitions (`FEATURE_COMPETITIONS`, flag
+   * `Competitions`). `undefined` = unknown, so a run selects neither flag-dependent set until
    * `BJJEIRE_COMPETITIONS_FLAG` says. Local and Docker: on, because the acceptance stacks run with the flag on (a
    * stack started with the compose default, off, needs BJJEIRE_COMPETITIONS_FLAG=off). Dev and staging: the gitops
    * values never set it, so the API default (off) applies.

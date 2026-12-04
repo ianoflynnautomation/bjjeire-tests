@@ -15,7 +15,7 @@ test.describe('Accounts UI acceptance', { tag: ['@accounts', '@ui', '@desktop', 
   test.describe('with only merch switched on in the browser', () => {
     // Pinned in the browser, so this runs on any environment: the entry and the signed-out account page read the
     // browser's flags and call no account route (confirmed when generated, see the spec's Findings).
-    test.use({ featureFlagOverrides: { ...ALL_FEATURES_ENABLED, Merch: true, BjjEireCompetitions: false } });
+    test.use({ featureFlagOverrides: { ...ALL_FEATURES_ENABLED, Merch: true, Competitions: false } });
 
     test(
       'visitor should see one account entry when only merch is switched on',
@@ -53,7 +53,7 @@ test.describe('Accounts UI acceptance', { tag: ['@accounts', '@ui', '@desktop', 
   });
 
   test.describe('with a signed-out visitor', () => {
-    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     // True by construction: no stored sign-in, so the browser holds no account whatever the environment.
     test.use({ storageState: { cookies: [], origins: [] } });
@@ -96,7 +96,7 @@ test.describe('Accounts UI acceptance', { tag: ['@accounts', '@ui', '@desktop', 
 });
 
 test.describe('Accounts sections UI acceptance', { tag: ['@accounts', '@ui', '@desktop', '@squash'] }, () => {
-  const givenCompetitionsAndMerchSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions', 'Merch');
+  const givenCompetitionsAndMerchSwitchedOn = featureSwitchedOnGiven('Competitions', 'Merch');
 
   test(
     'account holder should see Details, Sign-ups and Orders when both features are on',

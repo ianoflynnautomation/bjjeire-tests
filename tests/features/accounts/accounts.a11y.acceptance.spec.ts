@@ -9,7 +9,7 @@ import { squash } from '@squash/annotations';
 test.use(accountsTestConfig);
 
 test.describe('Accounts accessibility acceptance', { tag: ['@accounts', '@a11y', '@desktop', '@squash'] }, () => {
-  const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+  const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('Competitions');
 
   test.describe('with an account holder who has competitor details', () => {
     test.use({ accountProfile: { gender: 'MALE', belt: 'BLUE', dateOfBirth: '1990-05-15' } });

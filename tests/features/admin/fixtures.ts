@@ -25,11 +25,11 @@ export const test = core.extend<AdminUiFixtures>({
 
 /**
  * Option values every admin spec runs with — each of them calls `test.use(adminTestConfig)`. The admin area exists
- * while `BjjEireCompetitions` or `Merch` is on, so both are pinned on in the browser: the header's Admin link and
+ * while `Competitions` or `Merch` is on, so both are pinned on in the browser: the header's Admin link and
  * every admin screen never depend on the environment's flag fetch.
  */
 export const adminTestConfig: Parameters<typeof test.use>[0] = {
-  featureFlagOverrides: { ...ALL_FEATURES_ENABLED, BjjEireCompetitions: true, Merch: true },
+  featureFlagOverrides: { ...ALL_FEATURES_ENABLED, Competitions: true, Merch: true },
 };
 
 /** The tab of a part that is on, for the flags an environment reports on: Shop while merch is on, else Competitions. */

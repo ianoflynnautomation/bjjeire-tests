@@ -25,7 +25,7 @@ test.use(platformTestConfig);
 
 test.describe('Platform UI acceptance', { tag: ['@platform', '@ui', '@desktop'] }, () => {
   test.describe('with BJJ Éire competitions and merch switched on', () => {
-    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions', 'Merch');
+    const givenSwitchedOn = featureSwitchedOnGiven('Competitions', 'Merch');
 
     test(
       'visitor should see Competitions, Shop and About in the navigation and no Gyms or Events',
@@ -88,7 +88,7 @@ test.describe('Platform UI acceptance', { tag: ['@platform', '@ui', '@desktop'] 
   });
 
   test.describe('with BJJ Éire competitions switched on', () => {
-    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     test(
       'visitor should land on Competitions when opening the home page',

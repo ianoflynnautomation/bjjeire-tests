@@ -55,7 +55,7 @@ const ACCOUNT_ROUTES = [
 const SQUASH = squash({ weight: 'medium', status: 'work in progress', nature: 'functional', type: 'regression' });
 
 test.describe('Accounts API acceptance', { tag: ['@accounts', '@api', '@squash'] }, () => {
-  const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+  const givenSwitchedOn = featureSwitchedOnGiven('Competitions');
 
   test(
     'client should be refused an account save when the date of birth is in the future',

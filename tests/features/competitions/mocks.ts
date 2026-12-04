@@ -5,6 +5,7 @@ import { BJJEIRE_COMPETITIONS_API_ROUTE } from '@ui/pages/competitions/competiti
 import { mockServerError } from '@ui/mocks/failure.mock';
 import { mockJsonResponse, mockPagedJsonResponse, parseMockBody } from '@ui/mocks/json-response.mock';
 
+/** Directory-era list mock. Spec 007 serves the competitions list at the same URL; the route registered last wins. */
 export const COMPETITIONS_ROUTE = /\/api\/v[12]\/competition(?:\?|$)/i;
 
 export const BJJEIRE_COMPETITIONS_ROUTE = BJJEIRE_COMPETITIONS_API_ROUTE;

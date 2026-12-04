@@ -12,7 +12,7 @@ import {
 } from './admin.constants';
 
 /** The organiser summary routes an account holder's page must never call (`#8006`). */
-const ADMIN_SUMMARY_PATHS = ['/api/v1/order/admin', '/api/v1/bjjeire-competition/admin'] as const;
+const ADMIN_SUMMARY_PATHS = ['/api/v1/order/admin', '/api/v1/competition/admin'] as const;
 
 /** Pixels left above a count when the page scrolls to it. */
 const COUNT_SCROLL_MARGIN = 24;

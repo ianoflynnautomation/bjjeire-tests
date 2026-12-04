@@ -96,8 +96,12 @@ export const BJJEIRE_COMPETITION_TEST_IDS = {
   signUpLink: 'bjjeire-competition-sign-up-link',
 } as const;
 
-/** The featured call only: `/api/v1/bjjeire-competition` with or without a query, never `/bjjeire-competition/<slug>`. */
-export const BJJEIRE_COMPETITIONS_API_ROUTE = /\/api\/v1\/bjjeire-competition(?:\?|$)/i;
+/**
+ * The competitions list: `/api/v1/competition` with or without a query, never `/competition/<slug>`.
+ * Spec 007 moved the featured call here. `COMPETITIONS_ROUTE` in the directory mocks matches the same
+ * list URL; Playwright uses the route registered last.
+ */
+export const BJJEIRE_COMPETITIONS_API_ROUTE = /\/api\/v1\/competition(?:\?|$)/i;
 
 /** The Events page's header, the app's default page: where a retired address lands. */
 export const DEFAULT_PAGE_HEADER_TEST_ID = 'events-page-header';

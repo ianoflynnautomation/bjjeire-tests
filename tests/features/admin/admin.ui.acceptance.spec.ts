@@ -18,7 +18,7 @@ test.describe('Admin UI acceptance', { tag: ['@admin', '@ui', '@desktop', '@squa
   test.describe('with competitions or merch on', () => {
     // The admin area exists while either flag is on: `.any` passes when the environment reports one of them on, and
     // `@competitions-or-merch-on` excludes the test only where both environment flags are off.
-    const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('BjjEireCompetitions', 'Merch');
+    const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('Competitions', 'Merch');
 
     test(
       'organiser should see the Admin link in the header once signed in',
@@ -65,7 +65,7 @@ test.describe('Admin UI acceptance', { tag: ['@admin', '@ui', '@desktop', '@squa
 
   test.describe('with competitions and merch on', () => {
     // Needs both parts on: the overview shows competition and shop counts only while their flag is on.
-    const givenCompetitionsAndMerchSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions', 'Merch');
+    const givenCompetitionsAndMerchSwitchedOn = featureSwitchedOnGiven('Competitions', 'Merch');
 
     test(
       'organiser should see what needs doing, each count linking to the list it counts',
@@ -124,7 +124,7 @@ test.describe('Admin UI acceptance', { tag: ['@admin', '@ui', '@desktop', '@squa
   });
 
   test.describe('with competitions on', () => {
-    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     test(
       'organiser should land on competitions open for sign-up when following that count',

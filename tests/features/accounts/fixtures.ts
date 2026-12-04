@@ -123,12 +123,12 @@ export const test = core.extend<AccountsUiFixtures>({
 
 /**
  * Option values every accounts spec runs with — each of them calls
- * `test.use(accountsTestConfig)`. The account exists while `BjjEireCompetitions` or `Merch` is on, so both are
+ * `test.use(accountsTestConfig)`. The account exists while `Competitions` or `Merch` is on, so both are
  * pinned on in the browser: the header's account entry and every account page never depend on the environment's
  * flag fetch. A spec about one flag alone narrows `featureFlagOverrides` in its own file.
  */
 export const accountsTestConfig: Parameters<typeof test.use>[0] = {
-  featureFlagOverrides: { ...ALL_FEATURES_ENABLED, BjjEireCompetitions: true, Merch: true },
+  featureFlagOverrides: { ...ALL_FEATURES_ENABLED, Competitions: true, Merch: true },
 };
 
 export { expect };

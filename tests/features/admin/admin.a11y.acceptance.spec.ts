@@ -8,7 +8,7 @@ import { squash } from '@squash/annotations';
 test.use(adminTestConfig);
 
 test.describe('Admin accessibility acceptance', { tag: ['@admin', '@a11y', '@desktop', '@squash'] }, () => {
-  const givenCompetitionsAndMerchSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions', 'Merch');
+  const givenCompetitionsAndMerchSwitchedOn = featureSwitchedOnGiven('Competitions', 'Merch');
 
   test(
     'organiser should find no accessibility violations on the admin overview',

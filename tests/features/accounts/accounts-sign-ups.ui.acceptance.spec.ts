@@ -11,7 +11,7 @@ test.use(accountsTestConfig);
 // with a name and no competitor details), and none submits a sign-up: it would take a seeded place for good and block
 // deleting the account. The shared `account` fixture aborts a sign-up POST and fails the test if the page sent one.
 test.describe('Accounts Sign-ups UI acceptance', { tag: ['@accounts', '@ui', '@desktop', '@squash'] }, () => {
-  const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+  const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('Competitions');
 
   test(
     'account holder should see no sign-ups before signing up for a competition',

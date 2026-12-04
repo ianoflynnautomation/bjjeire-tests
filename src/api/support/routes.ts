@@ -5,7 +5,8 @@ export const API_ROUTES = {
   gyms: `${API_BASE_PATH}/gym`,
   bjjEvents: `${API_BASE_PATH}/bjjevent`,
   competitions: `${API_BASE_PATH}/competition`,
-  bjjEireCompetitions: `${API_BASE_PATH}/bjjeire-competition`,
+  // Same address as `competitions` from spec 007. The directory client keeps its own key.
+  bjjEireCompetitions: `${API_BASE_PATH}/competition`,
   stores: `${API_BASE_PATH}/store`,
   products: `${API_BASE_PATH}/product`,
   order: `${API_BASE_PATH}/order`,

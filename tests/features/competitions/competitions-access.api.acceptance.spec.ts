@@ -87,7 +87,7 @@ test.describe(
   'BJJ Éire competitions access API acceptance (switched on)',
   { tag: ['@competitions', '@bjjeire-competitions-on', '@api', '@squash'] },
   () => {
-    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     for (const { label, address, status, problem, errors } of COMPETITOR_LIST_ADDRESSES) {
       test(

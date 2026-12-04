@@ -12,7 +12,7 @@ test.use(competitionsTestConfig);
 test.describe('BJJ Éire competitions UI acceptance', { tag: ['@competitions', '@ui', '@desktop', '@squash'] }, () => {
   test.describe('with BJJ Éire competitions and merch switched off in the browser', () => {
     // Pinned off in the browser, so this runs on any environment whatever the API's flag says.
-    test.use({ featureFlagOverrides: { ...ALL_FEATURES_ENABLED, BjjEireCompetitions: false, Merch: false } });
+    test.use({ featureFlagOverrides: { ...ALL_FEATURES_ENABLED, Competitions: false, Merch: false } });
 
     test(
       'visitor should see no account entry when neither BJJ Éire competitions nor merch is switched on',
@@ -45,7 +45,7 @@ test.describe('BJJ Éire competitions UI acceptance', { tag: ['@competitions', '
   });
 
   test.describe('with BJJ Éire competitions switched on', { tag: '@bjjeire-competitions-on' }, () => {
-    const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     test(
       'visitor should see no retired-name entry in the navigation when BJJ Éire competitions are switched on',
@@ -77,7 +77,7 @@ test.describe('BJJ Éire competitions UI acceptance', { tag: ['@competitions', '
     'with BJJ Éire competitions switched on and no organiser sign-in',
     { tag: '@bjjeire-competitions-on' },
     () => {
-      const givenSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+      const givenSwitchedOn = featureSwitchedOnGiven('Competitions');
 
       // True by construction: no stored sign-in, so the browser holds no organiser account whatever the environment.
       test.use({ storageState: { cookies: [], origins: [] } });

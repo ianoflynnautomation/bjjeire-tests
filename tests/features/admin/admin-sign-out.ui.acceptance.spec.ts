@@ -13,7 +13,7 @@ test.use(adminTestConfig);
 test.describe('Admin UI acceptance: signing out', { tag: ['@admin', '@ui', '@desktop', '@squash'] }, () => {
   test.describe('with competitions or merch on: the overview', () => {
     // The admin area exists while either flag is on; `@competitions-or-merch-on` excludes the test only where both are off.
-    const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('BjjEireCompetitions', 'Merch');
+    const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('Competitions', 'Merch');
 
     test(
       'organiser should be asked to sign in again on the overview after signing out',
@@ -95,7 +95,7 @@ test.describe('Admin UI acceptance: signing out', { tag: ['@admin', '@ui', '@des
   });
 
   test.describe('with competitions on: the Competitions tab', () => {
-    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     test(
       'organiser should be asked to sign in again on the Competitions tab after signing out',

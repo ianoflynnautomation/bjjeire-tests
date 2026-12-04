@@ -263,15 +263,13 @@ Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · a run-
 - Nav and closure-page links per flag combination (competitions off, merch off, both off, `/` lands on About) · T4 · `#9001`, `#9008`, `#9010` · navigation and `/directory-closed` page tests · Why not T6: this stack has one flag set; every combination belongs to the app
 - Retired API routes answer 410 `urn:bjjeire:directory-closed` on every method, with and without a token · T2 · `#9004` · `RetiredDirectoryIT` · Why not T6: no visitor sees it, and the app repo owns it
 - Switch list omits the six directory flags · T2 · `#9011` · `FeatureFlagIT` · Why not T6: API contract check, owned by the app
-- `GET /bjjeire-competition/academies?q=` limits to ten, names only, never a private-profile name, case and accent matching · T2 · `#9013` · academies suggestion IT · Why not T6: query rules; the UI scenario proves one suggestion
+- `GET /competition/academies?q=` limits to ten, names only, never a private-profile name, case and accent matching · T2 · `#9013` · academies suggestion IT · Why not T6: query rules; the UI scenario proves one suggestion
 - Directory gym id on a profile or organiser merge gets 400 `ACADEMY_GYM_RETIRED`; organiser typed target accepted · T1/T2 · `#9013`, `#9014` · account and organiser validators · Why not T6: invalid-value matrix
 - Team key ignores case, spacing and accents; migration of saved academies (including each medallist's academy on a finished leaderboard staying unchanged) · T2 · `#9012` · academy migration IT in bjjeire-java · Why not T6: the seed already stores the migrated academy shape, so no seeded journey can prove the migration; the competitions leaderboard scenarios cover how academies render
 - Closure page in the competition theme, and each theme's contrast · T4 · `#9010` · `/directory-closed` page test · Why not T6: one axe scenario covers dark and light
 
 ## Constraints
 
-- **Flags.** Competitions follows `BjjEireCompetitions` and Shop follows `Merch`. The directory's flags no longer exist,
-  so no scenario pins them; remove `Gyms`, `BjjEvents`, `Competitions`, `Stores`, `GymsMap` and `EventsMap` from the
-  flag fixtures and Zod schemas in the coordinated pull request.
+- **Flags.** Amended by app spec 007 slice 1: the competitions module follows `Competitions` (`FEATURE_COMPETITIONS`) and Shop follows `Merch`. The directory flags (`Gyms`, `BjjEvents`, `Stores`, `GymsMap`, `EventsMap`) no longer exist. The wire key `Competitions` names the module, so the fixtures keep it and pin it off for shared chrome. Remove the directory-only keys from the flag fixtures in the coordinated pull request.
 - **Zod.** The published contract drops the directory paths, `academy.gymId` and `targetGymId`, and adds
-  `GET /api/v1/bjjeire-competition/academies`. Regenerate the schemas from the new contract.
+  `GET /api/v1/competition/academies`. Regenerate the schemas from the new contract.

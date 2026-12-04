@@ -2,12 +2,12 @@ import { z } from 'zod';
 
 /**
  * CONTRACT GAP: the pulled OpenAPI contract has no `bjjeire-competition` schema (checked 2026-11-16), so
- * `src/api/generated/zod.gen.ts` has nothing to validate `GET /api/v1/bjjeire-competition` against. This hand-written
+ * `src/api/generated/zod.gen.ts` has nothing to validate `GET /api/v1/competition` against. This hand-written
  * envelope and the fields the featured cards read stand in for it, and only validate UI mock bodies.
  * The listing client (`bjjeire-competitions.service.ts`) parses with it too, until the contract publishes it.
  * When the contract publishes the endpoint: run `npm run contract:pull` and `npm run gen:api-schemas`, switch
  * `mockBjjEireCompetitions` to the generated schema, then delete this file.
- * `bjjEireCompetitionSchema` stands in for `GET /api/v1/bjjeire-competition/{slug}` the same way; the competitors
+ * `bjjEireCompetitionSchema` stands in for `GET /api/v1/competition/{slug}` the same way; the competitors
  * body (`bjjEireDivisionCompetitorsSchema`) joins it, and the competitors and leaderboard bodies (`bjjEireLeaderboardSchema`) join it.
  */
 export const bjjEireCompetitionsPageSchema = z.object({
@@ -76,7 +76,7 @@ export type BjjEireDivision = z.infer<typeof bjjEireDivisionSchema>;
 export type BjjEireCompetition = z.infer<typeof bjjEireCompetitionSchema>;
 
 /**
- * `GET /api/v1/bjjeire-competition/{id}/competitor`: one entry per division. Loose on purpose, like the rest of this
+ * `GET /api/v1/competition/{id}/competitor`: one entry per division. Loose on purpose, like the rest of this
  * stand-in: the privacy check ("nothing but name, academy and affiliation") is the spec's strict key assertion.
  * An absent academy or affiliation is left out of the body, not written as null.
  */
@@ -115,7 +115,7 @@ const rankingEntrySchema = z
   .loose();
 
 /**
- * `GET /api/v1/bjjeire-competition/{id}/leaderboard` (contract: `LeaderboardDto`). `winners` is absent, not null,
+ * `GET /api/v1/competition/{id}/leaderboard` (contract: `LeaderboardDto`). `winners` is absent, not null,
  * until the competition is FINISHED; a division with no silver carries no `silver` key.
  */
 export const bjjEireLeaderboardSchema = z

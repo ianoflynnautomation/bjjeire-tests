@@ -59,7 +59,7 @@ test.describe('Admin UI acceptance: moving between screens', { tag: ['@admin', '
   });
 
   test.describe('with competitions on: the Competitions tab', () => {
-    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('BjjEireCompetitions');
+    const givenCompetitionsSwitchedOn = featureSwitchedOnGiven('Competitions');
 
     test(
       'organiser should open the Competitions tab from the overview without signing in again',
@@ -106,7 +106,7 @@ test.describe('Admin UI acceptance: moving between screens', { tag: ['@admin', '
 
   test.describe('with competitions or merch on: returning to the overview', () => {
     // The admin area exists while either flag is on; `@competitions-or-merch-on` excludes the test only where both are off.
-    const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('BjjEireCompetitions', 'Merch');
+    const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('Competitions', 'Merch');
 
     test(
       'organiser should return to the overview from a tab without signing in again',

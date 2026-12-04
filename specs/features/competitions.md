@@ -1,11 +1,11 @@
 # Acceptance spec: Competitions
 
 **App spec**: `bjjeire-java/specs/features/competitions.md`
-**Requirements**: `bjjeire/requirements` · epic `&3` (`#3001`–`#3017`) · epic `&11` (`#5001`–`#5042`, BJJ Éire competitions)
+**Requirements**: `bjjeire/requirements` · epic `&3` (`#3001`–`#3017`) · epic `&11` (`#5001`–`#5042`, BJJ Éire competitions) · `#9160` (spec 007 slice 1, provisional)
 **Slice**: `tests/features/competitions/` · `src/ui/pages/competitions/` · `src/api/features/competitions/`
 **Agent seed**: `tests/agents/seed.spec.ts` (project `agent-seed`: signed in, flags pinned on, shell mounted)
 **Seeded**: `tests/features/competitions/seeded.ts`. Directory competitions from `bjjeire-java/seeder/data-test/competitions/`; four acceptance BJJ Éire competitions from `bjjeire-java/seeder/data-test/bjjeire-competitions/`: `acceptance-open` (registration open, limit 200), `acceptance-opens-later` (a fixed window in 2035: opens 1 May, closes 25 May), `acceptance-closed` (closed the day before the seed run), each with five divisions, and the finished `acceptance-finished` with recorded results. `acceptance-open` and `acceptance-opens-later` share 2 June 2035, a €25.00 fee and the National Indoor Arena; `acceptance-closed` has its own day (14 July 2035), fee (€30.00) and venue (UL Sport Arena). Only two windows are relative to the seed run: `acceptance-open` (opens 7 days before it, closes 30 days after it, so Open for about 30 days after a seed) and `acceptance-closed` (closed the day before it, so Closed from then on). `acceptance-opens-later` is fixed in 2035 and stays Not open yet until 1 May 2035.
-**Status**: living · **Directory withdrawn by app spec 006 (2026-12-03)**: Competitions now shows BJJ Éire competitions only, with no list of other organisers' competitions and no search (`#9006`). The directory scenarios (`#3001`–`#3005`, and the parts of `#3006`–`#3008` about the list, search and paging) and the planned directory blocks are withdrawn, ids kept; remove their tests and the directory seed in the coordinated pull request. `#3016`'s retired-route API scenario now expects 410 at `/api/v1/competition` (`platform.md`). New scenarios are in `platform.md`. · **Reconciled with tests**: 2026-11-17 · **Account scenarios moved to `accounts.md`**: 2026-12-03 (app task T061)
+**Status**: living · **Directory withdrawn by app spec 006 (2026-12-03)**: Competitions now shows BJJ Éire competitions only, with no list of other organisers' competitions and no search (`#9006`). The directory scenarios (`#3001`–`#3005`, and the parts of `#3006`–`#3008` about the list, search and paging) and the planned directory blocks are withdrawn, ids kept; remove their tests and the directory seed in the coordinated pull request. `#3016`'s retired-route API scenario expected 410 at `/api/v1/competition` for the directory's one release (`platform.md`). Spec 007 slice 1 serves the competitions feature there; `/api/v1/bjjeire-competition` answers as an address that never existed (`#9161`), owned by the app's API integration tests. New scenarios are in `platform.md`. · **Reconciled with tests**: 2026-11-17 · **Account scenarios moved to `accounts.md`**: 2026-12-03 (app task T061)
 
 A visitor opens Competitions and scans, searches and pages a list of upcoming
 competitions, each card linking to the organiser's website and registration. There is no
@@ -14,11 +14,13 @@ are excluded unless a client asks for inactive ones.
 
 The competitions BJJ Éire runs itself are **BJJ Éire competitions** (ADR-0015; formerly the
 separate Tournaments feature, whose spec folded into this one on 2026-11-17). Upcoming ones are
-featured above the directory. Each has a page at `/competitions/{slug}` with its fee,
+featured on Competitions. Each has a page at `/competitions/{slug}` with its fee,
 registration window in Irish time, divisions and confirmed competitors; a competitor signs in
 with their BJJ Éire account (`accounts.md`), gives competitor details and signs up at `/competitions/{slug}/signup`; the organiser manages them at
-`/admin/competitions`. All of it sits behind the `BjjEireCompetitions` flag, which is separate
-from the directory's `Competitions` flag and off unless an environment enables it.
+`/admin/competitions`. Amended by app spec 007 slice 1: the wire flag is `Competitions`
+(`FEATURE_COMPETITIONS`) and the API is `/api/v1/competition`. The directory's separate flag is gone
+(spec 006). The tag stays `@bjjeire-competitions-on` and the environment variable stays
+`BJJEIRE_COMPETITIONS_FLAG`. The feature is off unless an environment enables it.
 
 ## Scenarios (must match test titles)
 
@@ -144,15 +146,15 @@ Data-driven rows are listed in each block's Test design.
 - Search is client-side and matches the name only; unique search → `expectResultCount(1)`.
 - Dates are shown in Irish time, wherever the visitor is.
 - `slug` uniqueness is an API/index concern — do not assert it only in UI.
-- **`BjjEireCompetitions` flag.** Off by default in the app. `ALL_FEATURES_ENABLED` pins it off, so shared chrome is the
+- **`Competitions` flag.** Amended by app spec 007 slice 1. Off by default in the app (`FEATURE_COMPETITIONS`). `ALL_FEATURES_ENABLED` pins `Competitions` off, so shared chrome is the
   same on every environment; `competitionsTestConfig` pins it on for every competitions UI spec. Pinning the browser is
-  not enough: the API hides every BJJ Éire competition, competitor and registration route when the flag is off, so
+  not enough: the API hides every competition, competitor and registration route when the flag is off, so
   specs that need the API to serve it carry `@bjjeire-competitions-on`, and their Given step reads the environment's
   flag endpoint, failing with a message naming `BJJEIRE_COMPETITIONS_FLAG` when the two disagree. There is no `-off`
   tag: flag-off behaviour is owned by the app's API integration tests. `BJJEIRE_COMPETITIONS_FLAG=on` runs the
   `@bjjeire-competitions-on` set; `off` or unset excludes it (`src/shared/config/profile-defaults.ts`: on for `local`
   and `docker`, off for `dev` and `staging`; a stack started with the compose default
-  `FEATURE_BJJEIRE_COMPETITIONS=false` needs `BJJEIRE_COMPETITIONS_FLAG=off`).
+  `FEATURE_COMPETITIONS=false` needs `BJJEIRE_COMPETITIONS_FLAG=off`). The tag and the environment variable keep their names.
 - **Local account sign-in.** Competitor scenarios sign in through the stack's local route
   (`POST /api/v1/local-sign-in/account` with `{email}`, local profile only), which issues a token for any email. The
   organiser's is `POST /api/v1/local-sign-in` with no body. They carry
@@ -333,13 +335,13 @@ From `bjjeire-java/specs/002-merge-tournaments-competitions/spec.md` (ADR-0015).
 competitions BJJ Éire runs itself are now **BJJ Éire competitions** inside this feature:
 upcoming ones are featured above the directory, their pages live at `/competitions/{slug}`
 (`/signup`, `/signup/complete`) and `/admin/competitions[/{id}]`, the API is
-`/api/v1/bjjeire-competition`, the flag is `BjjEireCompetitions`, and the full-competition
+`/api/v1/competition`, the flag is `Competitions`, and the full-competition
 problem is `urn:bjjeire:competition-full`. The scenarios of the retired tournaments spec were folded into this
 file on 2026-11-17 (see [Folded from the tournaments spec](#folded-from-the-tournaments-spec-2026-11-17)).
 **Tags.** Specs that need the flag on in the environment carry `@bjjeire-competitions-on`, which
 `BJJEIRE_COMPETITIONS_FLAG` other than `on` excludes (renamed from `@tournaments-on` / `TOURNAMENTS_FLAG` in the
 fold; the `-off` tag was removed on 2026-11-17 because no spec here needs the flag off).
-`src/ui/fixtures/feature-flags.fixture.ts` pins `BjjEireCompetitions: false` in `ALL_FEATURES_ENABLED`, and
+`src/ui/fixtures/feature-flags.fixture.ts` pins `Competitions: false` in `ALL_FEATURES_ENABLED`, and
 `competitionsTestConfig` pins it on, so a scenario that needs the flag off in the UI sets it to `false` in its own
 `featureFlagOverrides`. Seed: the three acceptance BJJ Éire competitions now live in
 `bjjeire-java/seeder/data-test/bjjeire-competitions/` with the same slugs and content.
@@ -363,7 +365,7 @@ Test design: UI · @smoke @acceptance @bjjeire-competitions-on · seeded accepta
 #### visitor should see no featured section when no BJJ Éire competition is upcoming
 
 - Covers: `#3007`
-- Oracle: a fixed mock body for `GET /api/v1/bjjeire-competition` with no items, and the product spec's rule that there is no placeholder.
+- Oracle: a fixed mock body for `GET /api/v1/competition` with no items, and the product spec's rule that there is no placeholder.
 - Steps:
   1. Given no BJJ Éire competition is upcoming
   2. When a visitor opens Competitions
@@ -372,7 +374,7 @@ Test design: UI · @smoke @acceptance @bjjeire-competitions-on · seeded accepta
   - And there is no "BJJ Éire competitions" section and no empty placeholder
 - Why: an empty featured block would push the directory down for nothing on a phone.
 
-Test design: UI · @acceptance @bjjeire-competitions-on · mocked empty page from `/api/v1/bjjeire-competition` (the query asks for page 1, size 100), seeded directory · mocked
+Test design: UI · @acceptance @bjjeire-competitions-on · mocked empty page from `/api/v1/competition` (the query asks for page 1, size 100), seeded directory · mocked
 
 #### visitor should keep the featured BJJ Éire competitions while searching the competition list
 
@@ -391,7 +393,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · a random non-matching
 #### visitor should still see the competition list when BJJ Éire competitions cannot be loaded
 
 - Covers: `#3007`
-- Oracle: a fixed 500 problem body for `GET /api/v1/bjjeire-competition`; the seeded directory competitions.
+- Oracle: a fixed 500 problem body for `GET /api/v1/competition`; the seeded directory competitions.
 - Steps:
   1. Given BJJ Éire competitions fail to load
   2. When a visitor opens Competitions
@@ -400,7 +402,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · a random non-matching
   - And there is no featured section and no error message for it
 - Why: spec edge case: one feature failing must not hide the other.
 
-Test design: UI · @acceptance @bjjeire-competitions-on · mocked 500 problem on `/api/v1/bjjeire-competition` only, seeded directory · mocked
+Test design: UI · @acceptance @bjjeire-competitions-on · mocked 500 problem on `/api/v1/competition` only, seeded directory · mocked
 
 #### visitor should open a featured BJJ Éire competition's page at its competitions address
 
@@ -499,7 +501,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded `acceptance-op
 
 ### Still planned (not yet implemented)
 
-Tests 47 and 48 claim their blocks; the organiser block below has no test yet, and it needs an app change or a stack feature (see Findings). Behaviour with the environment's `BjjEireCompetitions` flag off is owned by the app's API integration tests in `bjjeire-java`, not this suite (owner decision 2026-11-17); UI 34 still proves the browser half of the navigation rule by pinning the flag off in the browser.
+Tests 47 and 48 claim their blocks; the organiser block below has no test yet, and it needs an app change or a stack feature (see Findings). Behaviour with the environment's `Competitions` flag off is owned by the app's API integration tests in `bjjeire-java`, not this suite (owner decision 2026-11-17); UI 34 still proves the browser half of the navigation rule by pinning the flag off in the browser.
 
 #### competitor should never see the retired name along the sign-up journey
 
@@ -550,7 +552,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded acceptance BJJ
 
 ### Results and leaderboard (planned 2026-11-16, slice 5)
 
-Behaviour: `bjjeire-java/specs/features/competitions.md` § User Story BE5. Tests 33 and 49–52 claim these blocks. The test dataset seeds `acceptance-finished` (`/competitions/acceptance-finished`, id `acce88000000000000000004`): a finished competition with a recorded podium in each of five divisions, and the account `medallist@acceptance.bjjeire.test` (local account sign-in) owning a gold and a silver. Expected leaderboard, worked out from the seed files: academies Lee Valley Jiu-Jitsu 22, Liffey BJJ 15, Corrib Grappling 12, Shannon Combat Club 2; affiliations Atlantic Alliance 27, Celtic Collective 22; winners Lee Valley Jiu-Jitsu and Atlantic Alliance; the brown belt -94.3 kg division had one competitor and adds no points. The seed is fixed: a scenario that records, corrects or finishes must use its own competition. The public leaderboard is `GET /api/v1/bjjeire-competition/{id}/leaderboard`; the organiser's results section reads `GET /api/v1/bjjeire-competition/admin/{id}/result`.
+Behaviour: `bjjeire-java/specs/features/competitions.md` § User Story BE5. Tests 33 and 49–52 claim these blocks. The test dataset seeds `acceptance-finished` (`/competitions/acceptance-finished`, id `acce88000000000000000004`): a finished competition with a recorded podium in each of five divisions, and the account `medallist@acceptance.bjjeire.test` (local account sign-in) owning a gold and a silver. Expected leaderboard, worked out from the seed files: academies Lee Valley Jiu-Jitsu 22, Liffey BJJ 15, Corrib Grappling 12, Shannon Combat Club 2; affiliations Atlantic Alliance 27, Celtic Collective 22; winners Lee Valley Jiu-Jitsu and Atlantic Alliance; the brown belt -94.3 kg division had one competitor and adds no points. The seed is fixed: a scenario that records, corrects or finishes must use its own competition. The public leaderboard is `GET /api/v1/competition/{id}/leaderboard`; the organiser's results section reads `GET /api/v1/competition/admin/{id}/result`.
 
 #### visitor should see that results will follow before any division has finished
 
@@ -691,7 +693,7 @@ Test design: UI · @acceptance @bjjeire-competitions-on · seeded `acceptance-fi
   - And no further page follows
 - Why: the featured section on Competitions renders this response as it stands; a finished or misordered entry reaches every visitor.
 
-Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · seeded `acceptance-open`, `acceptance-opens-later`, `acceptance-closed`, finished `acceptance-finished` · not mocked · default seed · parsed with the hand-written `bjjeire-competitions.schemas.ts` (no published contract schema yet). Asserts relative order and membership by slug, the stable card fields including the day (`2035-06-02`, `2035-06-02`, `2035-07-14`, the seeder's fixed dates), `acceptance-opens-later` registration state exactly `NOT_OPEN` (its window is fixed in 2035) and `acceptance-closed` exactly `CLOSED` (it closed the day before the seed run, so it never rolls back), and for `acceptance-open` only that the state is a valid enum value (its window is seed-relative: Open for about 30 days after a seed, so the exact `OPEN` is not asserted). Fail-first 2026-11-17: expecting `OPEN` for `acceptance-opens-later` failed with Received "NOT_OPEN", that `acceptance-finished` is absent, and that no further page follows (page size 100; the count of listed competitions is not asserted). Observed 2026-11-17: three listed, in that order, `OPEN`, `NOT_OPEN`, `CLOSED`.
+Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `Competitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · seeded `acceptance-open`, `acceptance-opens-later`, `acceptance-closed`, finished `acceptance-finished` · not mocked · default seed · parsed with the hand-written `bjjeire-competitions.schemas.ts` (no published contract schema yet). Asserts relative order and membership by slug, the stable card fields including the day (`2035-06-02`, `2035-06-02`, `2035-07-14`, the seeder's fixed dates), `acceptance-opens-later` registration state exactly `NOT_OPEN` (its window is fixed in 2035) and `acceptance-closed` exactly `CLOSED` (it closed the day before the seed run, so it never rolls back), and for `acceptance-open` only that the state is a valid enum value (its window is seed-relative: Open for about 30 days after a seed, so the exact `OPEN` is not asserted). Fail-first 2026-11-17: expecting `OPEN` for `acceptance-opens-later` failed with Received "NOT_OPEN", that `acceptance-finished` is absent, and that no further page follows (page size 100; the count of listed competitions is not asserted). Observed 2026-11-17: three listed, in that order, `OPEN`, `NOT_OPEN`, `CLOSED`.
 
 #### client should page through BJJ Éire competitions in distinct slices with correct links
 
@@ -745,7 +747,7 @@ Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `OU
   - And its five divisions are listed in the order above
 - Why: this response is the competition page; a missing division or wrong status misleads every visitor of a finished event.
 
-Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · seeded `acceptance-finished` (fixed dates, so it does not roll; registration CLOSED is fixed too) · parsed with the stand-in `bjjEireCompetitionSchema` (CONTRACT GAP) · not mocked · default seed. `version` is an organiser concurrency token, not asserted. `acceptance-open` is not used because its window rolls with the seed run.
+Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `Competitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · seeded `acceptance-finished` (fixed dates, so it does not roll; registration CLOSED is fixed too) · parsed with the stand-in `bjjEireCompetitionSchema` (CONTRACT GAP) · not mocked · default seed. `version` is an organiser concurrency token, not asserted. `acceptance-open` is not used because its window rolls with the seed run.
 
 #### client should get not found for a competition address name that is <description>
 
@@ -758,7 +760,7 @@ Test design: API · @acceptance @bjjeire-competitions-on (the route is gated ser
 - Why: the SPA's "Competition not found" page depends on this answer and must never receive another competition's body.
 - Gap: draft and cancelled addresses are owned by the app's API integration tests in `bjjeire-java` (no draft or cancelled competition is seeded), so only never-existing names are driven here.
 
-Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · data-driven over six names no competition has (titles name the kind, because one value is 300 characters long): an unknown name `no-such-competition`, a name with a space `no such competition`, markup `<script>`, a query injection attempt `1 OR 1=1`, a seeded name with capitals `Acceptance-Open` (address names are case-sensitive), and an over-long name of 300 `a` (all answered 404 `urn:bjjeire:not-found`, checked live 2026-11-17; the last two restored from the tournaments unknown-address scenario) · `expectProblem` · not mocked. The reserved word `admin` is left out: `/admin` needs the organiser's token, so the app answers 401 `urn:bjjeire:unauthorized` before it looks up the route (by design, confirmed by the owner 2026-11-17). A draft slug is left out: draft and cancelled competitions are owned by the app's API integration tests (no draft is seeded).
+Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `Competitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · data-driven over six names no competition has (titles name the kind, because one value is 300 characters long): an unknown name `no-such-competition`, a name with a space `no such competition`, markup `<script>`, a query injection attempt `1 OR 1=1`, a seeded name with capitals `Acceptance-Open` (address names are case-sensitive), and an over-long name of 300 `a` (all answered 404 `urn:bjjeire:not-found`, checked live 2026-11-17; the last two restored from the tournaments unknown-address scenario) · `expectProblem` · not mocked. The reserved word `admin` is left out: `/admin` needs the organiser's token, so the app answers 401 `urn:bjjeire:unauthorized` before it looks up the route (by design, confirmed by the owner 2026-11-17). A draft slug is left out: draft and cancelled competitions are owned by the app's API integration tests (no draft is seeded).
 
 #### client should receive each division's confirmed competitors with academy and affiliation and nothing private
 
@@ -773,7 +775,7 @@ Test design: API · @acceptance @bjjeire-competitions-on (the route is gated ser
   - And no entry carries anything beyond name, academy and affiliation
 - Why: a leaked email or date of birth on a public endpoint is a privacy breach for every entrant.
 
-Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /api/v1/bjjeire-competition/{id}/competitor` (id from the seeded detail) · seeded `acceptance-finished` · not mocked · default seed. Entries are compared with `toStrictEqual` against the seeder's confirmed registrations (the cancelled Fionn Daly is absent), so any extra key fails, not only the fields that are present. An absent academy or affiliation is an absent key, not null. Division ids are compared as returned, unsorted, against the seeded order (`acce99000000000000000401` to `405`). API 33 owns empty divisions.
+Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `Competitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /api/v1/competition/{id}/competitor` (id from the seeded detail) · seeded `acceptance-finished` · not mocked · default seed. Entries are compared with `toStrictEqual` against the seeder's confirmed registrations (the cancelled Fionn Daly is absent), so any extra key fails, not only the fields that are present. An absent academy or affiliation is an absent key, not null. Division ids are compared as returned, unsorted, against the seeded order (`acce99000000000000000401` to `405`). API 33 owns empty divisions.
 
 #### client should receive every division of a competition with no confirmed competitors as an empty list
 
@@ -786,7 +788,7 @@ Test design: API · @acceptance @bjjeire-competitions-on (the route is gated ser
   - And every division lists no competitor
 - Why: a list that drops a division with no entrants hides that division from the public page.
 
-Test design: API · @acceptance @bjjeire-competitions-on · `GET /api/v1/bjjeire-competition/{id}/competitor` with `SEEDED_OPEN_COMPETITION_ID`, expected ids `SEEDED_OPEN_DIVISION_IDS` · seeded `acceptance-open` · not mocked · freshly seeded stack. Restored on 2026-11-17 from the dropped tournaments scenario "client should list every division of a tournament in order with no competitor private data when asking for its competitors", whose empty-division half API 16 does not cover. Observed 2026-11-17: five divisions, each `competitors: []`. A hand-made confirmed sign-up on `acceptance-open` (as in F25) makes it fail until the next reseed; that is the seed's state, not an app fault.
+Test design: API · @acceptance @bjjeire-competitions-on · `GET /api/v1/competition/{id}/competitor` with `SEEDED_OPEN_COMPETITION_ID`, expected ids `SEEDED_OPEN_DIVISION_IDS` · seeded `acceptance-open` · not mocked · freshly seeded stack. Restored on 2026-11-17 from the dropped tournaments scenario "client should list every division of a tournament in order with no competitor private data when asking for its competitors", whose empty-division half API 16 does not cover. Observed 2026-11-17: five divisions, each `competitors: []`. A hand-made confirmed sign-up on `acceptance-open` (as in F25) makes it fail until the next reseed; that is the seed's state, not an app fault.
 
 #### client should receive the academy and affiliation rankings and winners of a finished competition
 
@@ -802,7 +804,7 @@ Test design: API · @acceptance @bjjeire-competitions-on · `GET /api/v1/bjjeire
 - Why: team points are what academies compete for, and this response is the arithmetic; a UI test cannot see a wrong tie or a wrongly counted division.
 - Note: this is the layer that owns `#5029`, `#5040` and `#5041`. The UI blocks above these (podium, rankings, winners) prove the visitor sees the same numbers once; keep their assertions to what the card shows, not a second calculation.
 
-Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /{id}/leaderboard` (id from the seeded detail) · seeded `acceptance-finished` · not mocked · default seed. The oracle is `SEEDED_FINISHED_LEADERBOARD` in `seeded.ts`, written from the hand-worked points, not from a response; rankings and winners are compared with `toStrictEqual`. Observed 2026-11-17: the live body matches the oracle exactly. The one-competitor division has `pointsAwarded` false (`#5032`); the spec asserts `pointsAwarded` for all five divisions in order. Client `getBjjEireLeaderboard` and `bjjEireLeaderboardSchema` are reused by the empty-leaderboard and not-found scenarios.
+Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `Competitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /{id}/leaderboard` (id from the seeded detail) · seeded `acceptance-finished` · not mocked · default seed. The oracle is `SEEDED_FINISHED_LEADERBOARD` in `seeded.ts`, written from the hand-worked points, not from a response; rankings and winners are compared with `toStrictEqual`. Observed 2026-11-17: the live body matches the oracle exactly. The one-competitor division has `pointsAwarded` false (`#5032`); the spec asserts `pointsAwarded` for all five divisions in order. Client `getBjjEireLeaderboard` and `bjjEireLeaderboardSchema` are reused by the empty-leaderboard and not-found scenarios.
 
 #### client should receive an empty leaderboard before any result is recorded
 
@@ -815,7 +817,7 @@ Test design: API · @acceptance @bjjeire-competitions-on (the route is gated ser
   - And it names no winners
 - Why: the UI's empty state is driven by this shape, and a stray ranking before any result would publish scores that do not exist.
 
-Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /{id}/leaderboard` · seeded `acceptance-open` (id `acce88000000000000000001`, `SEEDED_OPEN_COMPETITION_ID`) · not mocked · default seed. Observed 2026-11-17: `{"podiums":[],"academyRanking":[],"affiliationRanking":[]}` with no `winners` key. The test asserts the three arrays are empty and `winners` is absent, not null, because the contract gives winners only once FINISHED.
+Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `Competitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /{id}/leaderboard` · seeded `acceptance-open` (id `acce88000000000000000001`, `SEEDED_OPEN_COMPETITION_ID`) · not mocked · default seed. Observed 2026-11-17: `{"podiums":[],"academyRanking":[],"affiliationRanking":[]}` with no `winners` key. The test asserts the three arrays are empty and `winners` is absent, not null, because the contract gives winners only once FINISHED.
 
 #### client should get not found for the leaderboard of an unknown competition
 
@@ -828,7 +830,7 @@ Test design: API · @acceptance @bjjeire-competitions-on (the route is gated ser
 - Why: the leaderboard is public; an unknown id must never reach a 500 or another competition's body.
 - Gap: draft and cancelled competitions answer 404 by the app spec; that case is owned by the app's API integration tests in `bjjeire-java` (none is seeded here).
 
-Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `BjjEireCompetitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /{id}/leaderboard` with `UNPUBLISHED_OBJECT_ID` (observed 404 `urn:bjjeire:not-found` on 2026-11-17) · `expectProblem` · not mocked.
+Test design: API · @acceptance @bjjeire-competitions-on (the route is gated server-side by `Competitions`; `BJJEIRE_COMPETITIONS_FLAG` selects the set) · `GET /{id}/leaderboard` with `UNPUBLISHED_OBJECT_ID` (observed 404 `urn:bjjeire:not-found` on 2026-11-17) · `expectProblem` · not mocked.
 
 #### client should get a bad request for the leaderboard at <description>
 
@@ -874,7 +876,7 @@ Competitor-facing copy is from the app's `config/content/` (`registrations.ts`, 
   - And the navigation has no sign-in or account entry
 - Why: a switched-off feature leaking an account entry into the menu sends every visitor to a sign-in that does not work.
 
-Test design: UI · @acceptance · no data · browser flags pinned `{ ...ALL_FEATURES_ENABLED, BjjEireCompetitions: false, Merch: false }`, with both written out so the test no longer relies on the default pin, so it runs on any environment whatever the API's flags say (no environment tag) · not mocked. Replaces scenario 34 ("…when BJJ Éire competitions are switched off", `competitions-bjjeire.ui.acceptance.spec.ts`); same body and assertions, new title and Given step. Grandfathered as a T6 check of the header; the app's `use-nav-items` unit test and `app-routes.integration.test.tsx` own the rule at lower tiers.
+Test design: UI · @acceptance · no data · browser flags pinned `{ ...ALL_FEATURES_ENABLED, Competitions: false, Merch: false }`, with both written out so the test no longer relies on the default pin, so it runs on any environment whatever the API's flags say (no environment tag) · not mocked. Replaces scenario 34 ("…when BJJ Éire competitions are switched off", `competitions-bjjeire.ui.acceptance.spec.ts`); same body and assertions, new title and Given step. Grandfathered as a T6 check of the header; the app's `use-nav-items` unit test and `app-routes.integration.test.tsx` own the rule at lower tiers.
 
 #### visitor should see no retired-name entry in the navigation when BJJ Éire competitions are switched on
 
@@ -1088,7 +1090,7 @@ Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `GE
   - Then the response is an unauthorised problem document
 - Why: an organiser route that answers a visitor would expose drafts, which the public listing never shows.
 
-Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<route>`: the organiser list = `GET /api/v1/bjjeire-competition/admin`, an organiser read = `GET …/admin/<id>`, a new competition = `POST /api/v1/bjjeire-competition` (no body), an update = `PUT …/<id>`, a publish = `POST …/<id>/publish`; every id a well-formed object id that exists nowhere · 401 `urn:bjjeire:unauthorized` · not mocked. A thin environment check that the routes are guarded; the app's admin integration tests own the rule in depth. Renamed from "…organiser tournament routes…" and re-pointed from `/api/v1/tournament`; the row "a new tournament" is now "a new competition".
+Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<route>`: the organiser list = `GET /api/v1/competition/admin`, an organiser read = `GET …/admin/<id>`, a new competition = `POST /api/v1/competition` (no body), an update = `PUT …/<id>`, a publish = `POST …/<id>/publish`; every id a well-formed object id that exists nowhere · 401 `urn:bjjeire:unauthorized` · not mocked. A thin environment check that the routes are guarded; the app's admin integration tests own the rule in depth. Renamed from "…organiser tournament routes…" and re-pointed from `/api/v1/tournament`; the row "a new tournament" is now "a new competition".
 
 #### client should be refused the registration routes without a token when requesting <route>
 
@@ -1114,7 +1116,7 @@ Test design: API · @acceptance @bjjeire-competitions-on · one row, `<route>` =
   - Then the response is an unauthorised problem document
 - Why: a sign-up route that answers a request with no sign-in could start a hold and a Checkout page for nobody.
 
-Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<route>`: the eligible divisions = `GET /api/v1/bjjeire-competition/<id>/eligible-division`, a new sign-up = `POST /api/v1/registration` (no body), a return to payment = `POST /api/v1/registration/<id>/checkout`; every id exists nowhere · `urn:bjjeire:unauthorized` · not mocked · no request can create a sign-up because none carries a token.
+Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<route>`: the eligible divisions = `GET /api/v1/competition/<id>/eligible-division`, a new sign-up = `POST /api/v1/registration` (no body), a return to payment = `POST /api/v1/registration/<id>/checkout`; every id exists nowhere · `urn:bjjeire:unauthorized` · not mocked · no request can create a sign-up because none carries a token.
 
 #### client should be offered no division when registration is not open for <competition>
 
@@ -1130,7 +1132,7 @@ Test design: API · @acceptance @bjjeire-competitions-on · data-driven over `<r
   - And no payment page is returned
 - Why: an entry taken before the window opens or after it closes breaks the organiser's brackets and refunds.
 
-Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over `acceptance-opens-later`, `acceptance-closed` (the title carries the slug) · own competitor (female black belt born 1990, which no seeded division accepts, so a regressed window check still ends in not-eligible), deleted afterwards · not mocked. **Barrier:** `acceptance-opens-later` has a fixed window in 2035 (opens 1 May 2035) and `acceptance-closed` closed the day before the seed run, so neither should open; the Given step still reads `registrationState` from `GET /api/v1/bjjeire-competition/<slug>` and fails before any sign-up unless it is `NOT_OPEN` / `CLOSED`, so a seed change cannot let a sign-up take a place. The sign-up body carries `competitionId` (renamed from `tournamentId`). If a live run ever answers 201, stop and tell the app owner: the place cannot be returned.
+Test design: API · @acceptance @bjjeire-competitions-on @local-sign-in · data-driven over `acceptance-opens-later`, `acceptance-closed` (the title carries the slug) · own competitor (female black belt born 1990, which no seeded division accepts, so a regressed window check still ends in not-eligible), deleted afterwards · not mocked. **Barrier:** `acceptance-opens-later` has a fixed window in 2035 (opens 1 May 2035) and `acceptance-closed` closed the day before the seed run, so neither should open; the Given step still reads `registrationState` from `GET /api/v1/competition/<slug>` and fails before any sign-up unless it is `NOT_OPEN` / `CLOSED`, so a seed change cannot let a sign-up take a place. The sign-up body carries `competitionId` (renamed from `tournamentId`). If a live run ever answers 201, stop and tell the app owner: the place cannot be returned.
 
 #### client should get not found when signing up for <target> that does not exist
 
@@ -1286,6 +1288,23 @@ owned at its new address. Their tests were deleted with them.
 - API "client should get consecutive tournaments on consecutive pages when paging one at a time": owned by API 11, which took over its check that pages 1 and 2 of size 1 equal page 1 of size 2.
 - API "client should list every division of a tournament in order with no competitor private data when asking for its competitors" (`#5015`): split: API 16 owns the private-data check (strict keys, on the seeded finished competition, so it is never vacuous) and the division order; API 33 owns the empty divisions, on `acceptance-open`.
 
+### Competitions are simply "competitions" (app spec 007 slice 1)
+
+#### visitor should find competition pages, sign-up and admin unchanged after the rename
+
+- Covers: `#9160`
+- Oracle: the seeded `acceptance-open` competition (name, fee, registration window, divisions) and the copy the existing competitions scenarios already assert. Nothing a visitor, competitor or organiser reads changes in the rename.
+- Steps:
+  1. Given upcoming competitions and an organiser signed in
+  2. When a visitor opens Competitions and one competition's page
+  3. And a competitor opens that competition's sign-up
+  4. And the organiser opens competition management
+- Expected results:
+  - Then the competition page, the sign-up page and the organiser's competition list show the same copy as before the rename
+- Why: a rename of the program-facing address must not change what a visitor, competitor or organiser sees.
+
+Test design: UI · @acceptance @bjjeire-competitions-on @local-sign-in · seeded `acceptance-open` · not mocked. The program-facing names are `/api/v1/competition` and the flag `Competitions`; those are owned below T6 (`#9161`, `#9162`).
+
 ## Findings
 
 Source: `specs/exploration/2026-10-31-competitions-review.md`.
@@ -1296,7 +1315,7 @@ Source: `specs/exploration/2026-10-31-competitions-review.md`.
 Source: planner review against the live Docker stack, 2026-11-16.
 
 - **F8 (open)**: seed drift on the directory record "Donegal Winter Gi Classic". `seeded.ts:50` and `bjjeire-java/seeder/data-test/competitions/donegal-winter-gi-classic.json:6` say "North-west winter gi tournament in Letterkenny."; the live stack serves "North-west winter gi competition in Letterkenny." Either the stack was seeded from a newer dataset or the repo seeder was missed by the rename. Also `competitions-pagination-page-*.json` mock bodies say "tournament". No test asserts the description today.
-- **F9 (fixed 2026-11-17 in the fold)**: `src/ui/fixtures/feature-flags.fixture.ts` no longer has a `Tournaments` key; `ALL_FEATURES_ENABLED` pins `BjjEireCompetitions: false`, so specs outside competitions no longer see the featured section or the account icon, and `competitionsTestConfig` pins it on.
+- **F9 (fixed 2026-11-17 in the fold)**: `src/ui/fixtures/feature-flags.fixture.ts` no longer has a `Tournaments` key; `ALL_FEATURES_ENABLED` pins `Competitions: false`, so specs outside competitions no longer see the featured section or the account icon, and `competitionsTestConfig` pins it on.
 - **F10 (fixed 2026-11-17 in the fold)**: `HEADER_NAV_LINKS_TOURNAMENTS_ON` and `tournaments.constants.ts` are gone; UI 34 and 35 assert the header carries no entry with the retired name.
 - **F11 (open, seed data)**: "Wicklow No-Gi Open" is described as one-day but its dates are 15 to 18 November 2026 on the live stack.
 - **F12 (open)**: the medal section on the account's Details is headed "My medals", not "Competitions entered" as the retired-name scenario expects (observed 2026-11-16; its empty copy says "You have not entered a competition yet."). Either the spec's wording or the app's heading changes before that scenario is written.
@@ -1304,7 +1323,7 @@ Source: planner review against the live Docker stack, 2026-11-16.
 - **F15 (resolved 2026-11-17 by the fold)**: the tournaments spec listed scenarios at the retired addresses. They were rewritten to the new addresses or dropped (see Dropped in the fold), and the spec was deleted.
 - **F16 (resolved 2026-11-17)**: the product spec (`bjjeire-java/specs/features/competitions.md:78` and `:112`) now names the fourth seeded competition, `acceptance-finished`, alongside the three published ones.
 - **F17 (resolved 2026-11-17)**: the status sentence now carries the "(Irish time)" suffix, as the Registration row does (product spec `:108`). UI 30 asserts the whole not-open-yet sentence with the suffix.
-- **F13 (superseded 2026-11-30)**: the stack has a local organiser sign-in after all: `POST /api/v1/local-sign-in` with no body (the earlier probe used `/api/v1/local-sign-in/organiser`, which does not exist and answers 401). The `organiser` fixture uses it and the `admin` spec's blocks sign in that way (`specs/features/admin.md`). A competitor token still gets 403 on `/api/v1/bjjeire-competition/admin`. The organiser scenarios are no longer blocked by sign-in.
+- **F13 (superseded 2026-11-30)**: the stack has a local organiser sign-in after all: `POST /api/v1/local-sign-in` with no body (the earlier probe used `/api/v1/local-sign-in/organiser`, which does not exist and answers 401). The `organiser` fixture uses it and the `admin` spec's blocks sign in that way (`specs/features/admin.md`). A competitor token still gets 403 on `/api/v1/competition/admin`. The organiser scenarios are no longer blocked by sign-in.
 
 Source: the tournaments spec's findings, folded on 2026-11-17 (its F1, F3, F6 and the first F7 note were resolved
 before the fold and are not carried over; its F9 and F10 are F26 and F22 here, not the F9 and F10 above).

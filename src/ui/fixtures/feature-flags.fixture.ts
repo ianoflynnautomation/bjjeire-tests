@@ -11,20 +11,19 @@ export type FeatureFlagOverrides = {
   Stores: boolean;
   GymsMap?: boolean;
   EventsMap?: boolean;
-  BjjEireCompetitions?: boolean;
   Merch?: boolean;
 };
 
 export const ALL_FEATURES_ENABLED: FeatureFlagOverrides = {
   BjjEvents: true,
   Gyms: true,
-  Competitions: true,
+  // The wire name `Competitions` is the competitions module (spec 007). Pinned off so shared chrome
+  // (no featured section, no account entry) is the same on every environment. Competitions specs set it on.
+  // The SPA drops unknown keys, so a leftover `BjjEireCompetitions` key would not turn the module on.
+  Competitions: false,
   Stores: true,
-  // Pinned off: only competitions specs turn it on, so shared chrome (no featured section, no account entry) is the
-  // same on every environment.
-  BjjEireCompetitions: false,
-  // Pinned off for the same reason: only merch specs turn it on (`merchTestConfig`), so Shop shows only the store
-  // directory on every environment, whatever the backend's `Merch` flag says.
+  // Pinned off for the same reason: only merch specs turn it on (`merchTestConfig`), so Shop stays off
+  // on every environment, whatever the backend's `Merch` flag says.
   Merch: false,
 };
 

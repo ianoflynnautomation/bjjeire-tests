@@ -22,12 +22,12 @@ const LIST_READS = {
     total: (body: unknown) => expectSchema(orderPageSchema, body).pagination.totalItems,
   },
   openForSignUp: {
-    path: `${API_BASE_PATH}/bjjeire-competition/admin?openForSignUp=true`,
+    path: `${API_BASE_PATH}/competition/admin?openForSignUp=true`,
     total: (body: unknown) =>
       expectSchema(totalOf, expectSchema(zPagedResponseBjjEireCompetitionSummaryDto, body).pagination?.totalItems),
   },
   awaitingPayment: {
-    path: `${API_BASE_PATH}/bjjeire-competition/admin/registration?status=AWAITING_PAYMENT`,
+    path: `${API_BASE_PATH}/competition/admin/registration?status=AWAITING_PAYMENT`,
     total: (body: unknown) =>
       expectSchema(totalOf, expectSchema(zPagedResponseAdminRegistrationDto, body).pagination?.totalItems),
   },

@@ -8,7 +8,7 @@ import type {
   BjjEireLeaderboard,
 } from './bjjeire-competitions.schemas';
 
-/** `GET /api/v1/bjjeire-competition`: the upcoming published competitions, earliest day then name. */
+/** `GET /api/v1/competition`: the upcoming published competitions, earliest day then name. */
 export async function getBjjEireCompetitions(
   request: APIRequestContext,
   schema: ZodType<BjjEireCompetitionsPage>,
@@ -20,7 +20,7 @@ export async function getBjjEireCompetitions(
   return expectSchema(schema, body);
 }
 
-/** `GET /api/v1/bjjeire-competition/{slug}`: one published competition with its divisions, by address name. */
+/** `GET /api/v1/competition/{slug}`: one published competition with its divisions, by address name. */
 export async function getBjjEireCompetitionBySlug(
   request: APIRequestContext,
   schema: ZodType<BjjEireCompetition>,
@@ -30,7 +30,7 @@ export async function getBjjEireCompetitionBySlug(
   return expectSchema(schema, body);
 }
 
-/** `GET /api/v1/bjjeire-competition/{id}/competitor`: each division's confirmed competitors, by competition id. */
+/** `GET /api/v1/competition/{id}/competitor`: each division's confirmed competitors, by competition id. */
 export async function getBjjEireCompetitors(
   request: APIRequestContext,
   schema: ZodType<BjjEireDivisionCompetitors>,
@@ -40,7 +40,7 @@ export async function getBjjEireCompetitors(
   return expectSchema(schema, body);
 }
 
-/** `GET /api/v1/bjjeire-competition/{id}/leaderboard`: podiums, academy and affiliation rankings, winners once finished. */
+/** `GET /api/v1/competition/{id}/leaderboard`: podiums, academy and affiliation rankings, winners once finished. */
 export async function getBjjEireLeaderboard(
   request: APIRequestContext,
   schema: ZodType<BjjEireLeaderboard>,

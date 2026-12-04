@@ -10,7 +10,7 @@ test.use(adminTestConfig);
 // An account holder's session never opens the admin area. The `account` fixture creates and deletes the account; the
 // `organiser` fixture is not requested, so no organiser session is seeded.
 test.describe('Admin UI acceptance: the organiser gate', { tag: ['@admin', '@ui', '@desktop', '@squash'] }, () => {
-  const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('BjjEireCompetitions', 'Merch');
+  const givenCompetitionsOrMerchSwitchedOn = featureSwitchedOnGiven.any('Competitions', 'Merch');
 
   test(
     'account holder should see only the organiser sign-in when opening the admin area',
@@ -50,7 +50,7 @@ test.describe('Admin UI acceptance: the organiser gate', { tag: ['@admin', '@ui'
         await headerSection.expectNoAdminLink();
       });
 
-      await test.step('And no request to `/api/v1/order/admin` or `/api/v1/bjjeire-competition/admin` was made', async () => {
+      await test.step('And no request to `/api/v1/order/admin` or `/api/v1/competition/admin` was made', async () => {
         await adminPage.expectNoAdminSummaryRequests();
       });
     },
